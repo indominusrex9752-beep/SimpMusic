@@ -33,7 +33,7 @@ jobs:
       - name: Pin the 2.7-compatible SimpCloud core
         run: |
           git submodule set-url core https://github.com/indominusrex9752-beep/core.git
-          CORE_SHA="166b0d44d8f70e913a04f4a9ebf4b4500de33e1f"
+          CORE_SHA="72f10c4ac1a9293ae2de46f4c8835e2dda5bf264"
           git -C core fetch origin "$CORE_SHA"
           if [ "$(git -C core rev-parse --is-shallow-repository)" = "true" ]; then
             git -C core fetch --unshallow origin '+refs/heads/*:refs/remotes/origin/*'
@@ -288,7 +288,7 @@ jobs:
       - name: Verify V17 source and core baseline
         run: |
           grep -q 'version-name = "2.7.0"' gradle/libs.versions.toml
-          test "$(git -C core rev-parse HEAD)" = "166b0d44d8f70e913a04f4a9ebf4b4500de33e1f"
+          test "$(git -C core rev-parse HEAD)" = "72f10c4ac1a9293ae2de46f4c8835e2dda5bf264"
           git -C core merge-base --is-ancestor 36db877b583bd262f70d716bb5db81366c9dd256 HEAD
 
       - name: Align Android compile SDK with SimpMusic 2.7 dependencies
