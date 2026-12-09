@@ -634,20 +634,26 @@ class PlaylistViewModel(
     }
 
     private var youtubePlaylistEntryIds: List<String> = emptyList()
+    private val _youtubePlaylistEditReady = MutableStateFlow(false)
+    val youtubePlaylistEditReady: StateFlow<Boolean> = _youtubePlaylistEditReady
+
 
     /**
      * Loads the complete remote playlist for editing. The parallel setVideoId list identifies
      * individual playlist entries, including repeated copies of the same video.
      */
     fun loadYouTubePlaylistForEditing(playlistId: String) {
+        _youtubePlaylistEditReady.value = false
         viewModelScope.launch {
             playlistRepository.getYouTubePlaylistFullTracksWithSetVideoId(playlistId)
                 .onSuccess { entries ->
                     _tracks.value = entries.map { it.first }
                     youtubePlaylistEntryIds = entries.map { it.second }
                     _tracksListState.value = ListState.PAGINATION_EXHAUST
+                    _youtubePlaylistEditReady.value = true
                 }
                 .onFailure { error ->
+                    _youtubePlaylistEditReady.value = false
                     Logger.e(tag, "Unable to load editable YouTube playlist: ${error.message}")
                     makeToast("Couldn't load playlist for editing")
                 }
