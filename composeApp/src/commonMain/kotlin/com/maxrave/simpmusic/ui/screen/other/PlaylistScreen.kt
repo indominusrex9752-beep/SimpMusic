@@ -10,7 +10,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.MarqueeAnimationMode
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitLongPressOrCancellation
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.clickable
@@ -70,6 +69,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.consume
 import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.input.pointer.awaitPointerEvent
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.geometry.Offset
@@ -160,6 +160,7 @@ import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.tween
@@ -1133,11 +1134,20 @@ fun PlaylistScreen(
                                                                         pass = PointerEventPass.Initial,
                                                                     )
                                                                     down.consume()
-                                                                    val longPress = awaitLongPressOrCancellation(
-                                                                        down.id,
-                                                                        pass = PointerEventPass.Initial,
-                                                                    )
-                                                                    if (longPress == null) {
+                                                                    // Keep observing in the Initial pass until the finger is
+                                                                    // released or the long-press timeout expires. This avoids
+                                                                    // handing the gesture to the row's combinedClickable.
+                                                                    val releasedBeforeLongPress =
+                                                                        withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+                                                                            while (true) {
+                                                                                val event = awaitPointerEvent(PointerEventPass.Initial)
+                                                                                val pointer = event.changes.firstOrNull { it.id == down.id }
+                                                                                    ?: return@withTimeoutOrNull true
+                                                                                if (!pointer.pressed) return@withTimeoutOrNull true
+                                                                                pointer.consume()
+                                                                            }
+                                                                        }
+                                                                    if (releasedBeforeLongPress != null) {
                                                                         dragDropState.onDragInterrupted()
                                                                         return@awaitEachGesture
                                                                     }
@@ -1147,7 +1157,7 @@ fun PlaylistScreen(
                                                                         return@awaitEachGesture
                                                                     }
                                                                     dragDropState.onDragStart(Offset(0f, itemInfo.offset + itemInfo.size / 2f))
-                                                                    val completed = drag(longPress.id) { change ->
+                                                                    val completed = drag(down.id) { change ->
                                                                         change.consume()
                                                                         dragDropState.onDrag(change.positionChange())
                                                                         if (reorderOverscrollJob?.isActive != true) {
@@ -1210,11 +1220,20 @@ fun PlaylistScreen(
                                                                         pass = PointerEventPass.Initial,
                                                                     )
                                                                     down.consume()
-                                                                    val longPress = awaitLongPressOrCancellation(
-                                                                        down.id,
-                                                                        pass = PointerEventPass.Initial,
-                                                                    )
-                                                                    if (longPress == null) {
+                                                                    // Keep observing in the Initial pass until the finger is
+                                                                    // released or the long-press timeout expires. This avoids
+                                                                    // handing the gesture to the row's combinedClickable.
+                                                                    val releasedBeforeLongPress =
+                                                                        withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+                                                                            while (true) {
+                                                                                val event = awaitPointerEvent(PointerEventPass.Initial)
+                                                                                val pointer = event.changes.firstOrNull { it.id == down.id }
+                                                                                    ?: return@withTimeoutOrNull true
+                                                                                if (!pointer.pressed) return@withTimeoutOrNull true
+                                                                                pointer.consume()
+                                                                            }
+                                                                        }
+                                                                    if (releasedBeforeLongPress != null) {
                                                                         dragDropState.onDragInterrupted()
                                                                         return@awaitEachGesture
                                                                     }
