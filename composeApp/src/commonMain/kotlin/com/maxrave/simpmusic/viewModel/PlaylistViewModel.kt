@@ -646,13 +646,23 @@ class PlaylistViewModel(
         _isYourYouTubePlaylist.value = false
         viewModelScope.launch {
             val normalizedId = playlistId.removePrefix("VL")
-            // Library playlists may emit null/empty while account data is still loading.
-            // Keep observing until this playlist appears instead of freezing the first emission.
-            val matchingPlaylist =
-                playlistRepository.getLibraryPlaylist().firstOrNull { playlists ->
-                    playlists.orEmpty().any { it.browseId.removePrefix("VL") == normalizedId }
+            // Home opens playlist routes without the Library ownership flag. The library
+            // endpoint is a one-shot flow and can transiently return null during account
+            // refresh, so retry the account playlist lookup before disabling edit controls.
+            repeat(3) { attempt ->
+                if (!_isYourYouTubePlaylist.value) {
+                    val playlists = playlistRepository.getLibraryPlaylist().firstOrNull()
+                    val isOwned =
+                        playlists.orEmpty().any { playlist ->
+                            playlist.browseId.removePrefix("VL") == normalizedId
+                        }
+                    if (isOwned) {
+                        _isYourYouTubePlaylist.value = true
+                    } else if (attempt < 2) {
+                        delay(600)
+                    }
                 }
-            _isYourYouTubePlaylist.value = matchingPlaylist != null
+            }
         }
     }
     private val _youtubePlaylistEditReady = MutableStateFlow(false)
