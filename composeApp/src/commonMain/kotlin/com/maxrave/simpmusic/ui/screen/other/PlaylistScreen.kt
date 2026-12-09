@@ -1171,7 +1171,7 @@ fun PlaylistScreen(
                                         isPlaying = false,
                                         track = item,
                                         onMoreClickListener = { onItemMoreClick(filteredTrackIndices.getOrNull(index) ?: index, it) },
-                                        rightView = if (isYourYouTubePlaylist && !data.isRadio && query.isEmpty()) {
+                                        rightView = if (youtubePlaylistEditReady && isYourYouTubePlaylist && !data.isRadio && query.isEmpty()) {
                                             {
                                                 Icon(
                                                     imageVector = SimpIcons.DragHandle,
