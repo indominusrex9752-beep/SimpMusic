@@ -720,48 +720,6 @@ class PlaylistViewModel(
      * Adds a song, then moves the newly-created entry ahead of the previous first entry.
      * YouTube assigns a new setVideoId on every add, so duplicate videos remain addressable.
      */
-    fun addYouTubePlaylistItemToTop(
-        playlistId: String,
-        videoId: String,
-    ) {
-        viewModelScope.launch {
-            val previousEntries =
-                playlistRepository.getYouTubePlaylistFullTracksWithSetVideoId(playlistId)
-                    .getOrElse {
-                        makeToast("Couldn't load YouTube playlist")
-                        return@launch
-                    }
-            val newSetVideoId =
-                playlistRepository.addYouTubePlaylistItem(playlistId, videoId)
-                    .getOrElse {
-                        Logger.e(tag, "YouTube playlist add failed: ${it.message}")
-                        makeToast("Couldn't add song to YouTube playlist")
-                        return@launch
-                    }
-
-            val firstPreviousSetVideoId = previousEntries.firstOrNull()?.second
-            val moveResult =
-                if (firstPreviousSetVideoId == null) {
-                    Result.success(200)
-                } else {
-                    playlistRepository.moveYouTubePlaylistItem(playlistId, newSetVideoId, firstPreviousSetVideoId)
-                }
-
-            playlistRepository.getYouTubePlaylistFullTracksWithSetVideoId(playlistId)
-                .onSuccess { entries ->
-                    _tracks.value = entries.map { it.first }
-                    youtubePlaylistEntryIds = entries.map { it.second }
-                }
-
-            if (moveResult.isSuccess) {
-                makeToast("Song added to the top of the YouTube playlist")
-            } else {
-                Logger.e(tag, "Song added, but moving it to the top failed: ${moveResult.exceptionOrNull()?.message}")
-                makeToast("Song added, but couldn't move it to the top")
-            }
-        }
-    }
-
     fun saveToLocal(tracks: List<Track>) {
         viewModelScope.launch {
             val data = uiState.value.data ?: return@launch
