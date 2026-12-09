@@ -647,7 +647,7 @@ class PlaylistViewModel(
         viewModelScope.launch {
             val normalizedId = playlistId.removePrefix("VL")
             val ownedPlaylists = playlistRepository.getLibraryPlaylist().firstOrNull().orEmpty()
-            _isYourYouTubePlaylist.value = ownedPlaylists.any { it.id.removePrefix("VL") == normalizedId }
+            _isYourYouTubePlaylist.value = ownedPlaylists.any { it.browseId.removePrefix("VL") == normalizedId }
         }
     }
     private val _youtubePlaylistEditReady = MutableStateFlow(false)
