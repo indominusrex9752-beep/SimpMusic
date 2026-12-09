@@ -716,10 +716,6 @@ class PlaylistViewModel(
         }
     }
 
-    /**
-     * Adds a song, then moves the newly-created entry ahead of the previous first entry.
-     * YouTube assigns a new setVideoId on every add, so duplicate videos remain addressable.
-     */
     fun saveToLocal(tracks: List<Track>) {
         viewModelScope.launch {
             val data = uiState.value.data ?: return@launch
