@@ -646,8 +646,13 @@ class PlaylistViewModel(
         _isYourYouTubePlaylist.value = false
         viewModelScope.launch {
             val normalizedId = playlistId.removePrefix("VL")
-            val ownedPlaylists = playlistRepository.getLibraryPlaylist().firstOrNull().orEmpty()
-            _isYourYouTubePlaylist.value = ownedPlaylists.any { it.browseId.removePrefix("VL") == normalizedId }
+            // Library playlists may emit null/empty while account data is still loading.
+            // Keep observing until this playlist appears instead of freezing the first emission.
+            val matchingPlaylist =
+                playlistRepository.getLibraryPlaylist().firstOrNull { playlists ->
+                    playlists.orEmpty().any { it.browseId.removePrefix("VL") == normalizedId }
+                }
+            _isYourYouTubePlaylist.value = matchingPlaylist != null
         }
     }
     private val _youtubePlaylistEditReady = MutableStateFlow(false)
@@ -661,18 +666,19 @@ class PlaylistViewModel(
     fun loadYouTubePlaylistForEditing(playlistId: String) {
         _youtubePlaylistEditReady.value = false
         viewModelScope.launch {
-            playlistRepository.getYouTubePlaylistFullTracksWithSetVideoId(playlistId)
-                .onSuccess { entries ->
-                    _tracks.value = entries.map { it.first }
-                    youtubePlaylistEntryIds = entries.map { it.second }
-                    _tracksListState.value = ListState.PAGINATION_EXHAUST
-                    _youtubePlaylistEditReady.value = true
-                }
-                .onFailure { error ->
-                    _youtubePlaylistEditReady.value = false
-                    Logger.e(tag, "Unable to load editable YouTube playlist: ${error.message}")
-                    makeToast("Couldn't load playlist for editing")
-                }
+            playlistRepository.getYouTubePlaylistDisplayOrderedTracksWithSetVideoId(
+                playlistId,
+                getString(Res.string.view_count),
+            ).onSuccess { entries ->
+                _tracks.value = entries.map { it.first }
+                youtubePlaylistEntryIds = entries.map { it.second }
+                _tracksListState.value = ListState.PAGINATION_EXHAUST
+                _youtubePlaylistEditReady.value = true
+            }.onFailure { error ->
+                _youtubePlaylistEditReady.value = false
+                Logger.e(tag, "Unable to load editable YouTube playlist: ${error.message}")
+                makeToast("Couldn't load playlist for editing")
+            }
         }
     }
 
@@ -737,18 +743,20 @@ class PlaylistViewModel(
 
             val movedSetVideoId = reorderedIds[toIndex]
             val successorSetVideoId = reorderedIds.getOrNull(toIndex + 1)
-            playlistRepository.moveYouTubePlaylistItem(playlistId, movedSetVideoId, successorSetVideoId)
+            playlistRepository.reorderYouTubePlaylistItems(playlistId, reorderedIds)
                 .onSuccess {
                     saveEditedPlaylistSnapshot(reorderedTracks)
                 }
                 .onFailure { error ->
                     Logger.e(tag, "YouTube playlist reorder failed: ${error.message}")
-                    playlistRepository.getYouTubePlaylistFullTracksWithSetVideoId(playlistId)
-                        .onSuccess { entries ->
-                            _tracks.value = entries.map { it.first }
-                            youtubePlaylistEntryIds = entries.map { it.second }
-                            saveEditedPlaylistSnapshot(_tracks.value)
-                        }
+                    playlistRepository.getYouTubePlaylistDisplayOrderedTracksWithSetVideoId(
+                        playlistId,
+                        getString(Res.string.view_count),
+                    ).onSuccess { entries ->
+                        _tracks.value = entries.map { it.first }
+                        youtubePlaylistEntryIds = entries.map { it.second }
+                        saveEditedPlaylistSnapshot(_tracks.value)
+                    }
                     makeToast("Couldn't save playlist order")
                 }
         }
