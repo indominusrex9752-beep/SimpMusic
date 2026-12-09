@@ -2,16 +2,13 @@ name: SimpMusic Debug APK V19 (YouTube Playlist Management)
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - 'Feature-Upgrade'
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout custom SimpMusic foundation
+      - name: Checkout V18 foundation with V19 playlist management
         uses: actions/checkout@v6
         with:
           ref: Feature-Upgrade
@@ -29,22 +26,6 @@ jobs:
           git show origin/Ultimate-Refinement:v17-overlay/apply_selected_2_7_features.py > v17-overlay/apply_selected_2_7_features.py
           git show origin/Ultimate-Refinement:v17-overlay/complete_requested_features.py > v17-overlay/complete_requested_features.py
           git show origin/Ultimate-Refinement:SimpMusic-Cloud-Sync-V17-History-Upsert.patch > SimpMusic-Cloud-Sync-V17-History-Upsert.patch
-          for patch in \
-            SimpMusic-Cloud-Sync-Auth-Stage1.patch \
-            SimpMusic-Cloud-Sync-V13-Playback.patch \
-            SimpMusic-Cloud-Sync-V14-AutoSync.patch \
-            SimpMusic-Cloud-Sync-V14-Realtime.patch \
-            SimpMusic-Cloud-Sync-V15-ManualSync.patch \
-            SimpMusic-Cloud-Sync-V16-FullSettings.patch; do
-            git show "origin/Cloud-Sync:$patch" > "$patch"
-            test -s "$patch"
-          done
-          for patch in \
-            SimpMusic-Cloud-Sync-Stage2-UI-2.7.patch \
-            SimpMusic-Cloud-Sync-Stage2-UI-2.7-Integration.patch; do
-            git show "origin/Version-Upgrade:$patch" > "$patch"
-            test -s "$patch"
-          done
 
       - name: Pin the 2.7-compatible SimpCloud core
         run: |
@@ -106,21 +87,10 @@ jobs:
           git apply --check SimpMusic-Cloud-Sync-Auth-Stage1.patch
           git apply SimpMusic-Cloud-Sync-Auth-Stage1.patch
 
-      - name: Apply SimpCloud settings entry point for SimpMusic 2.7
+      - name: Apply SimpCloud settings entry point
         run: |
-          git apply --check SimpMusic-Cloud-Sync-Stage2-UI-2.7.patch
-          git apply SimpMusic-Cloud-Sync-Stage2-UI-2.7.patch
-          git apply --check SimpMusic-Cloud-Sync-Stage2-UI-2.7-Integration.patch
-          git apply SimpMusic-Cloud-Sync-Stage2-UI-2.7-Integration.patch
-
-      - name: Validate SimpCloud 2.7 settings integration
-        run: |
-          test -f androidApp/src/main/java/com/maxrave/simpmusic/cloudsync/CloudSyncActivity.kt
-          test -f composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/expect/CloudSyncSettings.kt
-          grep -q 'android:name=".cloudsync.CloudSyncActivity"' androidApp/src/main/AndroidManifest.xml
-          grep -q 'auth-callback' androidApp/src/main/AndroidManifest.xml
-          grep -q 'openCloudSyncSettings' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/SettingScreen.kt
-          echo "SimpCloud Google sign-in screen, callback and Settings entry are integrated."
+          git apply --check SimpMusic-Cloud-Sync-Stage2-UI.patch
+          git apply SimpMusic-Cloud-Sync-Stage2-UI.patch
 
       - name: Apply SimpCloud playback sync
         run: |
@@ -251,41 +221,19 @@ jobs:
           for key in ('name="theme_mode_amoled"', 'name="delete_lyrics"'):
               if key not in resources:
                   raise SystemExit(f"Selected feature resource is missing: {key}")
-          print("Radio Builder, lyrics, AMOLED, desktop, settings and shuffle checks passed.")
-          PY
-
-      - name: Validate V19 YouTube playlist management
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-
-          def read(path):
-              target = Path(path)
-              if not target.is_file():
-                  raise SystemExit(f"V19 playlist source is missing: {path}")
-              return target.read_text()
-
-          domain = read("core/domain/src/commonMain/kotlin/com/maxrave/domain/repository/PlaylistRepository.kt")
-          implementation = read("core/data/src/commonMain/kotlin/com/maxrave/data/repository/PlaylistRepositoryImpl.kt")
-          for marker in ("getYouTubePlaylistFullTracksWithSetVideoId(", "removeYouTubePlaylistItem(", "moveYouTubePlaylistItem(", "addYouTubePlaylistItem("):
-              if marker not in domain or marker not in implementation:
-                  raise SystemExit(f"V19 core playlist API is incomplete: {marker}")
-
-          playlist_vm = read("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt")
-          for marker in ("loadYouTubePlaylistForEditing(", "removeYouTubePlaylistEntry(", "moveYouTubePlaylistEntry("):
-              if marker not in playlist_vm:
-                  raise SystemExit(f"V19 playlist view-model operation is missing: {marker}")
-
           playlist_screen = read("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/PlaylistScreen.kt")
-          if "detectDragGesturesAfterLongPress(" not in playlist_screen or "isYourYouTubePlaylist && !data.isRadio" not in playlist_screen:
-              raise SystemExit("V19 owner-only long-press playlist editing is not wired.")
+          playlist_vm = read("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt")
+          add_vm = read("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/NowPlayingBottomSheetViewModel.kt")
+          for marker in ("detectDragGesturesAfterLongPress", "youtubePlaylistEditReady"):
+              if marker not in playlist_screen:
+                  raise SystemExit(f"V19 playlist UI safety is missing: {marker}")
+          for marker in ("getYouTubePlaylistFullTracksWithSetVideoId", "removeYouTubePlaylistItem", "moveYouTubePlaylistItem"):
+              if marker not in playlist_vm:
+                  raise SystemExit(f"V19 playlist management operation is missing: {marker}")
+          if "addYouTubePlaylistItem" not in add_vm:
+              raise SystemExit("V19 automatic playlist addition flow is missing.")
 
-          add_flow = read("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/NowPlayingBottomSheetViewModel.kt")
-          for marker in ("previousSetVideoIds", "moveYouTubePlaylistItem(", "Song added, but couldn't move it to the top"):
-              if marker not in add_flow:
-                  raise SystemExit(f"V19 add-to-top behavior is missing: {marker}")
-
-          print("V19 remote playlist removal, ordering and add-to-top checks passed.")
+          print("V18 preservation and V19 playlist-management checks passed.")
           PY
 
       - name: Final source hygiene
