@@ -185,9 +185,12 @@ class DragDropState internal constructor(
                         }
                     }.firstOrNull { item ->
                         val delta = (startOffset - hovered.offset)
+                        // Swap once the dragged item's centre crosses the hovered item's centre.
+                        // Requiring the dragged edge to clear the entire row makes short drags appear
+                        // to overlap, then snap back without ever registering a reorder.
                         when {
-                            delta > 0 -> (endOffset > item.offsetEnd)
-                            else -> (startOffset < item.offset)
+                            delta > 0 -> (endOffset > item.offset + item.size / 2)
+                            else -> (startOffset < item.offset + item.size / 2)
                         }
                     }?.also { item ->
                         currentIndexOfDraggedItem?.let { current ->
