@@ -20,11 +20,7 @@ jobs:
 
       - name: Fetch V17 integration tools from the upgrade branch
         run: |
-          git fetch origin \
-            '+refs/heads/Cloud-Sync:refs/remotes/origin/Cloud-Sync' \
-            '+refs/heads/Version-Upgrade:refs/remotes/origin/Version-Upgrade' \
-            '+refs/heads/Ultimate-Refinement:refs/remotes/origin/Ultimate-Refinement' \\
-            '+refs/heads/Feature-Upgrade:refs/remotes/origin/Feature-Upgrade'
+          git fetch origin '+refs/heads/Cloud-Sync:refs/remotes/origin/Cloud-Sync' '+refs/heads/Version-Upgrade:refs/remotes/origin/Version-Upgrade' '+refs/heads/Ultimate-Refinement:refs/remotes/origin/Ultimate-Refinement' '+refs/heads/Feature-Upgrade:refs/remotes/origin/Feature-Upgrade'
           mkdir -p v17-overlay
           git show origin/Ultimate-Refinement:v17-overlay/merge_custom_insights.py > v17-overlay/merge_custom_insights.py
           git show origin/Ultimate-Refinement:v17-overlay/apply_selected_2_7_features.py > v17-overlay/apply_selected_2_7_features.py
