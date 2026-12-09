@@ -202,6 +202,8 @@ fun PlaylistScreen(
     val tracks by viewModel.tracks.collectAsStateWithLifecycle()
     val tracksListState by viewModel.tracksListState.collectAsStateWithLifecycle()
     val youtubePlaylistEditReady by viewModel.youtubePlaylistEditReady.collectAsStateWithLifecycle()
+    val playlistOwnedByAccount by viewModel.isYourYouTubePlaylist.collectAsStateWithLifecycle()
+    val canEditYouTubePlaylist = isYourYouTubePlaylist || playlistOwnedByAccount
 
     var showSearchBar by rememberSaveable { mutableStateOf(false) }
     var searchBarHeightPx by remember { mutableStateOf(0) }
@@ -210,7 +212,7 @@ fun PlaylistScreen(
     val reorderScope = rememberCoroutineScope()
     val dragDropState =
         rememberDragDropState(lazyState) { from, to ->
-            if (isYourYouTubePlaylist && from > 0 && to > 0) {
+            if (canEditYouTubePlaylist && from > 0 && to > 0) {
                 viewModel.moveYouTubePlaylistEntry(id, from - 1, to - 1)
             }
         }
@@ -331,14 +333,17 @@ fun PlaylistScreen(
         playlistBottomSheetShow = true
     }
 
+    LaunchedEffect(id) {
+        viewModel.resolveYouTubePlaylistOwnership(id)
+    }
     LaunchedEffect(key1 = id) {
         if (id != uiState.data?.id) {
             Logger.w(tag, "new id: $id")
             viewModel.getData(id)
         }
     }
-    LaunchedEffect(id, isYourYouTubePlaylist, uiState.data?.isRadio) {
-        if (isYourYouTubePlaylist && uiState.data?.isRadio == false) {
+    LaunchedEffect(id, canEditYouTubePlaylist, uiState.data?.isRadio) {
+        if (canEditYouTubePlaylist && uiState.data?.isRadio == false) {
             viewModel.loadYouTubePlaylistForEditing(id)
         }
     }
@@ -1458,7 +1463,7 @@ fun PlaylistScreen(
                         onDismiss = { playlistBottomSheetShow = false },
                         playlistId = data.id,
                         playlistName = data.title,
-                        isYourYouTubePlaylist = isYourYouTubePlaylist && !data.isRadio,
+                        isYourYouTubePlaylist = canEditYouTubePlaylist && !data.isRadio,
                         onSaveToLocal = {
                             viewModel.getFullTracks { track ->
                                 viewModel.saveToLocal(track)
