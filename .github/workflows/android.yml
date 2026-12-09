@@ -1,4 +1,4 @@
-name: SimpMusic Debug APK V18 (Ultimate SimpMusic 2.7)
+name: SimpMusic Debug APK V19 (YouTube Playlist Management)
 
 on:
   workflow_dispatch:
@@ -33,7 +33,7 @@ jobs:
       - name: Pin the 2.7-compatible SimpCloud core
         run: |
           git submodule set-url core https://github.com/indominusrex9752-beep/core.git
-          CORE_SHA="88c1cf256f57ca07d90993d5fc966e96a71ecedb"
+          CORE_SHA="c050d676e40ad494f2b0c477e044f87b14887b74"
           git -C core fetch origin "$CORE_SHA"
           if [ "$(git -C core rev-parse --is-shallow-repository)" = "true" ]; then
             git -C core fetch --unshallow origin '+refs/heads/*:refs/remotes/origin/*'
@@ -254,7 +254,7 @@ jobs:
       - name: Verify V17 source and core baseline
         run: |
           grep -q 'version-name = "2.7.0"' gradle/libs.versions.toml
-          test "$(git -C core rev-parse HEAD)" = "88c1cf256f57ca07d90993d5fc966e96a71ecedb"
+          test "$(git -C core rev-parse HEAD)" = "c050d676e40ad494f2b0c477e044f87b14887b74"
           git -C core merge-base --is-ancestor 36db877b583bd262f70d716bb5db81366c9dd256 HEAD
 
       - name: Align Android compile SDK with SimpMusic 2.7 dependencies
@@ -288,7 +288,7 @@ jobs:
       - name: Upload ARM64 APK
         uses: actions/upload-artifact@v4
         with:
-          name: SimpMusic-Ultimate-Refinement-V18-Debug
+          name: SimpMusic-Feature-Upgrade-V19-Debug
           path: androidApp/build/outputs/apk/debug/*arm64-v8a*.apk
           if-no-files-found: error
           compression-level: 0
