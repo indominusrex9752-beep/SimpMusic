@@ -140,11 +140,11 @@ jobs:
           git show origin/Feature-Upgrade:composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt > composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt
           git show origin/Feature-Upgrade:composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/NowPlayingBottomSheetViewModel.kt > composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/NowPlayingBottomSheetViewModel.kt
           grep -q 'awaitEachGesture' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/PlaylistScreen.kt
-          grep -q 'getYouTubePlaylistFullTracksWithSetVideoId' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt
-          grep -q 'moveYouTubePlaylistItem' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt
+          grep -q 'getYouTubePlaylistDisplayOrderedTracksWithSetVideoId' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt
+          grep -q 'reorderYouTubePlaylistItems' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt
           grep -q 'getYouTubePlaylistDisplayOrderedTracksWithSetVideoId' core/domain/src/commonMain/kotlin/com/maxrave/domain/repository/PlaylistRepository.kt
           grep -q 'reorderYouTubePlaylistItems' core/data/src/commonMain/kotlin/com/maxrave/data/repository/PlaylistRepositoryImpl.kt
-          grep -q 'couldn.t move it to the top' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/NowPlayingBottomSheetViewModel.kt
+          grep -q 'couldn.t preserve playlist order' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/NowPlayingBottomSheetViewModel.kt
           git diff --check
 
       - name: Validate selected 2.7 features and preserved custom systems
