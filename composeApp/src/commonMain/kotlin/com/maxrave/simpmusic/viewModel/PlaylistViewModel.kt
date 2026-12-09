@@ -633,6 +633,134 @@ class PlaylistViewModel(
         }
     }
 
+    private var youtubePlaylistEntryIds: List<String> = emptyList()
+
+    /**
+     * Loads the complete remote playlist for editing. The parallel setVideoId list identifies
+     * individual playlist entries, including repeated copies of the same video.
+     */
+    fun loadYouTubePlaylistForEditing(playlistId: String) {
+        viewModelScope.launch {
+            playlistRepository.getYouTubePlaylistFullTracksWithSetVideoId(playlistId)
+                .onSuccess { entries ->
+                    _tracks.value = entries.map { it.first }
+                    youtubePlaylistEntryIds = entries.map { it.second }
+                }
+                .onFailure { error ->
+                    Logger.e(tag, "Unable to load editable YouTube playlist: ${error.message}")
+                    makeToast("Couldn't load playlist for editing")
+                }
+        }
+    }
+
+    /** Removes the exact entry at [index], not every occurrence of its video ID. */
+    fun removeYouTubePlaylistEntry(
+        playlistId: String,
+        index: Int,
+    ) {
+        viewModelScope.launch {
+            val currentTracks = _tracks.value
+            val entryIds = youtubePlaylistEntryIds
+            val track = currentTracks.getOrNull(index) ?: return@launch
+            val setVideoId = entryIds.getOrNull(index) ?: return@launch
+            playlistRepository.removeYouTubePlaylistItem(playlistId, track.videoId, setVideoId)
+                .onSuccess {
+                    _tracks.value = currentTracks.toMutableList().also { it.removeAt(index) }
+                    youtubePlaylistEntryIds = entryIds.toMutableList().also { it.removeAt(index) }
+                    makeToast("Song removed from YouTube playlist")
+                }
+                .onFailure { error ->
+                    Logger.e(tag, "YouTube playlist removal failed: ${error.message}")
+                    makeToast("Couldn't remove song from YouTube playlist")
+                }
+        }
+    }
+
+    /**
+     * Persists one reorder operation after the drag ends. A failed request reloads YouTube's
+     * authoritative order so the UI cannot silently drift away from the remote playlist.
+     */
+    fun moveYouTubePlaylistEntry(
+        playlistId: String,
+        fromIndex: Int,
+        toIndex: Int,
+    ) {
+        viewModelScope.launch {
+            val currentTracks = _tracks.value
+            val currentIds = youtubePlaylistEntryIds
+            if (fromIndex !in currentTracks.indices || toIndex !in currentTracks.indices || fromIndex == toIndex) return@launch
+            if (currentIds.size != currentTracks.size) return@launch
+
+            val reorderedTracks = currentTracks.toMutableList().apply {
+                add(toIndex, removeAt(fromIndex))
+            }
+            val reorderedIds = currentIds.toMutableList().apply {
+                add(toIndex, removeAt(fromIndex))
+            }
+            _tracks.value = reorderedTracks
+            youtubePlaylistEntryIds = reorderedIds
+
+            val movedSetVideoId = reorderedIds[toIndex]
+            val successorSetVideoId = reorderedIds.getOrNull(toIndex + 1)
+            playlistRepository.moveYouTubePlaylistItem(playlistId, movedSetVideoId, successorSetVideoId)
+                .onFailure { error ->
+                    Logger.e(tag, "YouTube playlist reorder failed: ${error.message}")
+                    playlistRepository.getYouTubePlaylistFullTracksWithSetVideoId(playlistId)
+                        .onSuccess { entries ->
+                            _tracks.value = entries.map { it.first }
+                            youtubePlaylistEntryIds = entries.map { it.second }
+                        }
+                    makeToast("Couldn't save playlist order")
+                }
+        }
+    }
+
+    /**
+     * Adds a song, then moves the newly-created entry ahead of the previous first entry.
+     * YouTube assigns a new setVideoId on every add, so duplicate videos remain addressable.
+     */
+    fun addYouTubePlaylistItemToTop(
+        playlistId: String,
+        videoId: String,
+    ) {
+        viewModelScope.launch {
+            val previousEntries =
+                playlistRepository.getYouTubePlaylistFullTracksWithSetVideoId(playlistId)
+                    .getOrElse {
+                        makeToast("Couldn't load YouTube playlist")
+                        return@launch
+                    }
+            val newSetVideoId =
+                playlistRepository.addYouTubePlaylistItem(playlistId, videoId)
+                    .getOrElse {
+                        Logger.e(tag, "YouTube playlist add failed: ${it.message}")
+                        makeToast("Couldn't add song to YouTube playlist")
+                        return@launch
+                    }
+
+            val firstPreviousSetVideoId = previousEntries.firstOrNull()?.second
+            val moveResult =
+                if (firstPreviousSetVideoId == null) {
+                    Result.success(200)
+                } else {
+                    playlistRepository.moveYouTubePlaylistItem(playlistId, newSetVideoId, firstPreviousSetVideoId)
+                }
+
+            playlistRepository.getYouTubePlaylistFullTracksWithSetVideoId(playlistId)
+                .onSuccess { entries ->
+                    _tracks.value = entries.map { it.first }
+                    youtubePlaylistEntryIds = entries.map { it.second }
+                }
+
+            if (moveResult.isSuccess) {
+                makeToast("Song added to the top of the YouTube playlist")
+            } else {
+                Logger.e(tag, "Song added, but moving it to the top failed: ${moveResult.exceptionOrNull()?.message}")
+                makeToast("Song added, but couldn't move it to the top")
+            }
+        }
+    }
+
     fun saveToLocal(tracks: List<Track>) {
         viewModelScope.launch {
             val data = uiState.value.data ?: return@launch
