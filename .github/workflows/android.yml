@@ -113,6 +113,15 @@ jobs:
           git apply --check SimpMusic-Cloud-Sync-Stage2-UI-2.7-Integration.patch
           git apply SimpMusic-Cloud-Sync-Stage2-UI-2.7-Integration.patch
 
+      - name: Validate SimpCloud 2.7 settings integration
+        run: |
+          test -f androidApp/src/main/java/com/maxrave/simpmusic/cloudsync/CloudSyncActivity.kt
+          test -f composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/expect/CloudSyncSettings.kt
+          grep -q 'android:name=".cloudsync.CloudSyncActivity"' androidApp/src/main/AndroidManifest.xml
+          grep -q 'auth-callback' androidApp/src/main/AndroidManifest.xml
+          grep -q 'openCloudSyncSettings' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/SettingScreen.kt
+          echo "SimpCloud Google sign-in screen, callback and Settings entry are integrated."
+
       - name: Apply SimpCloud playback sync
         run: |
           git apply --check SimpMusic-Cloud-Sync-V13-Playback.patch
