@@ -729,33 +729,34 @@ class PlaylistViewModel(
             val currentTracks = _tracks.value
             val currentIds = youtubePlaylistEntryIds
             if (fromIndex !in currentTracks.indices || toIndex !in currentTracks.indices || fromIndex == toIndex) return@launch
-            if (currentIds.size != currentTracks.size) return@launch
+            if (currentIds.size != currentTracks.size) {
+                makeToast("Couldn't save playlist order")
+                return@launch
+            }
 
+            // Move only the selected entry. Rewriting every playlist row in a batch can
+            // change YouTube's sort mode and scramble entries that the user never moved.
+            val movedSetVideoId = currentIds[fromIndex]
             val reorderedTracks = currentTracks.toMutableList().apply {
                 add(toIndex, removeAt(fromIndex))
             }
             val reorderedIds = currentIds.toMutableList().apply {
                 add(toIndex, removeAt(fromIndex))
             }
-            _tracks.value = reorderedTracks
-            youtubePlaylistEntryIds = reorderedIds
+            val successorSetVideoId = reorderedIds.getOrNull(toIndex + 1)
 
-            playlistRepository.reorderYouTubePlaylistItems(playlistId, reorderedIds)
-                .onSuccess {
-                    saveEditedPlaylistSnapshot(reorderedTracks)
-                }
-                .onFailure { error ->
-                    Logger.e(tag, "YouTube playlist reorder failed: ${error.message}")
-                    playlistRepository.getYouTubePlaylistDisplayOrderedTracksWithSetVideoId(
-                        playlistId,
-                        getString(Res.string.view_count),
-                    ).onSuccess { entries ->
-                        _tracks.value = entries.map { it.first }
-                        youtubePlaylistEntryIds = entries.map { it.second }
-                        saveEditedPlaylistSnapshot(_tracks.value)
-                    }
-                    makeToast("Couldn't save playlist order")
-                }
+            playlistRepository.moveYouTubePlaylistItem(
+                playlistId,
+                movedSetVideoId,
+                successorSetVideoId,
+            ).onSuccess {
+                _tracks.value = reorderedTracks
+                youtubePlaylistEntryIds = reorderedIds
+                saveEditedPlaylistSnapshot(reorderedTracks)
+            }.onFailure { error ->
+                Logger.e(tag, "YouTube playlist reorder failed: ${error.message}")
+                makeToast("Couldn't save playlist order")
+            }
         }
     }
 
