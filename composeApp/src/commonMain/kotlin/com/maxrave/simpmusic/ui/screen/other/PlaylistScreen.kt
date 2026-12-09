@@ -200,6 +200,7 @@ fun PlaylistScreen(
     val liked by viewModel.liked.collectAsStateWithLifecycle()
     val tracks by viewModel.tracks.collectAsStateWithLifecycle()
     val tracksListState by viewModel.tracksListState.collectAsStateWithLifecycle()
+    val youtubePlaylistEditReady by viewModel.youtubePlaylistEditReady.collectAsStateWithLifecycle()
 
     var showSearchBar by rememberSaveable { mutableStateOf(false) }
     var searchBarHeightPx by remember { mutableStateOf(0) }
@@ -1102,7 +1103,7 @@ fun PlaylistScreen(
                                         isPlaying = true,
                                         track = item,
                                         onMoreClickListener = { onItemMoreClick(filteredTrackIndices.getOrNull(index) ?: index, it) },
-                                        rightView = if (isYourYouTubePlaylist && !data.isRadio && query.isEmpty()) {
+                                        rightView = if (youtubePlaylistEditReady && isYourYouTubePlaylist && !data.isRadio && query.isEmpty()) {
                                             {
                                                 Icon(
                                                     imageVector = SimpIcons.DragHandle,
@@ -1433,7 +1434,7 @@ fun PlaylistScreen(
                         },
                         navController = navController,
                         song = track,
-                        onDelete = if (isYourYouTubePlaylist && !data.isRadio) {
+                        onDelete = if (youtubePlaylistEditReady && isYourYouTubePlaylist && !data.isRadio) {
                             {
                                 viewModel.removeYouTubePlaylistEntry(id, currentItemIndex)
                                 currentItemIndex = -1
