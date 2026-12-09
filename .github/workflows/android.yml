@@ -227,6 +227,40 @@ jobs:
           print("Radio Builder, lyrics, AMOLED, desktop, settings and shuffle checks passed.")
           PY
 
+      - name: Validate V19 YouTube playlist management
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          def read(path):
+              target = Path(path)
+              if not target.is_file():
+                  raise SystemExit(f"V19 playlist source is missing: {path}")
+              return target.read_text()
+
+          domain = read("core/domain/src/commonMain/kotlin/com/maxrave/domain/repository/PlaylistRepository.kt")
+          implementation = read("core/data/src/commonMain/kotlin/com/maxrave/data/repository/PlaylistRepositoryImpl.kt")
+          for marker in ("getYouTubePlaylistFullTracksWithSetVideoId(", "removeYouTubePlaylistItem(", "moveYouTubePlaylistItem(", "addYouTubePlaylistItem("):
+              if marker not in domain or marker not in implementation:
+                  raise SystemExit(f"V19 core playlist API is incomplete: {marker}")
+
+          playlist_vm = read("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt")
+          for marker in ("loadYouTubePlaylistForEditing(", "removeYouTubePlaylistEntry(", "moveYouTubePlaylistEntry("):
+              if marker not in playlist_vm:
+                  raise SystemExit(f"V19 playlist view-model operation is missing: {marker}")
+
+          playlist_screen = read("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/PlaylistScreen.kt")
+          if "detectDragGesturesAfterLongPress(" not in playlist_screen or "isYourYouTubePlaylist && !data.isRadio" not in playlist_screen:
+              raise SystemExit("V19 owner-only long-press playlist editing is not wired.")
+
+          add_flow = read("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/NowPlayingBottomSheetViewModel.kt")
+          for marker in ("previousSetVideoIds", "moveYouTubePlaylistItem(", "Song added, but couldn't move it to the top"):
+              if marker not in add_flow:
+                  raise SystemExit(f"V19 add-to-top behavior is missing: {marker}")
+
+          print("V19 remote playlist removal, ordering and add-to-top checks passed.")
+          PY
+
       - name: Final source hygiene
         run: |
           git diff --check
