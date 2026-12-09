@@ -67,7 +67,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.consume
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -397,8 +396,7 @@ fun PlaylistScreen(
     // Apple Music-style page background from the artwork's dominant tone, held and faded (see UIExt.rememberPaletteColor).
     val mutedPaletteBg = rememberPaletteColor(paletteState.palette)
 
-    // Loading dialog
-    val showLoadingDialog by viewModel.showLoadingDialog.collectAsStateWithLifecycle()
+    // Loading dialog    val showLoadingDialog by viewModel.showLoadingDialog.collectAsStateWithLifecycle()
     if (showLoadingDialog.first) {
         LoadingDialog(
             true,
@@ -797,8 +795,7 @@ fun PlaylistScreen(
                                                                                                 .fillMaxSize()
                                                                                                 .clickable {
                                                                                                     viewModel.makeToast(
-                                                                                                        getStringBlocking(Res.string.downloading),
-                                                                                                    )
+                                                                                                        getStringBlocking(Res.string.downloading),                                                                                                    )
                                                                                                 },
                                                                                         contentAlignment = Alignment.Center,
                                                                                     ) {
@@ -1197,8 +1194,7 @@ fun PlaylistScreen(
                                     )
                                 } else {
                                     SongFullWidthItems(
-                                        forceDark = true,
-                                        isPlaying = false,
+                                        forceDark = true,                                        isPlaying = false,
                                         track = item,
                                         onMoreClickListener = { onItemMoreClick(filteredTrackIndices.getOrNull(index) ?: index, it) },
                                         rightView = if (youtubePlaylistEditReady && canEditYouTubePlaylist && !data.isRadio && query.isEmpty() && !selectionState.isActive) {
@@ -1242,7 +1238,7 @@ fun PlaylistScreen(
                                                                         return@awaitEachGesture
                                                                     }
                                                                     dragDropState.onDragStart(Offset(0f, itemInfo.offset + itemInfo.size / 2f))
-                                                                    val completed = drag(longPress.id) { change ->
+                                                                    val completed = drag(down.id) { change ->
                                                                         change.consume()
                                                                         dragDropState.onDrag(change.positionChange())
                                                                         if (reorderOverscrollJob?.isActive != true) {
