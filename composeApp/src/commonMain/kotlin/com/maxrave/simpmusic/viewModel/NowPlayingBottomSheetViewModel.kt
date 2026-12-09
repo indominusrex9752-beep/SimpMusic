@@ -235,7 +235,7 @@ class NowPlayingBottomSheetViewModel(
                             youtubePlaylistId = ev.browseId,
                             videoId = songUIState.videoId,
                         ).collectLatestResource(
-                            onSuccess = { successMessage ->
+                            onSuccess = { _ ->
                                 val updatedEntries =
                                     playlistRepository.getYouTubePlaylistFullTracksWithSetVideoId(ev.browseId)
                                         .getOrElse {
