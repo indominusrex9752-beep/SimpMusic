@@ -30,7 +30,7 @@ jobs:
       - name: Pin the 2.7-compatible SimpCloud core
         run: |
           git submodule set-url core https://github.com/indominusrex9752-beep/core.git
-          CORE_SHA="27acdf670bd395f637a5cbbbae71129591660e58"
+          CORE_SHA="f4f41a96912e9adf906da91ec6efa7c014ed8479"
           git -C core fetch origin "$CORE_SHA"
           if [ "$(git -C core rev-parse --is-shallow-repository)" = "true" ]; then
             git -C core fetch --unshallow origin '+refs/heads/*:refs/remotes/origin/*'
@@ -142,6 +142,8 @@ jobs:
           grep -q 'awaitEachGesture' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/PlaylistScreen.kt
           grep -q 'getYouTubePlaylistFullTracksWithSetVideoId' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt
           grep -q 'moveYouTubePlaylistItem' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt
+          grep -q 'getYouTubePlaylistDisplayOrderedTracksWithSetVideoId' core/domain/src/commonMain/kotlin/com/maxrave/domain/repository/PlaylistRepository.kt
+          grep -q 'reorderYouTubePlaylistItems' core/data/src/commonMain/kotlin/com/maxrave/data/repository/PlaylistRepositoryImpl.kt
           grep -q 'couldn.t move it to the top' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/NowPlayingBottomSheetViewModel.kt
           git diff --check
 
