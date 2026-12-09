@@ -1103,7 +1103,7 @@ fun PlaylistScreen(
                                         isPlaying = true,
                                         track = item,
                                         onMoreClickListener = { onItemMoreClick(filteredTrackIndices.getOrNull(index) ?: index, it) },
-                                        rightView = if (youtubePlaylistEditReady && isYourYouTubePlaylist && !data.isRadio && query.isEmpty()) {
+                                        rightView = if (youtubePlaylistEditReady && isYourYouTubePlaylist && !data.isRadio && query.isEmpty() && !selectionState.isActive) {
                                             {
                                                 Icon(
                                                     imageVector = SimpIcons.DragHandle,
@@ -1171,7 +1171,7 @@ fun PlaylistScreen(
                                         isPlaying = false,
                                         track = item,
                                         onMoreClickListener = { onItemMoreClick(filteredTrackIndices.getOrNull(index) ?: index, it) },
-                                        rightView = if (youtubePlaylistEditReady && isYourYouTubePlaylist && !data.isRadio && query.isEmpty()) {
+                                        rightView = if (youtubePlaylistEditReady && isYourYouTubePlaylist && !data.isRadio && query.isEmpty() && !selectionState.isActive) {
                                             {
                                                 Icon(
                                                     imageVector = SimpIcons.DragHandle,
