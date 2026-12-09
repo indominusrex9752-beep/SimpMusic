@@ -9,7 +9,10 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.MarqueeAnimationMode
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitLongPressOrCancellation
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
@@ -64,6 +67,9 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.consume
+import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.geometry.Offset
@@ -1109,7 +1115,7 @@ fun PlaylistScreen(
                                         isPlaying = true,
                                         track = item,
                                         onMoreClickListener = { onItemMoreClick(filteredTrackIndices.getOrNull(index) ?: index, it) },
-                                        rightView = if (youtubePlaylistEditReady && isYourYouTubePlaylist && !data.isRadio && query.isEmpty() && !selectionState.isActive) {
+                                        rightView = if (youtubePlaylistEditReady && canEditYouTubePlaylist && !data.isRadio && query.isEmpty() && !selectionState.isActive) {
                                             {
                                                 Icon(
                                                     imageVector = SimpIcons.DragHandle,
@@ -1119,16 +1125,31 @@ fun PlaylistScreen(
                                                         Modifier
                                                             .padding(horizontal = 10.dp)
                                                             .pointerInput(index, id) {
-                                                                detectDragGesturesAfterLongPress(
-                                                                    onDragStart = {
-                                                                        val itemInfo = lazyState.layoutInfo.visibleItemsInfo.firstOrNull { info -> info.index == index + 1 }
-                                                                        if (itemInfo != null) {
-                                                                            dragDropState.onDragStart(Offset(0f, itemInfo.offset + itemInfo.size / 2f))
-                                                                        }
-                                                                    },
-                                                                    onDrag = { change, offset ->
+                                                                awaitEachGesture {
+                                                                    // Claim the handle's down event in the Initial pass so the
+                                                                    // parent song-row combinedClickable cannot start multi-select.
+                                                                    val down = awaitFirstDown(
+                                                                        requireUnconsumed = false,
+                                                                        pass = PointerEventPass.Initial,
+                                                                    )
+                                                                    down.consume()
+                                                                    val longPress = awaitLongPressOrCancellation(
+                                                                        down.id,
+                                                                        pass = PointerEventPass.Initial,
+                                                                    )
+                                                                    if (longPress == null) {
+                                                                        dragDropState.onDragInterrupted()
+                                                                        return@awaitEachGesture
+                                                                    }
+                                                                    val itemInfo = lazyState.layoutInfo.visibleItemsInfo.firstOrNull { info -> info.index == index + 1 }
+                                                                    if (itemInfo == null) {
+                                                                        dragDropState.onDragInterrupted()
+                                                                        return@awaitEachGesture
+                                                                    }
+                                                                    dragDropState.onDragStart(Offset(0f, itemInfo.offset + itemInfo.size / 2f))
+                                                                    val completed = drag(longPress.id) { change ->
                                                                         change.consume()
-                                                                        dragDropState.onDrag(offset)
+                                                                        dragDropState.onDrag(change.positionChange())
                                                                         if (reorderOverscrollJob?.isActive != true) {
                                                                             dragDropState.checkForOverScroll().takeIf { it != 0f }?.let { amount ->
                                                                                 reorderOverscrollJob =
@@ -1140,16 +1161,10 @@ fun PlaylistScreen(
                                                                                     }
                                                                             } ?: run { reorderOverscrollJob?.cancel() }
                                                                         }
-                                                                    },
-                                                                    onDragEnd = {
-                                                                        dragDropState.onDragInterrupted(true)
-                                                                        reorderOverscrollJob?.cancel()
-                                                                    },
-                                                                    onDragCancel = {
-                                                                        dragDropState.onDragInterrupted()
-                                                                        reorderOverscrollJob?.cancel()
-                                                                    },
-                                                                )
+                                                                    }
+                                                                    dragDropState.onDragInterrupted(completed)
+                                                                    reorderOverscrollJob?.cancel()
+                                                                }
                                                             },
                                                 )
                                             }
@@ -1187,16 +1202,31 @@ fun PlaylistScreen(
                                                         Modifier
                                                             .padding(horizontal = 10.dp)
                                                             .pointerInput(index, id) {
-                                                                detectDragGesturesAfterLongPress(
-                                                                    onDragStart = {
-                                                                        val itemInfo = lazyState.layoutInfo.visibleItemsInfo.firstOrNull { info -> info.index == index + 1 }
-                                                                        if (itemInfo != null) {
-                                                                            dragDropState.onDragStart(Offset(0f, itemInfo.offset + itemInfo.size / 2f))
-                                                                        }
-                                                                    },
-                                                                    onDrag = { change, offset ->
+                                                                awaitEachGesture {
+                                                                    // Claim the handle's down event in the Initial pass so the
+                                                                    // parent song-row combinedClickable cannot start multi-select.
+                                                                    val down = awaitFirstDown(
+                                                                        requireUnconsumed = false,
+                                                                        pass = PointerEventPass.Initial,
+                                                                    )
+                                                                    down.consume()
+                                                                    val longPress = awaitLongPressOrCancellation(
+                                                                        down.id,
+                                                                        pass = PointerEventPass.Initial,
+                                                                    )
+                                                                    if (longPress == null) {
+                                                                        dragDropState.onDragInterrupted()
+                                                                        return@awaitEachGesture
+                                                                    }
+                                                                    val itemInfo = lazyState.layoutInfo.visibleItemsInfo.firstOrNull { info -> info.index == index + 1 }
+                                                                    if (itemInfo == null) {
+                                                                        dragDropState.onDragInterrupted()
+                                                                        return@awaitEachGesture
+                                                                    }
+                                                                    dragDropState.onDragStart(Offset(0f, itemInfo.offset + itemInfo.size / 2f))
+                                                                    val completed = drag(longPress.id) { change ->
                                                                         change.consume()
-                                                                        dragDropState.onDrag(offset)
+                                                                        dragDropState.onDrag(change.positionChange())
                                                                         if (reorderOverscrollJob?.isActive != true) {
                                                                             dragDropState.checkForOverScroll().takeIf { it != 0f }?.let { amount ->
                                                                                 reorderOverscrollJob =
@@ -1208,16 +1238,10 @@ fun PlaylistScreen(
                                                                                     }
                                                                             } ?: run { reorderOverscrollJob?.cancel() }
                                                                         }
-                                                                    },
-                                                                    onDragEnd = {
-                                                                        dragDropState.onDragInterrupted(true)
-                                                                        reorderOverscrollJob?.cancel()
-                                                                    },
-                                                                    onDragCancel = {
-                                                                        dragDropState.onDragInterrupted()
-                                                                        reorderOverscrollJob?.cancel()
-                                                                    },
-                                                                )
+                                                                    }
+                                                                    dragDropState.onDragInterrupted(completed)
+                                                                    reorderOverscrollJob?.cancel()
+                                                                }
                                                             },
                                                 )
                                             }
