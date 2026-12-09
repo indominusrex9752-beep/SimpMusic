@@ -245,7 +245,7 @@ class NowPlayingBottomSheetViewModel(
                     if (moveResult.isSuccess) {
                         makeToast(getString(Res.string.added_to_youtube_playlist))
                     } else {
-                        Logger.e(tag, "Song added, but moving it to the top failed: ${moveResult.exceptionOrNull()?.message}")
+                        log("Song added, but moving it to the top failed: ${moveResult.exceptionOrNull()?.message}", LogLevel.ERROR)
                         makeToast("Song added, but couldn't move it to the top")
                     }
                 }
