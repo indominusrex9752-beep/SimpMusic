@@ -9,6 +9,7 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.MarqueeAnimationMode
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
@@ -62,8 +63,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.lerp
@@ -75,6 +78,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.navigation.NavController
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
@@ -115,6 +119,8 @@ import com.maxrave.simpmusic.ui.component.NowPlayingBottomSheet
 import com.maxrave.simpmusic.ui.component.PlaylistBottomSheet
 import com.maxrave.simpmusic.ui.component.RippleIconButton
 import com.maxrave.simpmusic.ui.component.SongFullWidthItems
+import com.maxrave.simpmusic.ui.component.DraggableItem
+import com.maxrave.simpmusic.ui.component.rememberDragDropState
 import com.maxrave.simpmusic.ui.component.liquidGlass
 import com.maxrave.simpmusic.ui.component.selection.SelectedSongsBottomSheet
 import com.maxrave.simpmusic.ui.component.selection.SongSelectionTopAppBar
@@ -145,6 +151,12 @@ import dev.chrisbanes.haze.blur.hazeBlur
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.rememberCoroutineScope
+import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.gestures.animateScrollBy
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -165,7 +177,7 @@ import simpmusic.composeapp.generated.resources.radio
 import simpmusic.composeapp.generated.resources.search
 import simpmusic.composeapp.generated.resources.unlimited
 
-@OptIn(ExperimentalCoroutinesApi::class, ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalCoroutinesApi::class, ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun PlaylistScreen(
     viewModel: PlaylistViewModel = koinViewModel(),
@@ -193,6 +205,14 @@ fun PlaylistScreen(
     var searchBarHeightPx by remember { mutableStateOf(0) }
 
     val lazyState = rememberLazyListState()
+    val reorderScope = rememberCoroutineScope()
+    val dragDropState =
+        rememberDragDropState(lazyState) { from, to ->
+            if (isYourYouTubePlaylist && from > 0 && to > 0) {
+                viewModel.moveYouTubePlaylistEntry(id, from - 1, to - 1)
+            }
+        }
+    var reorderOverscrollJob by remember { mutableStateOf<Job?>(null) }
     val firstItemVisible by remember {
         derivedStateOf {
             lazyState.firstVisibleItemIndex == 0
@@ -1074,13 +1094,61 @@ fun PlaylistScreen(
                     }) { index ->
                         val item = filteredTrack.getOrNull(index)
                         if (item != null) {
-                            Column(modifier = Modifier.animateItem()) {
+                            DraggableItem(dragDropState, index + 1, Modifier) {
+                                Column {
                                 if (playingTrack?.videoId == item.videoId && isPlaying) {
                                     SongFullWidthItems(
                                         forceDark = true,
                                         isPlaying = true,
                                         track = item,
                                         onMoreClickListener = { onItemMoreClick(filteredTrackIndices.getOrNull(index) ?: index, it) },
+                                        rightView = if (isYourYouTubePlaylist && !data.isRadio && query.isEmpty()) {
+                                            {
+                                                Icon(
+                                                    imageVector = SimpIcons.DragHandle,
+                                                    contentDescription = "Reorder playlist item",
+                                                    tint = Color.White,
+                                                    modifier =
+                                                        Modifier
+                                                            .padding(horizontal = 10.dp)
+                                                            .pointerInput(index, id) {
+                                                                detectDragGesturesAfterLongPress(
+                                                                    onDragStart = {
+                                                                        val itemInfo = lazyState.layoutInfo.visibleItemsInfo.firstOrNull { info -> info.index == index + 1 }
+                                                                        if (itemInfo != null) {
+                                                                            dragDropState.onDragStart(Offset(0f, itemInfo.offset + itemInfo.size / 2f))
+                                                                        }
+                                                                    },
+                                                                    onDrag = { change, offset ->
+                                                                        change.consume()
+                                                                        dragDropState.onDrag(offset)
+                                                                        if (reorderOverscrollJob?.isActive != true) {
+                                                                            dragDropState.checkForOverScroll().takeIf { it != 0f }?.let { amount ->
+                                                                                reorderOverscrollJob =
+                                                                                    reorderScope.launch {
+                                                                                        dragDropState.state.animateScrollBy(
+                                                                                            amount * 1.3f,
+                                                                                            tween(easing = FastOutLinearInEasing),
+                                                                                        )
+                                                                                    }
+                                                                            } ?: run { reorderOverscrollJob?.cancel() }
+                                                                        }
+                                                                    },
+                                                                    onDragEnd = {
+                                                                        dragDropState.onDragInterrupted(true)
+                                                                        reorderOverscrollJob?.cancel()
+                                                                    },
+                                                                    onDragCancel = {
+                                                                        dragDropState.onDragInterrupted()
+                                                                        reorderOverscrollJob?.cancel()
+                                                                    },
+                                                                )
+                                                            },
+                                                )
+                                            }
+                                        } else {
+                                            null
+                                        },
                                         onClickListener = {
                                             Logger.w("PlaylistScreen", "index: $index")
                                             onPlaylistItemClick(it)
@@ -1102,6 +1170,53 @@ fun PlaylistScreen(
                                         isPlaying = false,
                                         track = item,
                                         onMoreClickListener = { onItemMoreClick(it) },
+                                        rightView = if (isYourYouTubePlaylist && !data.isRadio && query.isEmpty()) {
+                                            {
+                                                Icon(
+                                                    imageVector = SimpIcons.DragHandle,
+                                                    contentDescription = "Reorder playlist item",
+                                                    tint = Color.White,
+                                                    modifier =
+                                                        Modifier
+                                                            .padding(horizontal = 10.dp)
+                                                            .pointerInput(index, id) {
+                                                                detectDragGesturesAfterLongPress(
+                                                                    onDragStart = {
+                                                                        val itemInfo = lazyState.layoutInfo.visibleItemsInfo.firstOrNull { info -> info.index == index + 1 }
+                                                                        if (itemInfo != null) {
+                                                                            dragDropState.onDragStart(Offset(0f, itemInfo.offset + itemInfo.size / 2f))
+                                                                        }
+                                                                    },
+                                                                    onDrag = { change, offset ->
+                                                                        change.consume()
+                                                                        dragDropState.onDrag(offset)
+                                                                        if (reorderOverscrollJob?.isActive != true) {
+                                                                            dragDropState.checkForOverScroll().takeIf { it != 0f }?.let { amount ->
+                                                                                reorderOverscrollJob =
+                                                                                    reorderScope.launch {
+                                                                                        dragDropState.state.animateScrollBy(
+                                                                                            amount * 1.3f,
+                                                                                            tween(easing = FastOutLinearInEasing),
+                                                                                        )
+                                                                                    }
+                                                                            } ?: run { reorderOverscrollJob?.cancel() }
+                                                                        }
+                                                                    },
+                                                                    onDragEnd = {
+                                                                        dragDropState.onDragInterrupted(true)
+                                                                        reorderOverscrollJob?.cancel()
+                                                                    },
+                                                                    onDragCancel = {
+                                                                        dragDropState.onDragInterrupted()
+                                                                        reorderOverscrollJob?.cancel()
+                                                                    },
+                                                                )
+                                                            },
+                                                )
+                                            }
+                                        } else {
+                                            null
+                                        },
                                         onClickListener = {
                                             Logger.w("PlaylistScreen", "index: $index")
                                             onPlaylistItemClick(it)
@@ -1124,6 +1239,7 @@ fun PlaylistScreen(
                                         thickness = 0.5.dp,
                                         color = Color.White.copy(alpha = 0.12f),
                                     )
+                                }
                                 }
                             }
                         }
