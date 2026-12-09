@@ -2,9 +2,6 @@ name: SimpMusic Debug APK V19 (YouTube Playlist Management)
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - 'Ultimate-Refinement'
 
 jobs:
   build:
