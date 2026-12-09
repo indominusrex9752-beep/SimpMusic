@@ -224,11 +224,13 @@ class NowPlayingBottomSheetViewModel(
             when (ev) {
                 is NowPlayingBottomSheetUIEvent.AddToYouTubePlaylist -> {
                     val previousEntries =
-                        playlistRepository.getYouTubePlaylistFullTracksWithSetVideoId(ev.browseId)
-                            .getOrElse {
-                                makeToast("Couldn't load YouTube playlist")
-                                return@launch
-                            }
+                        playlistRepository.getYouTubePlaylistDisplayOrderedTracksWithSetVideoId(
+                            ev.browseId,
+                            getString(Res.string.view_count),
+                        ).getOrElse {
+                            makeToast("Couldn't load YouTube playlist")
+                            return@launch
+                        }
                     val previousSetVideoIds = previousEntries.map { it.second }.toSet()
                     localPlaylistRepository
                         .addYouTubePlaylistItem(
@@ -240,35 +242,36 @@ class NowPlayingBottomSheetViewModel(
                                 // follow-up playlist fetch and move in the ViewModel scope.
                                 viewModelScope.launch {
                                     val updatedEntries =
-                                        playlistRepository.getYouTubePlaylistFullTracksWithSetVideoId(ev.browseId)
-                                            .getOrElse {
-                                                makeToast("Song added, but couldn't move it to the top")
-                                                return@launch
-                                            }
+                                        playlistRepository.getYouTubePlaylistDisplayOrderedTracksWithSetVideoId(
+                                            ev.browseId,
+                                            getString(Res.string.view_count),
+                                        ).getOrElse {
+                                            makeToast("Song added, but couldn't preserve playlist order")
+                                            return@launch
+                                        }
                                     val newEntry =
                                         updatedEntries.firstOrNull {
                                             it.first.videoId == songUIState.videoId && it.second !in previousSetVideoIds
                                         }
                                     if (newEntry == null) {
-                                        makeToast("Song added, but couldn't move it to the top")
+                                        makeToast("Song added, but couldn't identify the new playlist entry")
                                         return@launch
                                     }
-                                    val firstPreviousSetVideoId = previousEntries.firstOrNull()?.second
-                                    val moveResult =
-                                        if (firstPreviousSetVideoId == null) {
-                                            Result.success(200)
-                                        } else {
-                                            playlistRepository.moveYouTubePlaylistItem(
-                                                ev.browseId,
-                                                newEntry.second,
-                                                firstPreviousSetVideoId,
-                                            )
-                                        }
-                                    if (moveResult.isSuccess) {
+                                    // Keep the newly added song first, while retaining the exact
+                                    // displayed relative order of every pre-existing song.
+                                    val orderedSetVideoIds =
+                                        listOf(newEntry.second) +
+                                            updatedEntries.filterNot { it.second == newEntry.second }.map { it.second }
+                                    val reorderResult =
+                                        playlistRepository.reorderYouTubePlaylistItems(
+                                            ev.browseId,
+                                            orderedSetVideoIds,
+                                        )
+                                    if (reorderResult.isSuccess) {
                                         makeToast(getString(Res.string.added_to_youtube_playlist))
                                     } else {
-                                        log("Song added, but moving it to the top failed: ${moveResult.exceptionOrNull()?.message}", LogLevel.ERROR)
-                                        makeToast("Song added, but couldn't move it to the top")
+                                        log("Song added, but preserving playlist order failed: ${reorderResult.exceptionOrNull()?.message}", LogLevel.ERROR)
+                                        makeToast("Song added, but couldn't preserve playlist order")
                                     }
                                 }
                             },
