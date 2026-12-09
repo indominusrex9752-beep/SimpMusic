@@ -660,6 +660,17 @@ class PlaylistViewModel(
         }
     }
 
+    private suspend fun saveEditedPlaylistSnapshot(editedTracks: List<Track>) {
+        val entity = _playlistEntity.value ?: return
+        val updated =
+            entity.copy(
+                tracks = editedTracks.toListVideoId(),
+                trackCount = editedTracks.size,
+            )
+        playlistRepository.insertAndReplacePlaylist(updated)
+        _playlistEntity.value = updated
+    }
+
     /** Removes the exact entry at [index], not every occurrence of its video ID. */
     fun removeYouTubePlaylistEntry(
         playlistId: String,
@@ -674,6 +685,7 @@ class PlaylistViewModel(
                 .onSuccess {
                     _tracks.value = currentTracks.toMutableList().also { it.removeAt(index) }
                     youtubePlaylistEntryIds = entryIds.toMutableList().also { it.removeAt(index) }
+                    saveEditedPlaylistSnapshot(_tracks.value)
                     makeToast("Song removed from YouTube playlist")
                 }
                 .onFailure { error ->
@@ -710,12 +722,16 @@ class PlaylistViewModel(
             val movedSetVideoId = reorderedIds[toIndex]
             val successorSetVideoId = reorderedIds.getOrNull(toIndex + 1)
             playlistRepository.moveYouTubePlaylistItem(playlistId, movedSetVideoId, successorSetVideoId)
+                .onSuccess {
+                    saveEditedPlaylistSnapshot(reorderedTracks)
+                }
                 .onFailure { error ->
                     Logger.e(tag, "YouTube playlist reorder failed: ${error.message}")
                     playlistRepository.getYouTubePlaylistFullTracksWithSetVideoId(playlistId)
                         .onSuccess { entries ->
                             _tracks.value = entries.map { it.first }
                             youtubePlaylistEntryIds = entries.map { it.second }
+                            saveEditedPlaylistSnapshot(_tracks.value)
                         }
                     makeToast("Couldn't save playlist order")
                 }
