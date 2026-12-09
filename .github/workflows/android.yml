@@ -31,6 +31,7 @@ jobs:
         run: |
           git submodule set-url core https://github.com/indominusrex9752-beep/core.git
           CORE_SHA="f4f41a96912e9adf906da91ec6efa7c014ed8479"
+          git -C core fetch origin refs/heads/playlist-order-preservation
           git -C core fetch origin "$CORE_SHA"
           if [ "$(git -C core rev-parse --is-shallow-repository)" = "true" ]; then
             git -C core fetch --unshallow origin '+refs/heads/*:refs/remotes/origin/*'
