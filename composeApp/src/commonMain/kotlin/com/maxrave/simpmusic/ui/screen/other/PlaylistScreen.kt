@@ -271,6 +271,7 @@ fun PlaylistScreen(
     var currentItem by remember {
         mutableStateOf<Track?>(null)
     }
+    var currentItemIndex by remember { mutableStateOf(-1) }
 
     var itemBottomSheetShow by remember {
         mutableStateOf(false)
@@ -286,8 +287,9 @@ fun PlaylistScreen(
             ),
         )
     }
-    val onItemMoreClick: (videoId: String) -> Unit = { videoId ->
-        currentItem = tracks.firstOrNull { it.videoId == videoId }
+    val onItemMoreClick: (index: Int, videoId: String) -> Unit = { index, videoId ->
+        currentItemIndex = index
+        currentItem = tracks.getOrNull(index)?.takeIf { it.videoId == videoId }
         if (currentItem != null) {
             itemBottomSheetShow = true
         }
@@ -300,6 +302,11 @@ fun PlaylistScreen(
         if (id != uiState.data?.id) {
             Logger.w(tag, "new id: $id")
             viewModel.getData(id)
+        }
+    }
+    LaunchedEffect(id, isYourYouTubePlaylist, uiState.data?.isRadio) {
+        if (isYourYouTubePlaylist && uiState.data?.isRadio == false) {
+            viewModel.loadYouTubePlaylistForEditing(id)
         }
     }
     LaunchedEffect(key1 = firstItemVisible) {
@@ -1062,7 +1069,7 @@ fun PlaylistScreen(
                                         forceDark = true,
                                         isPlaying = true,
                                         track = item,
-                                        onMoreClickListener = { onItemMoreClick(it) },
+                                        onMoreClickListener = { onItemMoreClick(index, it) },
                                         onClickListener = {
                                             Logger.w("PlaylistScreen", "index: $index")
                                             onPlaylistItemClick(it)
@@ -1295,9 +1302,18 @@ fun PlaylistScreen(
                         onDismiss = {
                             itemBottomSheetShow = false
                             currentItem = null
+                            currentItemIndex = -1
                         },
                         navController = navController,
                         song = track,
+                        onDelete = if (isYourYouTubePlaylist && !data.isRadio) {
+                            {
+                                viewModel.removeYouTubePlaylistEntry(id, currentItemIndex)
+                                currentItemIndex = -1
+                            }
+                        } else {
+                            null
+                        },
                     )
                 }
                 if (playlistBottomSheetShow) {
