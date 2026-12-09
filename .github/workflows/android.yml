@@ -29,6 +29,17 @@ jobs:
           git show origin/Ultimate-Refinement:v17-overlay/apply_selected_2_7_features.py > v17-overlay/apply_selected_2_7_features.py
           git show origin/Ultimate-Refinement:v17-overlay/complete_requested_features.py > v17-overlay/complete_requested_features.py
           git show origin/Ultimate-Refinement:SimpMusic-Cloud-Sync-V17-History-Upsert.patch > SimpMusic-Cloud-Sync-V17-History-Upsert.patch
+          for patch in \
+            SimpMusic-Cloud-Sync-Auth-Stage1.patch \
+            SimpMusic-Cloud-Sync-Stage2-UI.patch \
+            SimpMusic-Cloud-Sync-V13-Playback.patch \
+            SimpMusic-Cloud-Sync-V14-AutoSync.patch \
+            SimpMusic-Cloud-Sync-V14-Realtime.patch \
+            SimpMusic-Cloud-Sync-V15-ManualSync.patch \
+            SimpMusic-Cloud-Sync-V16-FullSettings.patch; do
+            git show "origin/Cloud-Sync:$patch" > "$patch"
+            test -s "$patch"
+          done
 
       - name: Pin the 2.7-compatible SimpCloud core
         run: |
