@@ -718,8 +718,7 @@ class PlaylistViewModel(
     }
 
     /**
-     * Persists one reorder operation after the drag ends. A failed request reloads YouTube's
-     * authoritative order so the UI cannot silently drift away from the remote playlist.
+     * Persists one reorder operation after the drag ends. A failed request reloads YouTube's displayed playlist order so the UI cannot silently drift.
      */
     fun moveYouTubePlaylistEntry(
         playlistId: String,
@@ -741,8 +740,6 @@ class PlaylistViewModel(
             _tracks.value = reorderedTracks
             youtubePlaylistEntryIds = reorderedIds
 
-            val movedSetVideoId = reorderedIds[toIndex]
-            val successorSetVideoId = reorderedIds.getOrNull(toIndex + 1)
             playlistRepository.reorderYouTubePlaylistItems(playlistId, reorderedIds)
                 .onSuccess {
                     saveEditedPlaylistSnapshot(reorderedTracks)
