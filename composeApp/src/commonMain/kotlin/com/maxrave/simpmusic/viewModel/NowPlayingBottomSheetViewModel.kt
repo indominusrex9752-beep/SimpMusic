@@ -229,25 +229,49 @@ class NowPlayingBottomSheetViewModel(
                                 makeToast("Couldn't load YouTube playlist")
                                 return@launch
                             }
-                    val newSetVideoId =
-                        playlistRepository.addYouTubePlaylistItem(ev.browseId, songUIState.videoId)
-                            .getOrElse {
-                                makeToast("Couldn't add song to YouTube playlist")
-                                return@launch
-                            }
-                    val firstPreviousSetVideoId = previousEntries.firstOrNull()?.second
-                    val moveResult =
-                        if (firstPreviousSetVideoId == null) {
-                            Result.success(200)
-                        } else {
-                            playlistRepository.moveYouTubePlaylistItem(ev.browseId, newSetVideoId, firstPreviousSetVideoId)
-                        }
-                    if (moveResult.isSuccess) {
-                        makeToast(getString(Res.string.added_to_youtube_playlist))
-                    } else {
-                        log("Song added, but moving it to the top failed: ${moveResult.exceptionOrNull()?.message}", LogLevel.ERROR)
-                        makeToast("Song added, but couldn't move it to the top")
-                    }
+                    val previousSetVideoIds = previousEntries.map { it.second }.toSet()
+                    localPlaylistRepository
+                        .addYouTubePlaylistItem(
+                            youtubePlaylistId = ev.browseId,
+                            videoId = songUIState.videoId,
+                        ).collectLatestResource(
+                            onSuccess = { successMessage ->
+                                val updatedEntries =
+                                    playlistRepository.getYouTubePlaylistFullTracksWithSetVideoId(ev.browseId)
+                                        .getOrElse {
+                                            makeToast("Song added, but couldn't move it to the top")
+                                            return@collectLatestResource
+                                        }
+                                val newEntry =
+                                    updatedEntries.firstOrNull {
+                                        it.first.videoId == songUIState.videoId && it.second !in previousSetVideoIds
+                                    }
+                                if (newEntry == null) {
+                                    makeToast("Song added, but couldn't move it to the top")
+                                    return@collectLatestResource
+                                }
+                                val firstPreviousSetVideoId = previousEntries.firstOrNull()?.second
+                                val moveResult =
+                                    if (firstPreviousSetVideoId == null) {
+                                        Result.success(200)
+                                    } else {
+                                        playlistRepository.moveYouTubePlaylistItem(
+                                            ev.browseId,
+                                            newEntry.second,
+                                            firstPreviousSetVideoId,
+                                        )
+                                    }
+                                if (moveResult.isSuccess) {
+                                    makeToast(successMessage.ifBlank { getString(Res.string.added_to_youtube_playlist) })
+                                } else {
+                                    log("Song added, but moving it to the top failed: ${moveResult.exceptionOrNull()?.message}", LogLevel.ERROR)
+                                    makeToast("Song added, but couldn't move it to the top")
+                                }
+                            },
+                            onError = {
+                                makeToast(it)
+                            },
+                        )
                 }
 
                 is NowPlayingBottomSheetUIEvent.ToggleLike -> {
