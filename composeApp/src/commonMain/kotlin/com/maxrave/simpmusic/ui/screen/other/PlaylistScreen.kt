@@ -219,6 +219,17 @@ fun PlaylistScreen(
         }
     }
 
+    val filteredTrackIndices by remember {
+        derivedStateOf {
+            tracks.indices.filter { index ->
+                val track = tracks[index]
+                query.isEmpty() || !showSearchBar ||
+                    track.title.contains(query, ignoreCase = true) ||
+                    track.artists?.joinToString(", ")?.contains(query, ignoreCase = true) == true
+            }
+        }
+    }
+
     LaunchedEffect(uiState) {
         Logger.d(tag, "uiState hash: ${uiState.hashCode()}")
         Logger.d(tag, "uiState data: ${uiState.data}")
@@ -1069,7 +1080,7 @@ fun PlaylistScreen(
                                         forceDark = true,
                                         isPlaying = true,
                                         track = item,
-                                        onMoreClickListener = { onItemMoreClick(index, it) },
+                                        onMoreClickListener = { onItemMoreClick(filteredTrackIndices.getOrNull(index) ?: index, it) },
                                         onClickListener = {
                                             Logger.w("PlaylistScreen", "index: $index")
                                             onPlaylistItemClick(it)
