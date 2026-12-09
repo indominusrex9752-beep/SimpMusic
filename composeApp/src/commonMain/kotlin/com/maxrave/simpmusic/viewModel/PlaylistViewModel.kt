@@ -645,6 +645,7 @@ class PlaylistViewModel(
                 .onSuccess { entries ->
                     _tracks.value = entries.map { it.first }
                     youtubePlaylistEntryIds = entries.map { it.second }
+                    _tracksListState.value = ListState.PAGINATION_EXHAUST
                 }
                 .onFailure { error ->
                     Logger.e(tag, "Unable to load editable YouTube playlist: ${error.message}")
