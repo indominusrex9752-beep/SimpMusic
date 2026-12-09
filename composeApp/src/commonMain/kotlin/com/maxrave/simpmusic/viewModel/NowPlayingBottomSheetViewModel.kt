@@ -223,18 +223,31 @@ class NowPlayingBottomSheetViewModel(
         viewModelScope.launch {
             when (ev) {
                 is NowPlayingBottomSheetUIEvent.AddToYouTubePlaylist -> {
-                    localPlaylistRepository
-                        .addYouTubePlaylistItem(
-                            youtubePlaylistId = ev.browseId,
-                            videoId = songUIState.videoId,
-                        ).collectLatestResource(
-                            onSuccess = {
-                                makeToast(it)
-                            },
-                            onError = {
-                                makeToast(it)
-                            },
-                        )
+                    val previousEntries =
+                        playlistRepository.getYouTubePlaylistFullTracksWithSetVideoId(ev.browseId)
+                            .getOrElse {
+                                makeToast("Couldn't load YouTube playlist")
+                                return@launch
+                            }
+                    val newSetVideoId =
+                        playlistRepository.addYouTubePlaylistItem(ev.browseId, songUIState.videoId)
+                            .getOrElse {
+                                makeToast("Couldn't add song to YouTube playlist")
+                                return@launch
+                            }
+                    val firstPreviousSetVideoId = previousEntries.firstOrNull()?.second
+                    val moveResult =
+                        if (firstPreviousSetVideoId == null) {
+                            Result.success(200)
+                        } else {
+                            playlistRepository.moveYouTubePlaylistItem(ev.browseId, newSetVideoId, firstPreviousSetVideoId)
+                        }
+                    if (moveResult.isSuccess) {
+                        makeToast(getString(Res.string.added_to_youtube_playlist))
+                    } else {
+                        Logger.e(tag, "Song added, but moving it to the top failed: ${moveResult.exceptionOrNull()?.message}")
+                        makeToast("Song added, but couldn't move it to the top")
+                    }
                 }
 
                 is NowPlayingBottomSheetUIEvent.ToggleLike -> {
