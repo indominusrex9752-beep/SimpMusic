@@ -130,16 +130,19 @@ jobs:
           python3 -m py_compile v17-overlay/complete_requested_features.py
           python3 v17-overlay/complete_requested_features.py
 
-      - name: Apply V19 YouTube playlist management changes
+      - name: Overlay complete V19 playlist files from the V18-derived branch
         run: |
-          git diff --binary --no-ext-diff origin/Ultimate-Refinement origin/Feature-Upgrade -- \
-            composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/PlaylistScreen.kt \
-            composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt \
-            composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/NowPlayingBottomSheetViewModel.kt \
-            > /tmp/v19-playlist-management.patch
-          test -s /tmp/v19-playlist-management.patch
-          git apply --check /tmp/v19-playlist-management.patch
-          git apply /tmp/v19-playlist-management.patch
+          # Feature-Upgrade descends from Ultimate-Refinement, so these are complete
+          # V18-era files with the V19 playlist edits already integrated. Copying
+          # whole files avoids patch-context conflicts with the reconstructed V18
+          # and selected SimpMusic 2.7 overlays above.
+          git show origin/Feature-Upgrade:composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/PlaylistScreen.kt > composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/PlaylistScreen.kt
+          git show origin/Feature-Upgrade:composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt > composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt
+          git show origin/Feature-Upgrade:composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/NowPlayingBottomSheetViewModel.kt > composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/NowPlayingBottomSheetViewModel.kt
+          grep -q 'detectDragGesturesAfterLongPress' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/PlaylistScreen.kt
+          grep -q 'getYouTubePlaylistFullTracksWithSetVideoId' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt
+          grep -q 'moveYouTubePlaylistItem' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt
+          grep -q 'couldn.t move it to the top' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/NowPlayingBottomSheetViewModel.kt
           git diff --check
 
       - name: Validate selected 2.7 features and preserved custom systems
