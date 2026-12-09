@@ -634,6 +634,22 @@ class PlaylistViewModel(
     }
 
     private var youtubePlaylistEntryIds: List<String> = emptyList()
+    private val _isYourYouTubePlaylist = MutableStateFlow(false)
+    val isYourYouTubePlaylist: StateFlow<Boolean> = _isYourYouTubePlaylist
+
+    /**
+     * Resolve ownership from the same account playlist source used by Library.
+     * This keeps edit permissions consistent when a playlist is opened from Home,
+     * search, or Library rather than trusting the navigation caller's flag.
+     */
+    fun resolveYouTubePlaylistOwnership(playlistId: String) {
+        _isYourYouTubePlaylist.value = false
+        viewModelScope.launch {
+            val normalizedId = playlistId.removePrefix("VL")
+            val ownedPlaylists = playlistRepository.getLibraryPlaylist().firstOrNull().orEmpty()
+            _isYourYouTubePlaylist.value = ownedPlaylists.any { it.id.removePrefix("VL") == normalizedId }
+        }
+    }
     private val _youtubePlaylistEditReady = MutableStateFlow(false)
     val youtubePlaylistEditReady: StateFlow<Boolean> = _youtubePlaylistEditReady
 
