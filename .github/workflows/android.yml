@@ -31,13 +31,18 @@ jobs:
           git show origin/Ultimate-Refinement:SimpMusic-Cloud-Sync-V17-History-Upsert.patch > SimpMusic-Cloud-Sync-V17-History-Upsert.patch
           for patch in \
             SimpMusic-Cloud-Sync-Auth-Stage1.patch \
-            SimpMusic-Cloud-Sync-Stage2-UI.patch \
             SimpMusic-Cloud-Sync-V13-Playback.patch \
             SimpMusic-Cloud-Sync-V14-AutoSync.patch \
             SimpMusic-Cloud-Sync-V14-Realtime.patch \
             SimpMusic-Cloud-Sync-V15-ManualSync.patch \
             SimpMusic-Cloud-Sync-V16-FullSettings.patch; do
             git show "origin/Cloud-Sync:$patch" > "$patch"
+            test -s "$patch"
+          done
+          for patch in \
+            SimpMusic-Cloud-Sync-Stage2-UI-2.7.patch \
+            SimpMusic-Cloud-Sync-Stage2-UI-2.7-Integration.patch; do
+            git show "origin/Version-Upgrade:$patch" > "$patch"
             test -s "$patch"
           done
 
@@ -101,10 +106,12 @@ jobs:
           git apply --check SimpMusic-Cloud-Sync-Auth-Stage1.patch
           git apply SimpMusic-Cloud-Sync-Auth-Stage1.patch
 
-      - name: Apply SimpCloud settings entry point
+      - name: Apply SimpCloud settings entry point for SimpMusic 2.7
         run: |
-          git apply --check SimpMusic-Cloud-Sync-Stage2-UI.patch
-          git apply SimpMusic-Cloud-Sync-Stage2-UI.patch
+          git apply --check SimpMusic-Cloud-Sync-Stage2-UI-2.7.patch
+          git apply SimpMusic-Cloud-Sync-Stage2-UI-2.7.patch
+          git apply --check SimpMusic-Cloud-Sync-Stage2-UI-2.7-Integration.patch
+          git apply SimpMusic-Cloud-Sync-Stage2-UI-2.7-Integration.patch
 
       - name: Apply SimpCloud playback sync
         run: |
