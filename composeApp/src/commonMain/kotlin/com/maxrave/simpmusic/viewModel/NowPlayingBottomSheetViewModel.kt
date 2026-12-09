@@ -264,10 +264,17 @@ class NowPlayingBottomSheetViewModel(
                                         listOf(newEntry.second) +
                                             updatedEntries.filterNot { it.second == newEntry.second }.map { it.second }
                                     val reorderResult =
-                                        playlistRepository.reorderYouTubePlaylistItems(
-                                            ev.browseId,
-                                            orderedSetVideoIds,
-                                        )
+                                        if (updatedEntries.firstOrNull()?.second == newEntry.second) {
+                                            // YouTube's newest-first sort already placed it correctly.
+                                            Result.success(200)
+                                        } else {
+                                            // The playlist is already in manual order. Put the new
+                                            // entry first without changing any existing song's order.
+                                            playlistRepository.reorderYouTubePlaylistItems(
+                                                ev.browseId,
+                                                orderedSetVideoIds,
+                                            )
+                                        }
                                     if (reorderResult.isSuccess) {
                                         makeToast(getString(Res.string.added_to_youtube_playlist))
                                     } else {
