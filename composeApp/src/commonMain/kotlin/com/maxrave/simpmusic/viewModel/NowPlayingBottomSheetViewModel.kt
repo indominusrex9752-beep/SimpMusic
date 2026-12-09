@@ -48,6 +48,7 @@ import simpmusic.composeapp.generated.resources.play_next
 import simpmusic.composeapp.generated.resources.removed_download
 import simpmusic.composeapp.generated.resources.share_url
 import simpmusic.composeapp.generated.resources.sleep_timer_off_done
+import simpmusic.composeapp.generated.resources.view_count
 
 class NowPlayingBottomSheetViewModel(
     private val dataStoreManager: DataStoreManager,
