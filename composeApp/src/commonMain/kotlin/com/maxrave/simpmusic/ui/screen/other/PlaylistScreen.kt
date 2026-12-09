@@ -1192,7 +1192,7 @@ fun PlaylistScreen(
                                         isPlaying = false,
                                         track = item,
                                         onMoreClickListener = { onItemMoreClick(filteredTrackIndices.getOrNull(index) ?: index, it) },
-                                        rightView = if (youtubePlaylistEditReady && isYourYouTubePlaylist && !data.isRadio && query.isEmpty() && !selectionState.isActive) {
+                                        rightView = if (youtubePlaylistEditReady && canEditYouTubePlaylist && !data.isRadio && query.isEmpty() && !selectionState.isActive) {
                                             {
                                                 Icon(
                                                     imageVector = SimpIcons.DragHandle,
@@ -1464,7 +1464,7 @@ fun PlaylistScreen(
                         },
                         navController = navController,
                         song = track,
-                        onDelete = if (youtubePlaylistEditReady && isYourYouTubePlaylist && !data.isRadio) {
+                        onDelete = if (youtubePlaylistEditReady && canEditYouTubePlaylist && !data.isRadio) {
                             {
                                 viewModel.removeYouTubePlaylistEntry(id, currentItemIndex)
                                 currentItemIndex = -1
