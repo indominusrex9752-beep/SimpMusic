@@ -49,6 +49,23 @@ with zipfile.ZipFile(ARCHIVE) as archive, tempfile.TemporaryDirectory() as temp_
 
         target_rel = Path(*rel.parts[1:])
         target = Path("core") / target_rel
+        # The pinned V21 media handler has extensive later playback fixes that overlap
+        # the older Insights archive. Keep that newer implementation and apply only the
+        # Insights-specific 30-second play qualification directly and idempotently.
+        if target_rel.as_posix() == "data/src/androidMain/kotlin/com/maxrave/data/mediaservice/MediaServiceHandlerImpl.kt":
+            source = target.read_text()
+            old_gate = "if (percent < 0.2f) {"
+            new_gate = "if (currentPositionMillis < 30_000L) {"
+            if new_gate in source:
+                pass
+            elif source.count(old_gate) == 1:
+                source = source.replace(old_gate, new_gate, 1)
+            else:
+                raise SystemExit("Could not safely apply the Insights 30-second play threshold to the pinned media handler.")
+            merged_core[target] = source.encode()
+            print("Preserved the V21 media handler and applied the Insights 30-second play threshold.")
+            continue
+
         if not target.exists():
             merged_core[target] = overlay_data
             continue
