@@ -6,6 +6,10 @@ root = Path(".")
 def replace_once(path: str, old: str, new: str, label: str) -> None:
     file = root / path
     source = file.read_text()
+    # The V21 branch already carries this ViewModel change; the workflow copies that file
+    # before running overlays. Accept the integrated form without inserting it twice.
+    if new in source:
+        return
     if source.count(old) != 1:
         raise SystemExit(f"{path}: {label} anchor count is {source.count(old)}")
     file.write_text(source.replace(old, new, 1))
