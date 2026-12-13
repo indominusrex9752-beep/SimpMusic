@@ -7,7 +7,7 @@
 - Release name: `SimpMusic Debug Apk V21 (Ultimate SimpMusic 2.8)`
 - Official reference: `maxrave-dev/SimpMusic`, release tag `v2.8.0`
 - Official comparison baseline: `v2.7.0...v2.8.0` (65 commits)
-- Custom core pinned by the current V21 workflow: `861982e95826cadc0258f88d82867c34842bbbb7`
+- Custom core pinned by the current V21 workflow: `026cae27e353c93a493c9606622d691e519bbe01`
 
 ## Confirmed V21 decisions
 
@@ -122,7 +122,7 @@ The first pass exposed several integration defects. They have been corrected in 
 - Reworked Settings glass against the actual V17 searchable SettingGroup implementation copied by the workflow. Its glass card uses a sibling backdrop layer, preserves Settings search filtering, and does not paint an opaque fill over the glass.
 - Updated the dialog wrapper to support both standard AlertDialog content and custom-content call sites. Full-screen Info/Queue cards now use the existing LiquidGlassDialogSurface helper rather than an undefined SheetSurface.
 - Corrected telemetry overlay anchors to match the reconstructed V17 SettingsScreen and SharedViewModel, and added the missing Crashlytics telemetry source to the workflow fetch list.
-- Updated the workflow core pin to 861982e95826cadc0258f88d82867c34842bbbb7, which includes the selected Android playback port and YouTube rating persistence. The compare against the previous telemetry pin contains no library/login-sync changes.
+- Updated the workflow core pin to 026cae27e353c93a493c9606622d691e519bbe01, which includes the selected Android playback port and YouTube rating persistence. The compare against the previous telemetry pin contains no library/login-sync changes.
 - Added workflow assertions for the shared backdrop provider and the Settings sibling backdrop.
 - Added core workflow guards that reject any V21 change to library/login sync paths and verify that the ListenBrainz module and AI artist-filter source remain absent.
 
@@ -131,7 +131,7 @@ These corrections still require a full reconstruction run and compilation. The G
 
 ### Official playback port boundary
 
-The official 2.8 playback commit was inspected in the separate core history. Its selected Android playback subset is now ported file-by-file: pause-on-mute, long-track resume, song-count and queue-end sleep timers, disliked-song filtering, YouTube rating persistence, and playback-position storage. ListenBrainz, AI artist filtering, blocked-content/recognition-history tables, and library/login-sync changes were excluded. SimpCloud repository code remains untouched. The Desktop/JVM handler was not ported because this workflow builds the Android ARM64 target; a separate Desktop build would need its own platform implementation.
+The official 2.8 playback commit was inspected in the separate core history. Its selected Android playback subset is now ported file-by-file: pause-on-mute, long-track resume, song-count and queue-end sleep timers, disliked-song filtering, YouTube rating persistence, and playback-position storage. ListenBrainz, AI artist filtering, blocked-content/recognition-history tables, and library/login-sync changes were excluded. SimpCloud repository code remains untouched. The MediaPlayerHandler additions have default no-op implementations for platforms without these playback features, keeping the JVM target source-compatible. The Android handler overrides them with the full implementations; Desktop does not gain these features.
 
 ## Remaining validation before release
 
@@ -141,7 +141,7 @@ The official 2.8 playback commit was inspected in the separate core history. Its
 - Playlist hybrid ordering is integrated into the V19 playlist editor overlay. Runtime verification is still needed from Home and Library, including duplicates and large playlists.
 - The app icon aliases and component names were checked against the Android manifest and application ID. Whether each launcher refreshes its icon immediately still requires Android 9/15 device testing.
 - SimpCloud remains unchanged. No ListenBrainz, AI artist filtering, block-list or recognition-history database features were introduced.
-- Desktop/JVM compilation is outside this Android ARM64 build target; the new playback interface hooks are not yet implemented in the JVM handler.
+- The JVM handler remains source-compatible through explicit optional default hooks; the selected playback features are implemented on Android, the target of this ARM64 build.
 
 ## Build policy
 
@@ -150,7 +150,7 @@ No V21 build has been started. The workflow includes Python syntax/anchor checks
 
 ### Selected playback port follow-up
 
-- The core playback subset is now pinned at `861982e95826cadc0258f88d82867c34842bbbb7` in the core `Version-Upgrade-2.8` branch. The 20-file comparison against the prior telemetry pin contains the Android playback handler, pause-on-mute, long-track resume, disliked-song filtering, song-count/queue-end sleep timer, playback-position persistence, and the matching Room/data-store interfaces.
+- The core playback subset is now pinned at `026cae27e353c93a493c9606622d691e519bbe01` in the core `Version-Upgrade-2.8` branch. The 21-file comparison against the prior telemetry pin contains the Android playback handler, pause-on-mute, long-track resume, disliked-song filtering, song-count/queue-end sleep timer, playback-position persistence, and the matching Room/data-store interfaces.
 - The same compare contains no library/login-sync paths, ListenBrainz module, AI artist-filter source, blocked-content entities, or recognition-history entities. SimpCloud remains untouched.
 - The custom database is version 30. Its source includes the selected `PlaybackPositionEntity` and a 29→30 auto-migration. A stale upstream version-30 schema export was deliberately removed because it did not describe this custom entity set; Room must export the schema from the actual V21 database source during compilation. This migration must be verified by the first compile and on an existing V20 database before release.
 - Added the V21 sleep-timer UI bridge for minutes, end-of-song, song-count, and end-of-queue/album choices. Added Settings controls for pause-on-mute, long-track resume, and skip-disliked. Added the missing notification from a manual YouTube dislike to the core skip-disliked handler. Added the missing Room/DAO persistence for YouTube LIKE/DISLIKE status, including successful like, dislike and unlike requests; signed-out responses do not erase a previously stored dislike.
