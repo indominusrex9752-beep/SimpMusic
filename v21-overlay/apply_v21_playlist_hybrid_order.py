@@ -34,11 +34,16 @@ method = """    /**
         playlistId: String,
         entries: List<Pair<Track, String>>,
     ): List<Pair<Track, String>> {
-        val snapshot =
-            _playlistEntity.value
-                ?: playlistRepository.getPlaylist(playlistId).firstOrNull()
-                ?: playlistRepository.getPlaylist(playlistId.removePrefix("VL")).firstOrNull()
-                ?: return entries
+        var snapshot = _playlistEntity.value
+        var attempts = 0
+        while (snapshot == null && attempts < 5) {
+            snapshot =
+                playlistRepository.getPlaylist(playlistId).firstOrNull()
+                    ?: playlistRepository.getPlaylist(playlistId.removePrefix("VL")).firstOrNull()
+            if (snapshot == null) delay(200)
+            attempts++
+        }
+        snapshot ?: return entries
         _playlistEntity.value = snapshot
         val previousTracks = snapshot.tracks ?: return entries
 
