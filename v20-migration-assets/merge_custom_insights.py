@@ -6,7 +6,7 @@ import tempfile
 import zipfile
 import sys
 
-ARCHIVE = Path("SimpMusic-Insights-stage1-patch.zip")
+ARCHIVE = Path("v20-migration-assets/SimpMusic-Insights-stage1-patch.zip")
 MAIN_BASE = "140673ab2f2b83d5a2264d3a5f51f1dce3ab6b05"
 CORE_URL = "https://github.com/maxrave-dev/core.git"
 APP_URL = "https://github.com/maxrave-dev/SimpMusic.git"
@@ -80,11 +80,47 @@ with zipfile.ZipFile(ARCHIVE) as archive, tempfile.TemporaryDirectory() as temp_
             raise SystemExit(f"Insights core merge conflict in {target_rel}")
         merged_core[target] = result.stdout
 
-for target, data in app_files:
+merged_app = {}
+for index, (target, overlay_data) in enumerate(app_files):
+    if not target.exists():
+        merged_app[target] = overlay_data
+        continue
+
+    base_result = subprocess.run(
+        ["git", "show", f"{MAIN_BASE}:{target.as_posix()}"],
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+    )
+    if base_result.returncode != 0:
+        raise SystemExit(f"Insights app merge target has no merge-base file: {target}")
+
+    current_file = temp / f"app-current-{index}"
+    base_file = temp / f"app-base-{index}"
+    overlay_file = temp / f"app-overlay-{index}"
+    current_file.write_bytes(target.read_bytes())
+    base_file.write_bytes(base_result.stdout)
+    overlay_file.write_bytes(overlay_data)
+    result = subprocess.run(
+        [
+            "git", "merge-file", "-p",
+            "-L", "official SimpMusic 2.8",
+            "-L", "custom Insights base",
+            "-L", "Insights stage 1",
+            str(current_file), str(base_file), str(overlay_file),
+        ],
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+    )
+    if result.returncode != 0:
+        raise SystemExit(f"Insights app merge conflict in {target}")
+    merged_app[target] = result.stdout
+
+for target, data in merged_app.items():
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_bytes(data)
 for target, data in merged_core.items():
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_bytes(data)
 
-print(f"Applied {len(app_files)} custom Insights app files and merged {len(merged_core)} core files into the pinned 2.7 core.")
+print(
+    f"Safely merged {len(merged_app)} custom Insights app files and "
+    f"{len(merged_core)} core files into the pinned 2.8 source."
+)

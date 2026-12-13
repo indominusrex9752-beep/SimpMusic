@@ -33,12 +33,21 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          grep -Fq 'version-name = "2.8.0"' gradle/libs.versions.toml
-          test "$(git -C core rev-parse HEAD)" = "f1ddec5a8cdd31955e72867ba4d1b07538277cd6"
-          grep -q 'loadKoinModules(cloudSyncModule)' androidApp/src/main/java/com/maxrave/simpmusic/SimpMusicApplication.kt
-          grep -q 'supabasePublishableKey' composeApp/build.gradle.kts
-          grep -q 'upsertEventWithArtists' androidApp/src/main/java/com/maxrave/simpmusic/cloudsync/CloudSyncPlaybackSync.kt
-          grep -q 'android:name=".cloudsync.CloudSyncActivity"' androidApp/src/main/AndroidManifest.xml
+          check() {
+            echo "::group::Checking $1"
+            shift
+            "$@"
+            echo "PASS"
+            echo "::endgroup::"
+          }
+          check "official app version" grep -Fq 'version-name = "2.8.0"' gradle/libs.versions.toml
+          check "V20 core pin" test "$(git -C core rev-parse HEAD)" = "f1ddec5a8cdd31955e72867ba4d1b07538277cd6"
+          check "SimpCloud Koin module" grep -q 'loadKoinModules(cloudSyncModule)' androidApp/src/main/java/com/maxrave/simpmusic/SimpMusicApplication.kt
+          check "Supabase BuildKonfig" grep -q 'supabasePublishableKey' composeApp/build.gradle.kts
+          check "history upsert call" grep -q 'upsertEventWithArtists' androidApp/src/main/java/com/maxrave/simpmusic/cloudsync/CloudSyncPlaybackSync.kt
+          check "SimpCloud activity manifest" grep -q 'cloudsync.CloudSyncActivity' androidApp/src/main/AndroidManifest.xml
+          check "Home sync control" grep -q 'ManualCloudSyncButton' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/HomeScreen.kt
+          check "Settings account entry" grep -q 'openCloudSyncSettings' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/SettingScreen.kt
           git diff --check
           git -C core diff --check
 
