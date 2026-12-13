@@ -186,4 +186,4 @@ if cloud.is_file():
             raise SystemExit("Cannot safely add system_font to SimpCloud appearance settings.")
         cloud.write_text(source.replace(anchor, '"theme_mode", "theme_color_source", "custom_theme_color", "now_playing_style", "liquid_glass", "system_font",', 1))
 
-print("V20 system-font preference integrated for Android, shared UI, Desktop mini player and SimpCloud settings.")
+print("V20 system-font preference integrated for Android, shared UI, Desktop surfaces and SimpCloud settings.")
