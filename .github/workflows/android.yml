@@ -34,7 +34,7 @@ jobs:
       - name: Pin the V19 custom SimpCloud core
         run: |
           git submodule set-url core https://github.com/indominusrex9752-beep/core.git
-          CORE_SHA="e1dae8b1bb7005474d800dff996fa48294efb6d8"
+          CORE_SHA="8d9358b3c0f6cb436cbb78be5e7d5c0ab4d97928"
           git -C core fetch origin refs/heads/Version-Upgrade-2.8
           git -C core fetch origin "$CORE_SHA"
           if [ "$(git -C core rev-parse --is-shallow-repository)" = "true" ]; then
@@ -43,6 +43,12 @@ jobs:
           git -C core checkout --detach "$CORE_SHA"
           test "$(git -C core rev-parse HEAD)" = "$CORE_SHA"
           git -C core merge-base --is-ancestor 36db877b583bd262f70d716bb5db81366c9dd256 HEAD
+          # V21 listening-year analytics is part of the pinned custom core.
+          test -f core/domain/src/commonMain/kotlin/com/maxrave/domain/data/model/analytics/ListeningYear.kt
+          test -f core/data/src/commonMain/kotlin/com/maxrave/data/repository/ListeningYearBuilder.kt
+          grep -q 'suspend fun getListeningYear(year: Int): ListeningYear' core/domain/src/commonMain/kotlin/com/maxrave/domain/repository/AnalyticsRepository.kt
+          grep -q 'getSongPlaysInRange' core/data/src/commonMain/kotlin/DatabaseDao.kt
+          grep -q 'getArtistFirstPlaysInRange' core/data/src/commonMain/kotlin/DatabaseDao.kt
 
       - name: Apply custom Insights and merge its core overlay safely
         run: |
@@ -380,7 +386,7 @@ jobs:
       - name: Verify V17 source and core baseline
         run: |
           grep -q 'version-name = "2.8.0"' gradle/libs.versions.toml
-          test "$(git -C core rev-parse HEAD)" = "e1dae8b1bb7005474d800dff996fa48294efb6d8"
+          test "$(git -C core rev-parse HEAD)" = "8d9358b3c0f6cb436cbb78be5e7d5c0ab4d97928"
           git -C core merge-base --is-ancestor 36db877b583bd262f70d716bb5db81366c9dd256 HEAD
 
       - name: Align Android compile SDK with SimpMusic 2.7 dependencies
