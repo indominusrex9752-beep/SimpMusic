@@ -31,21 +31,23 @@ if "val LocalAppBackdrop" not in liquid:
 liquid_path.write_text(liquid)
 
 app = app_path.read_text()
-app = replace_once(
-    app,
-    "import com.maxrave.simpmusic.expect.ui.layerBackdrop\n",
-    "import com.maxrave.simpmusic.expect.ui.LocalAppBackdrop\n"
-    "import com.maxrave.simpmusic.expect.ui.layerBackdrop\n",
-    "App backdrop local import",
-)
-app = replace_once(
-    app,
-    "                                        CompositionLocalProvider(\n"
-    "                                            LocalAppDialogOpen provides appDialogOpen,\n",
-    "                                        CompositionLocalProvider(\n"
-    "                                            LocalAppBackdrop provides backdrop,\n"
-    "                                            LocalAppDialogOpen provides appDialogOpen,\n",
-    "App backdrop local provider",
-)
+if "import com.maxrave.simpmusic.expect.ui.LocalAppBackdrop\\n" not in app:
+    app = replace_once(
+        app,
+        "import com.maxrave.simpmusic.expect.ui.layerBackdrop\\n",
+        "import com.maxrave.simpmusic.expect.ui.LocalAppBackdrop\\n"
+        "import com.maxrave.simpmusic.expect.ui.layerBackdrop\\n",
+        "App backdrop local import",
+    )
+if "LocalAppBackdrop provides backdrop" not in app:
+    app = replace_once(
+        app,
+        "                                        CompositionLocalProvider(\\n"
+        "                                            LocalAppDialogOpen provides appDialogOpen,\\n",
+        "                                        CompositionLocalProvider(\\n"
+        "                                            LocalAppBackdrop provides backdrop,\\n"
+        "                                            LocalAppDialogOpen provides appDialogOpen,\\n",
+        "App backdrop local provider",
+    )
 app_path.write_text(app)
 print("The shared app backdrop is now available to Home, Settings, Search and dialog glass surfaces.")
