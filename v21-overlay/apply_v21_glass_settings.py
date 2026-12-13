@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Apply Settings-card glass with a per-card sibling backdrop source."""
+"""Apply adaptive glass to the Settings card while preserving search's custom Layout."""
 from pathlib import Path
 
 path = Path("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/SettingItem.kt")
@@ -24,55 +24,59 @@ replace_once(
 )
 
 replace_once(
-    "    val cardColor = settingGroupColor()\n",
-    "    val cardColor = settingGroupColor()\n"
+    "    val filtering = query.isNotEmpty() && !titleMatches\n",
+    "    val filtering = query.isNotEmpty() && !titleMatches\n"
     "    val useGlass = LocalLiquidGlassEnabled.current\n"
-    "    val settingsBackdrop = rememberBackdrop(cardColor.copy(alpha = 0.5f))\n",
+    "    val settingsBackdrop = rememberBackdrop(settingGroupBackground())\n",
     "Settings group glass state",
 )
 
 replace_once(
-    """        Column(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .clip(SettingGroupShape)
-                    .background(cardColor.copy(alpha = 0.5f))
-                    .drawWithContent {
-                        // The first row's hairline would sit on the card's own edge, so that strip is
-                        // left undrawn. Clipped rather than painted over: the card is translucent.
-                        clipRect(top = SettingDividerThickness.toPx()) { this@drawWithContent.drawContent() }
-                    },
-            content = content,
-        )
-""",
-    """        Box(Modifier.fillMaxWidth()) {
-            if (useGlass) {
-                // A sibling source avoids recording the glass card into its own backdrop layer.
-                Box(Modifier.matchParentSize().layerBackdrop(settingsBackdrop))
-            }
-            Column(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .then(
-                            if (useGlass) {
-                                Modifier.liquidGlass(settingsBackdrop, SettingGroupShape, interactive = false)
-                            } else {
-                                Modifier.clip(SettingGroupShape).background(cardColor.copy(alpha = 0.5f))
-                            },
+    """                    {
+                        Column(
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .clip(SettingGroupShape)
+                                    .background(settingGroupBackground())
+                                    .drawWithContent {
+                                        // The first row's hairline would sit on the card's own edge, so that strip is
+                                        // left undrawn. Clipped rather than painted over: the card is translucent.
+                                        clipRect(top = SettingDividerThickness.toPx()) { this@drawWithContent.drawContent() }
+                                    },
+                            content = content,
                         )
-                        .drawWithContent {
-                            // The first row's hairline would sit on the card's own edge, so that strip is
-                            // left undrawn. Clipped rather than painted over: the card is translucent.
-                            clipRect(top = SettingDividerThickness.toPx()) { this@drawWithContent.drawContent() }
-                        },
-                content = content,
-            )
-        }
+                    },
+""",
+    """                    {
+                        Box(Modifier.fillMaxWidth()) {
+                            if (useGlass) {
+                                // Keep the backdrop source a sibling of the card to avoid shader feedback.
+                                Box(Modifier.matchParentSize().layerBackdrop(settingsBackdrop))
+                            }
+                            Column(
+                                modifier =
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .then(
+                                            if (useGlass) {
+                                                Modifier.liquidGlass(settingsBackdrop, SettingGroupShape, interactive = false)
+                                            } else {
+                                                Modifier.clip(SettingGroupShape).background(settingGroupBackground())
+                                            },
+                                        )
+                                        .drawWithContent {
+                                            // The first row's hairline would sit on the card's own edge, so that strip is
+                                            // left undrawn. Clipped rather than painted over: the card is translucent.
+                                            clipRect(top = SettingDividerThickness.toPx()) { this@drawWithContent.drawContent() }
+                                        },
+                                content = content,
+                            )
+                        }
+                    },
 """,
     "Settings group sibling glass surface",
 )
 
 path.write_text(source)
-print("Settings cards use a dedicated sibling backdrop, avoiding recursive glass rendering.")
+print("Settings glass now preserves the searchable Layout and uses a safe sibling backdrop.")
