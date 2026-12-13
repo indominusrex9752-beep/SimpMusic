@@ -1,5 +1,4 @@
 name: SimpMusic Debug Apk V21 (Ultimate SimpMusic 2.8)
-
 on:
   workflow_dispatch:
   push:
