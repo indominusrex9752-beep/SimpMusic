@@ -16,16 +16,16 @@ def replace_once(old: str, new: str, label: str) -> None:
 
 home_extra_imports = ""
 for import_line in (
-    "import com.maxrave.simpmusic.viewModel.LibraryViewModel\\n",
-    "import com.maxrave.simpmusic.expect.ui.LocalAppBackdrop\\n",
-    "import com.maxrave.simpmusic.ui.theme.LocalLiquidGlassEnabled\\n",
-    "import com.maxrave.simpmusic.ui.component.liquidGlass\\n",
+    "import com.maxrave.simpmusic.viewModel.LibraryViewModel\n",
+    "import com.maxrave.simpmusic.expect.ui.LocalAppBackdrop\n",
+    "import com.maxrave.simpmusic.ui.theme.LocalLiquidGlassEnabled\n",
+    "import com.maxrave.simpmusic.ui.component.liquidGlass\n",
 ):
     if import_line.strip() not in source:
         home_extra_imports += import_line
 replace_once(
-    "import com.maxrave.simpmusic.viewModel.HomeViewModel\\n",
-    "import com.maxrave.simpmusic.viewModel.HomeViewModel\\n" + home_extra_imports,
+    "import com.maxrave.simpmusic.viewModel.HomeViewModel\n",
+    "import com.maxrave.simpmusic.viewModel.HomeViewModel\n" + home_extra_imports,
     "HomeScreen LibraryViewModel import",
 )
 replace_once(
