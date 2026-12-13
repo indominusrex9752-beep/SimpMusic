@@ -38,8 +38,8 @@ replace_once(
 )
 replace_once(
     settings_vm,
-    "        getAutoCheckUpdate()\n",
-    "        getAutoCheckUpdate()\n        getUsageStatistics()\n",
+    "        getCanvasCache()\n        getAutoCheckUpdate()\n        getAIProvider()\n",
+    "        getCanvasCache()\n        getAutoCheckUpdate()\n        getUsageStatistics()\n        getAIProvider()\n",
     "usage statistics initialization",
 )
 replace_once(
