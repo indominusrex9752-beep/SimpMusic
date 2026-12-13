@@ -517,6 +517,21 @@ jobs:
       - name: Build debug APK
         run: ./gradlew -PisFullBuild=true -Pandroid.injected.build.abi=arm64-v8a androidApp:assembleDebug
 
+      - name: Verify the custom Room 30 schema
+        run: |
+          SCHEMA="core/data/schemas/com.maxrave.data.db.MusicDatabase/30.json"
+          if [ ! -f "$SCHEMA" ]; then
+            echo "::error::Room did not export the V21 database schema."
+            exit 1
+          fi
+          grep -q '"tableName": "playback_position"' "$SCHEMA"
+          grep -q '"tableName": "deleted_lyrics"' "$SCHEMA"
+          if grep -q -E '"tableName": "(blocked_song|blocked_artist|recognized_song)"' "$SCHEMA"; then
+            echo "::error::An excluded database feature entered the V21 Room schema."
+            exit 1
+          fi
+          echo "Verified V21 Room 30 includes playback positions and no unselected tables."
+
       - name: Locate and verify the generated ARM64 APK
         id: locate_apk
         shell: bash
