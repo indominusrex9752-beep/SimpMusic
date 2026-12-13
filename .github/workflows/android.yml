@@ -251,6 +251,17 @@ jobs:
         run: |
           grep -q 'youtube_library_playlists' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/HomeScreen.kt
           grep -q 'isYourYouTubePlaylist = true' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/HomeScreen.kt
+          grep -q 'homeBackdrop = LocalAppBackdrop.current' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/HomeScreen.kt
+          grep -q 'liquidGlass(homeBackdrop' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/HomeScreen.kt
+          grep -q 'containerColor = Color.Transparent' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/HomeScreen.kt
+          python3 - <<'PY'
+          from pathlib import Path
+          home = Path("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/HomeScreen.kt").read_text().splitlines()
+          imports = [line for line in home if line.startswith("import ")]
+          duplicates = sorted({line for line in imports if imports.count(line) > 1})
+          if duplicates:
+              raise SystemExit("Duplicate HomeScreen imports: " + ", ".join(duplicates))
+          PY
           grep -q 'canEditYouTubePlaylist' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/PlaylistScreen.kt
           grep -q 'longPressTimeoutMillis' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/PlaylistScreen.kt
           grep -q 'successorSetVideoId' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt
