@@ -58,7 +58,7 @@ jobs:
       - name: Pin the V19 custom SimpCloud core
         run: |
           git submodule set-url core https://github.com/indominusrex9752-beep/core.git
-          CORE_SHA="026cae27e353c93a493c9606622d691e519bbe01"
+          CORE_SHA="676992aa7c073c5fbf0df6263af76887a8877f14"
           git -C core fetch origin refs/heads/Version-Upgrade-2.8
           git -C core fetch origin "$CORE_SHA"
           if [ "$(git -C core rev-parse --is-shallow-repository)" = "true" ]; then
@@ -599,8 +599,8 @@ jobs:
       - name: Verify V17 source and core baseline
         run: |
           grep -q 'version-name = "2.8.0"' gradle/libs.versions.toml
-          test "$(git -C core rev-parse HEAD)" = "026cae27e353c93a493c9606622d691e519bbe01"
-          git -C core diff --quiet e88b5393e4541f1ffc25555f9c2a1f1974d43c05 026cae27e353c93a493c9606622d691e519bbe01 -- data/src/commonMain/kotlin/com/maxrave/data/librarysync data/src/iosMain/kotlin/com/maxrave/data/librarysync service/loginSync
+          test "$(git -C core rev-parse HEAD)" = "676992aa7c073c5fbf0df6263af76887a8877f14"
+          git -C core diff --quiet e88b5393e4541f1ffc25555f9c2a1f1974d43c05 676992aa7c073c5fbf0df6263af76887a8877f14 -- data/src/commonMain/kotlin/com/maxrave/data/librarysync data/src/iosMain/kotlin/com/maxrave/data/librarysync service/loginSync
           test ! -e core/service/listenbrainz/build.gradle.kts
           test ! -e core/data/src/commonMain/kotlin/com/maxrave/data/radio/AiArtistFilter.kt
           grep -q 'version = 30' core/data/src/commonMain/kotlin/com/maxrave/data/db/MusicDatabase.kt
