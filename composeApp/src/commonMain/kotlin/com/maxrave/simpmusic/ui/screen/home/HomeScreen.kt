@@ -182,6 +182,8 @@ import com.maxrave.simpmusic.utils.eligiblePromos
 import com.maxrave.simpmusic.utils.osRequirementOf
 import com.maxrave.simpmusic.viewModel.FOOTGUNS_STAR_KEY
 import com.maxrave.simpmusic.viewModel.HomeViewModel
+import com.maxrave.simpmusic.viewModel.LibraryViewModel
+import com.maxrave.domain.utils.LocalResource
 import com.maxrave.simpmusic.viewModel.HomeViewModel.Companion.HOME_PARAMS_COMMUTE
 import com.maxrave.simpmusic.viewModel.HomeViewModel.Companion.HOME_PARAMS_ENERGIZE
 import com.maxrave.simpmusic.viewModel.HomeViewModel.Companion.HOME_PARAMS_FEEL_GOOD
@@ -237,6 +239,7 @@ import simpmusic.composeapp.generated.resources.romance
 import simpmusic.composeapp.generated.resources.sad
 import simpmusic.composeapp.generated.resources.sleep
 import simpmusic.composeapp.generated.resources.top_artists
+import simpmusic.composeapp.generated.resources.your_youtube_playlists
 import simpmusic.composeapp.generated.resources.warning
 import simpmusic.composeapp.generated.resources.what_is_best_choice_today
 import simpmusic.composeapp.generated.resources.workout
@@ -280,6 +283,9 @@ fun HomeScreen(
     navController: NavController,
 ) {
     val coroutineScope = rememberCoroutineScope()
+    val libraryViewModel: LibraryViewModel = koinViewModel()
+    val youTubeLibraryPlaylists by libraryViewModel.youTubePlaylist.collectAsStateWithLifecycle()
+    LaunchedEffect(libraryViewModel) { libraryViewModel.getYouTubePlaylist() }
     val scrollState = rememberLazyListState()
     val isScrollingUp by scrollState.isScrollingUp()
     val accountInfo by viewModel.accountInfo.collectAsStateWithLifecycle()
@@ -785,6 +791,40 @@ fun HomeScreen(
                         state = scrollState,
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
+                        if (!youTubeLibraryPlaylists.data.isNullOrEmpty()) {
+                            item(key = "youtube_library_playlists") {
+                                Column(modifier = Modifier.fillMaxWidth()) {
+                                    Text(
+                                        text = stringResource(Res.string.your_youtube_playlists),
+                                        style = typo().headlineMedium,
+                                        color = MaterialTheme.colorScheme.onBackground,
+                                        maxLines = 1,
+                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+                                    )
+                                    LazyRow(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                    ) {
+                                        items(
+                                            youTubeLibraryPlaylists.data.orEmpty(),
+                                            key = { playlist -> playlist.browseId },
+                                        ) { playlist ->
+                                            HomeItemContentPlaylist(
+                                                onClick = {
+                                                    navController.navigate(
+                                                        PlaylistDestination(
+                                                            playlistId = playlist.browseId,
+                                                            isYourYouTubePlaylist = true,
+                                                        ),
+                                                    )
+                                                },
+                                                data = playlist,
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
                         itemsIndexed(homeShelves, key = { _, item ->
                             item.hashCode().toString() + (mainHomeThumbnail ?: "nothumb")
                         }) { index, item ->
