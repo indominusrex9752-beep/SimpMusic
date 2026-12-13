@@ -152,10 +152,7 @@ def settings_screen(source):
                     )"""
         addition = """
                     AnimatedVisibility(
-                        visible = enableLiquidGlass && settingShown(
-                            stringResource(Res.string.liquid_glass_look),
-                            stringResource(Res.string.liquid_glass_look_description),
-                        ),
+                        visible = enableLiquidGlass,
                     ) {
                         Column {
                             SettingItem(
