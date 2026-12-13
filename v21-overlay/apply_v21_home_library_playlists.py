@@ -19,6 +19,7 @@ replace_once(
     "import com.maxrave.simpmusic.viewModel.HomeViewModel\n"
     "import com.maxrave.simpmusic.viewModel.LibraryViewModel\n"
     "import com.maxrave.simpmusic.expect.ui.LocalAppBackdrop\n"
+    "import com.maxrave.simpmusic.ui.theme.LocalLiquidGlassEnabled\n"
     "import com.maxrave.simpmusic.ui.component.liquidGlass\n",
     "HomeScreen LibraryViewModel import",
 )
