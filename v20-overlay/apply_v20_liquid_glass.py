@@ -115,13 +115,6 @@ def shared_vm(source):
                       "Liquid Glass shared getter")
     return source
 
-def shared_vm(source):
-    if "fun getLiquidGlassTint(): Flow<Float>" not in source:
-        anchor = "    fun getTitleMarquee(): Flow<Boolean> = dataStoreManager.getString(TITLE_MARQUEE_KEY).map { it != DataStoreManager.FALSE }\n"
-        source = once(source, anchor, anchor + "    fun getLiquidGlassTint(): Flow<Float> = dataStoreManager.getString(LIQUID_GLASS_TINT_KEY).map { it.toLiquidGlassTint() }\n",
-                      "Liquid Glass shared getter")
-    return source
-
 def app(source):
     if "import com.maxrave.simpmusic.ui.component.LiquidGlassLook" not in source:
         anchor = "import com.maxrave.simpmusic.ui.component.LiquidGlassAppBottomNavigationBar\n"
