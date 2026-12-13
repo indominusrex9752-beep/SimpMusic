@@ -77,7 +77,8 @@ replace_once(
     "import simpmusic.composeapp.generated.resources.update_channel\n",
     "import simpmusic.composeapp.generated.resources.update_channel\n"
     "import simpmusic.composeapp.generated.resources.usage_statistics\n"
-    "import simpmusic.composeapp.generated.resources.usage_statistics_description\n",
+    "import simpmusic.composeapp.generated.resources.usage_statistics_description\n"
+    "import com.maxrave.domain.utils.Telemetry\n",
     "usage statistics UI strings",
 )
 replace_once(
@@ -93,11 +94,13 @@ replace_once(
                         subtitle = stringResource(Res.string.auto_check_for_update_description),
                         switch = (autoCheckUpdate to { viewModel.setAutoCheckUpdate(it) }),
                     )
-                    SettingItem(
-                        title = stringResource(Res.string.usage_statistics),
-                        subtitle = stringResource(Res.string.usage_statistics_description),
-                        switch = (usageStatistics to { viewModel.setUsageStatistics(it) }),
-                    )
+                    if (Telemetry.isAvailable) {
+                        SettingItem(
+                            title = stringResource(Res.string.usage_statistics),
+                            subtitle = stringResource(Res.string.usage_statistics_description),
+                            switch = (usageStatistics to { viewModel.setUsageStatistics(it) }),
+                        )
+                    }
 """,
     "usage statistics privacy control",
 )
