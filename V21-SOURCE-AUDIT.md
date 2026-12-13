@@ -140,6 +140,7 @@ The official 2.8 playback commit was inspected in the separate core history. Its
 - Insights V4 retains its existing charts/date ranges/top lists and now includes the listening-year calendar, streaks, milestones and CSV export. Compilation and Android share-sheet testing remain.
 - Playlist hybrid ordering is integrated into the V19 playlist editor overlay. Runtime verification is still needed from Home and Library, including duplicates and large playlists.
 - The app icon aliases and component names were checked against the Android manifest and application ID. Whether each launcher refreshes its icon immediately still requires Android 9/15 device testing.
+- Home/playlist loading speed, loading/error/empty states, accessibility behavior and battery use are preserved from the V19/V20 base and remain device-validation items; no broad refactor was added without a reproducible regression.
 - SimpCloud remains unchanged. No ListenBrainz, AI artist filtering, block-list or recognition-history database features were introduced.
 - The JVM handler remains source-compatible through explicit optional default hooks; the selected playback features are implemented on Android, the target of this ARM64 build.
 
