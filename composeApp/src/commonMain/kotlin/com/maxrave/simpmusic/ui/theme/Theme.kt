@@ -200,26 +200,29 @@ fun AppTheme(
             )
         }
     SystemBarAppearanceEffect(isDark)
-    MaterialExpressiveTheme(
-        colorScheme = colorScheme,
-        content = {
-            CompositionLocalProvider(
-                LocalRippleConfiguration provides SoftRippleConfiguration,
-                LocalContentColor provides colorScheme.onSurfaceVariant,
-                LocalAppColors provides if (isDark) DarkAppColors else LightAppColors,
-                LocalIsDarkTheme provides isDark,
-                LocalForcedDarkColorScheme provides forcedDarkScheme,
-                LocalAppColorScheme provides colorScheme,
-                LocalAppIsDark provides isDark,
-                LocalLiquidGlassEnabled provides liquidGlassEnabled,
-                LocalTitleMarquee provides titleMarquee,
-                LocalSystemFont provides systemFont,
-                LocalIsAmoled provides isAmoled,
-                content = content,
-            )
-        },
-        typography = typo(colorScheme),
-    )
+    // Typography is constructed before MaterialExpressiveTheme provides its content locals,
+    // so the system-font local must wrap the theme itself.
+    CompositionLocalProvider(LocalSystemFont provides systemFont) {
+        MaterialExpressiveTheme(
+            colorScheme = colorScheme,
+            content = {
+                CompositionLocalProvider(
+                    LocalRippleConfiguration provides SoftRippleConfiguration,
+                    LocalContentColor provides colorScheme.onSurfaceVariant,
+                    LocalAppColors provides if (isDark) DarkAppColors else LightAppColors,
+                    LocalIsDarkTheme provides isDark,
+                    LocalForcedDarkColorScheme provides forcedDarkScheme,
+                    LocalAppColorScheme provides colorScheme,
+                    LocalAppIsDark provides isDark,
+                    LocalLiquidGlassEnabled provides liquidGlassEnabled,
+                    LocalTitleMarquee provides titleMarquee,
+                    LocalIsAmoled provides isAmoled,
+                    content = content,
+                )
+            },
+            typography = typo(colorScheme),
+        )
+    }
 }
 
 /**
