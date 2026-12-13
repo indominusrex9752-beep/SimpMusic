@@ -259,6 +259,39 @@ jobs:
                   raise SystemExit(f"New non-AI setting is not included in cloud sync: {key}")
           if '"ai_provider"' in settings_sync or '"custom_model_id"' in settings_sync:
               raise SystemExit("AI-provider settings were incorrectly added to cloud sync.")
+
+          # Guard the V19 SimpCloud behavior, not just the existence of its files.
+          cloud_auth = read("androidApp/src/main/java/com/maxrave/simpmusic/cloudsync/CloudSyncAuth.kt")
+          for marker in ("signInWithGoogle()", "authenticatedEmail()", "currentUserOrNull()?.email", "observePlaybackChanges("):
+              if marker not in cloud_auth:
+                  raise SystemExit(f"SimpCloud Google identity/realtime support is missing: {marker}")
+          cloud_activity = read("androidApp/src/main/java/com/maxrave/simpmusic/cloudsync/CloudSyncActivity.kt")
+          for marker in ("Continue with Google", "emailState.value", "result.uploaded", "result.downloaded"):
+              if marker not in cloud_activity:
+                  raise SystemExit(f"SimpCloud account UI or sync counts are missing: {marker}")
+          playback_sync = read("androidApp/src/main/java/com/maxrave/simpmusic/cloudsync/CloudSyncPlaybackSync.kt")
+          for marker in ("syncMutex.withLock", "CloudSyncResult(uploaded, downloaded)", "BATCH_SIZE = 200"):
+              if marker not in playback_sync:
+                  raise SystemExit(f"SimpCloud playback sync protection is missing: {marker}")
+          auto_sync = read("androidApp/src/main/java/com/maxrave/simpmusic/cloudsync/CloudSyncAutoSync.kt")
+          for marker in ("scheduleLaunchSync()", "schedulePlaybackSync()", "scheduleRealtimeSync()", "syncManual("):
+              if marker not in auto_sync:
+                  raise SystemExit(f"SimpCloud automatic/manual sync path is missing: {marker}")
+          application = read("androidApp/src/main/java/com/maxrave/simpmusic/SimpMusicApplication.kt")
+          if "observePlaybackChanges" not in application or "scheduleRealtimeSync()" not in application:
+              raise SystemExit("SimpCloud realtime playback listener is not connected to the app lifecycle.")
+          home = read("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/HomeScreen.kt")
+          manual_sync = read("composeApp/src/androidMain/kotlin/com/maxrave/simpmusic/expect/CloudSyncManualSync.android.kt")
+          if "ManualCloudSyncButton()" not in home or "syncManual" not in manual_sync:
+              raise SystemExit("The Home-screen manual SimpCloud sync action is missing.")
+          settings_sync_impl = read("androidApp/src/main/java/com/maxrave/simpmusic/cloudsync/CloudSyncSettingsSync.kt")
+          for marker in ("suspend fun syncNow(): Int", "observeChanges(", "download_quality", "crossfade"):
+              if marker not in settings_sync_impl:
+                  raise SystemExit(f"SimpCloud full-settings sync coverage is incomplete: {marker}")
+          cloud_module = read("androidApp/src/main/java/com/maxrave/simpmusic/cloudsync/CloudSyncModule.kt")
+          if "CloudSyncSettingsSync" not in cloud_module:
+              raise SystemExit("SimpCloud full-settings sync is not registered in dependency injection.")
+
           theme = read("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/theme/Theme.kt")
           typo = read("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/theme/Typo.kt")
           settings_ui = read("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/SettingScreen.kt")
