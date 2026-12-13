@@ -409,10 +409,29 @@ jobs:
       - name: Build debug APK
         run: ./gradlew -PisFullBuild=true -Pandroid.injected.build.abi=arm64-v8a androidApp:assembleDebug
 
+      - name: Locate and verify the generated ARM64 APK
+        id: locate_apk
+        shell: bash
+        run: |
+          mapfile -t APK_FILES < <(find . -type f -name '*.apk' -not -path './.git/*' | sort)
+          if [ "${#APK_FILES[@]}" -ne 1 ]; then
+            echo "::error::Expected exactly one generated APK, found ${#APK_FILES[@]}."
+            printf '%s\n' "${APK_FILES[@]}"
+            exit 1
+          fi
+          APK_PATH="${APK_FILES[0]#./}"
+          ABIS="$(unzip -Z1 "$APK_PATH" | awk -F/ '$1 == "lib" && $2 != "" { print $2 }' | sort -u)"
+          if [ "$ABIS" != "arm64-v8a" ]; then
+            echo "::error::Expected an ARM64-only APK, found ABI entries: $ABIS"
+            exit 1
+          fi
+          echo "Found ARM64-only APK: $APK_PATH"
+          echo "apk_path=$APK_PATH" >> "$GITHUB_OUTPUT"
+
       - name: Upload ARM64 APK
         uses: actions/upload-artifact@v4
         with:
           name: SimpMusic-Debug-APK-V20-Version-Upgrade-2.8
-          path: androidApp/build/outputs/apk/debug/*.apk
+          path: ${{ steps.locate_apk.outputs.apk_path }}
           if-no-files-found: error
           compression-level: 0
