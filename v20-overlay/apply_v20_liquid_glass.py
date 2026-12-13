@@ -96,23 +96,23 @@ def settings_vm(source):
         addition = "\n    private val _liquidGlassTint = MutableStateFlow(LiquidGlassLook.DEFAULT)\n    val liquidGlassTint: StateFlow<Float> = _liquidGlassTint\n"
         source = once(source, anchor, anchor + addition, "Liquid Glass preference state")
     if "getString(LIQUID_GLASS_TINT_KEY)" not in source:
-        anchor = "            dataStoreManager.getString(TITLE_MARQUEE_KEY).collect { _titleMarquee.value = it != DataStoreManager.FALSE }\n"
-        source = once(source, anchor, anchor + "            dataStoreManager.getString(LIQUID_GLASS_TINT_KEY).collect { _liquidGlassTint.value = it.toLiquidGlassTint() }\n",
+        anchor = '        viewModelScope.launch { dataStoreManager.getString("title_marquee").collect { _titleMarquee.value = it != DataStoreManager.FALSE } }\n'
+        source = once(source, anchor, anchor + "        viewModelScope.launch { dataStoreManager.getString(LIQUID_GLASS_TINT_KEY).collect { _liquidGlassTint.value = it.toLiquidGlassTint() } }\n",
                       "Liquid Glass preference collector")
     if "fun setLiquidGlassTint(" not in source:
-        anchor = """    fun setTitleMarquee(enabled: Boolean) {
-        viewModelScope.launch {
-            dataStoreManager.putString(TITLE_MARQUEE_KEY, if (enabled) DataStoreManager.TRUE else DataStoreManager.FALSE)
-        }
-    }
-"""
+        anchor = '    fun setTitleMarquee(enabled: Boolean) {\n        viewModelScope.launch { dataStoreManager.putString("title_marquee", if (enabled) DataStoreManager.TRUE else DataStoreManager.FALSE) }\n    }\n'
         source = once(source, anchor, anchor + """
     fun setLiquidGlassTint(tint: Float) {
-        viewModelScope.launch {
-            dataStoreManager.putString(LIQUID_GLASS_TINT_KEY, tint.coerceIn(0f, 1f).toString())
-        }
+        viewModelScope.launch { dataStoreManager.putString(LIQUID_GLASS_TINT_KEY, tint.coerceIn(0f, 1f).toString()) }
     }
 """, "Liquid Glass preference setter")
+    return source
+
+def shared_vm(source):
+    if "fun getLiquidGlassTint(): Flow<Float>" not in source:
+        anchor = '    fun getTitleMarquee(): Flow<Boolean> = dataStoreManager.getString("title_marquee").map { it != FALSE }\n'
+        source = once(source, anchor, anchor + "    fun getLiquidGlassTint(): Flow<Float> = dataStoreManager.getString(LIQUID_GLASS_TINT_KEY).map { it.toLiquidGlassTint() }\n",
+                      "Liquid Glass shared getter")
     return source
 
 def shared_vm(source):
@@ -151,28 +151,28 @@ def settings_screen(source):
         source = once(source, anchor, anchor + "    val liquidGlassTint by viewModel.liquidGlassTint.collectAsStateWithLifecycle()\n",
                       "Liquid Glass settings state")
     if "LiquidGlassLookSlider(stored = liquidGlassTint" not in source:
-        anchor = """                        SettingItem(
-                            title = stringResource(Res.string.enable_liquid_glass_effect),
-                            subtitle = stringResource(Res.string.enable_liquid_glass_effect_description),
-                            smallSubtitle = true,
-                            switch = (enableLiquidGlass to { viewModel.setEnableLiquidGlass(it) }),
-                        )
-"""
-        addition = """                        AnimatedVisibility(
-                            visible = enableLiquidGlass && settingShown(
-                                stringResource(Res.string.liquid_glass_look),
-                                stringResource(Res.string.liquid_glass_look_description),
-                            ),
-                        ) {
-                            Column {
-                                SettingItem(
-                                    title = stringResource(Res.string.liquid_glass_look),
-                                    subtitle = stringResource(Res.string.liquid_glass_look_description),
-                                    smallSubtitle = true,
-                                )
-                                LiquidGlassLookSlider(stored = liquidGlassTint, onCommit = viewModel::setLiquidGlassTint)
-                            }
+        anchor = """                    SettingItem(
+                        title = stringResource(Res.string.enable_liquid_glass_effect),
+                        subtitle = stringResource(Res.string.enable_liquid_glass_effect_description),
+                        smallSubtitle = true,
+                        switch = (enableLiquidGlass to { viewModel.setEnableLiquidGlass(it) }),
+                    )"""
+        addition = """
+                    AnimatedVisibility(
+                        visible = enableLiquidGlass && settingShown(
+                            stringResource(Res.string.liquid_glass_look),
+                            stringResource(Res.string.liquid_glass_look_description),
+                        ),
+                    ) {
+                        Column {
+                            SettingItem(
+                                title = stringResource(Res.string.liquid_glass_look),
+                                subtitle = stringResource(Res.string.liquid_glass_look_description),
+                                smallSubtitle = true,
+                            )
+                            LiquidGlassLookSlider(stored = liquidGlassTint, onCommit = viewModel::setLiquidGlassTint)
                         }
+                    }
 """
         source = once(source, anchor, anchor + addition, "Liquid Glass slider Settings row")
     if "private fun LiquidGlassLookSlider(" not in source:
