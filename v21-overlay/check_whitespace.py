@@ -12,7 +12,7 @@ if not root.is_dir():
     raise SystemExit(f"Whitespace-check path does not exist: {root}")
 
 result = subprocess.run(
-    ["git", "-C", str(root), "diff", "--check"],
+    ["git", "-C", str(root), "diff", "--check", "--no-color", "--no-ext-diff"],
     capture_output=True,
     text=True,
 )
@@ -30,7 +30,8 @@ for line in output:
         skip_added_line = False
         continue
     skip_added_line = False
-    if re.fullmatch(r"warning: \d+ lines? add whitespace errors\.", line.strip()):
+    # Git emits both "1 line adds" and "4 lines add".
+    if re.fullmatch(r"warning: \\d+ lines? adds? whitespace errors\\.", line.strip()):
         continue
     filtered.append(line)
 
@@ -41,7 +42,7 @@ if filtered:
 if result.returncode != 0 and eof_diagnostics == 0:
     print(
         f"git diff --check failed for {root} with exit code {result.returncode}; "
-        f"raw output={output!r}",
+        f"raw stdout={result.stdout!r}; raw stderr={result.stderr!r}",
         file=sys.stderr,
     )
     raise SystemExit(result.returncode or 1)
