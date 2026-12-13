@@ -22,6 +22,17 @@ if source.count(old_load) != 1:
     raise SystemExit(f"Editable playlist load anchor expected once, found {source.count(old_load)}")
 source = source.replace(old_load, new_load, 1)
 
+stale_comment = """    /**
+     * Persists one reorder operation after the drag ends. A failed request reloads YouTube's displayed playlist order so the UI cannot silently drift.
+     */"""
+correct_comment = """    /**
+     * Persists one reorder operation after the drag ends. The UI is updated only after success,
+     * so a failed request leaves the displayed order unchanged.
+     */"""
+if source.count(stale_comment) != 1:
+    raise SystemExit(f"Manual reorder comment anchor expected once, found {source.count(stale_comment)}")
+source = source.replace(stale_comment, correct_comment, 1)
+
 method_anchor = """    private suspend fun saveEditedPlaylistSnapshot(editedTracks: List<Track>) {
 """
 method = """    /**
