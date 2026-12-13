@@ -165,9 +165,11 @@ jobs:
           # whole files avoids patch-context conflicts with the reconstructed V18
           # and selected SimpMusic 2.7 overlays above.
           git show origin/Version-Upgrade-2.8:composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/PlaylistScreen.kt > composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/PlaylistScreen.kt
+          git show origin/Version-Upgrade-2.8:composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/RememberDragDropState.kt > composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/RememberDragDropState.kt
           git show origin/Version-Upgrade-2.8:composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt > composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt
           git show origin/Version-Upgrade-2.8:composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/NowPlayingBottomSheetViewModel.kt > composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/NowPlayingBottomSheetViewModel.kt
           grep -q 'awaitEachGesture' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/PlaylistScreen.kt
+          grep -q "endOffset > item.offset + item.size / 2" composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/RememberDragDropState.kt
           grep -q 'getYouTubePlaylistDisplayOrderedTracksWithSetVideoId' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt
           grep -q 'moveYouTubePlaylistItem' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt
           grep -q 'getYouTubePlaylistDisplayOrderedTracksWithSetVideoId' core/domain/src/commonMain/kotlin/com/maxrave/domain/repository/PlaylistRepository.kt
