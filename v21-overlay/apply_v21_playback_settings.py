@@ -87,6 +87,9 @@ replace_once(screen,
 """, "playback preference UI state")
 # Match the semantic skip-silent row rather than its exact whitespace.
 # V20 and other overlays may reformat surrounding Settings groups.
+# Load the post-overlay Settings screen before applying the semantic matcher.
+file = root / screen
+source = file.read_text()
 import re
 pattern = re.compile(
     r"(?m)^(?P<indent>[ \t]*)SettingItem\(\s*"
