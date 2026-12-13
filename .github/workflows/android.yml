@@ -478,6 +478,12 @@ jobs:
           git -C core diff --quiet e88b5393e4541f1ffc25555f9c2a1f1974d43c05 2cc6c67363c79d7d1cc196a1065308f43df90ca3 -- data/src/commonMain/kotlin/com/maxrave/data/librarysync data/src/iosMain/kotlin/com/maxrave/data/librarysync service/loginSync
           test ! -e core/service/listenbrainz/build.gradle.kts
           test ! -e core/data/src/commonMain/kotlin/com/maxrave/data/radio/AiArtistFilter.kt
+          grep -q 'version = 30' core/data/src/commonMain/kotlin/com/maxrave/data/db/MusicDatabase.kt
+          grep -q 'PlaybackPositionEntity::class' core/data/src/commonMain/kotlin/com/maxrave/data/db/MusicDatabase.kt
+          if grep -R -n -E 'BlockedSongEntity|BlockedArtistEntity|RecognizedSongEntity' core/data/src core/domain/src; then
+            echo "::error::An unselected block-list or recognition-history database feature entered the V21 core."
+            exit 1
+          fi
           git -C core merge-base --is-ancestor 36db877b583bd262f70d716bb5db81366c9dd256 HEAD
 
       - name: Align Android compile SDK with SimpMusic 2.7 dependencies
