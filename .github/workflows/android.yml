@@ -46,6 +46,7 @@ jobs:
           git show origin/Version-Upgrade-2.8:v21-overlay/apply_v21_youtube_liked_feedback.py > v21-overlay/apply_v21_youtube_liked_feedback.py
           git show origin/Version-Upgrade-2.8:v21-overlay/YouTubeLikedGlyph.kt > v21-overlay/YouTubeLikedGlyph.kt
           git show origin/Version-Upgrade-2.8:v21-overlay/apply_v21_telemetry_privacy.py > v21-overlay/apply_v21_telemetry_privacy.py
+          git show origin/Version-Upgrade-2.8:v21-overlay/apply_v21_playlist_hybrid_order.py > v21-overlay/apply_v21_playlist_hybrid_order.py
           git show origin/Version-Upgrade-2.8:v21-overlay/Crashlytics.telemetry.kt > v21-overlay/Crashlytics.telemetry.kt
 
       - name: Pin the V19 custom SimpCloud core
@@ -192,6 +193,7 @@ jobs:
           grep -q "endOffset > item.offset + item.size / 2" composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/RememberDragDropState.kt
           grep -q 'getYouTubePlaylistDisplayOrderedTracksWithSetVideoId' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt
           grep -q 'successorSetVideoId' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt
+          grep -q 'moveNewYouTubePlaylistEntriesFirst' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt
           grep -q 'moveYouTubePlaylistItem' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt
           grep -q 'getYouTubePlaylistDisplayOrderedTracksWithSetVideoId' core/domain/src/commonMain/kotlin/com/maxrave/domain/repository/PlaylistRepository.kt
           grep -q 'moveYouTubePlaylistItem' core/data/src/commonMain/kotlin/com/maxrave/data/repository/PlaylistRepositoryImpl.kt
@@ -226,6 +228,8 @@ jobs:
           python3 v21-overlay/apply_v21_youtube_liked_feedback.py
           python3 -m py_compile v21-overlay/apply_v21_telemetry_privacy.py
           python3 v21-overlay/apply_v21_telemetry_privacy.py
+          python3 -m py_compile v21-overlay/apply_v21_playlist_hybrid_order.py
+          python3 v21-overlay/apply_v21_playlist_hybrid_order.py
 
       - name: Validate V21 integrations before compilation
         run: |
