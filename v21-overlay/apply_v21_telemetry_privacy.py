@@ -83,18 +83,18 @@ replace_once(
 )
 replace_once(
     settings_screen,
-    """                        SettingItem(
-                            title = stringResource(Res.string.use_system_font),
+    """                    SettingItem(
+                        title = stringResource(Res.string.use_system_font),
 """,
-    """                        if (Telemetry.isAvailable) {
-                            SettingItem(
-                                title = stringResource(Res.string.usage_statistics),
-                                subtitle = stringResource(Res.string.usage_statistics_description),
-                                switch = (usageStatistics to { viewModel.setUsageStatistics(it) }),
-                            )
-                        }
+    """                    if (Telemetry.isAvailable) {
                         SettingItem(
-                            title = stringResource(Res.string.use_system_font),
+                            title = stringResource(Res.string.usage_statistics),
+                            subtitle = stringResource(Res.string.usage_statistics_description),
+                            switch = (usageStatistics to { viewModel.setUsageStatistics(it) }),
+                        )
+                    }
+                    SettingItem(
+                        title = stringResource(Res.string.use_system_font),
 """,
     "usage statistics privacy control insertion",
 )
