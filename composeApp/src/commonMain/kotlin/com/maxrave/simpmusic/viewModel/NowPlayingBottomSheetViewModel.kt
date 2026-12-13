@@ -374,11 +374,14 @@ class NowPlayingBottomSheetViewModel(
                 }
 
                 is NowPlayingBottomSheetUIEvent.SetSleepTimer -> {
-                    if (ev.cancel) {
-                        mediaPlayerHandler.sleepStop()
-                        makeToast(getString(Res.string.sleep_timer_off_done))
-                    } else if (ev.minutes > 0) {
-                        mediaPlayerHandler.sleepStart(ev.minutes)
+                    when (val choice = ev.choice) {
+                        null -> {
+                            mediaPlayerHandler.sleepStop()
+                            makeToast(getString(Res.string.sleep_timer_off_done))
+                        }
+                        is SleepTimerChoice.Minutes -> mediaPlayerHandler.sleepStart(choice.minutes)
+                        is SleepTimerChoice.Songs -> mediaPlayerHandler.sleepAfterSongs(choice.count)
+                        SleepTimerChoice.EndOfQueue -> mediaPlayerHandler.sleepAtQueueEnd()
                     }
                 }
 
@@ -454,6 +457,13 @@ data class NowPlayingBottomSheetUIState(
     )
 }
 
+/** What the sleep timer sheet was set to. */
+sealed interface SleepTimerChoice {
+    data class Minutes(val minutes: Int) : SleepTimerChoice
+    data class Songs(val count: Int) : SleepTimerChoice
+    data object EndOfQueue : SleepTimerChoice
+}
+
 sealed class NowPlayingBottomSheetUIEvent {
     data object ToggleLike : NowPlayingBottomSheetUIEvent()
 
@@ -476,8 +486,7 @@ sealed class NowPlayingBottomSheetUIEvent {
     ) : NowPlayingBottomSheetUIEvent()
 
     data class SetSleepTimer(
-        val cancel: Boolean = false,
-        val minutes: Int = 0,
+        val choice: SleepTimerChoice?,
     ) : NowPlayingBottomSheetUIEvent()
 
     data class ChangePlaybackSpeedPitch(
