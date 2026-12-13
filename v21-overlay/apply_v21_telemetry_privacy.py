@@ -83,28 +83,17 @@ replace_once(
 )
 replace_once(
     settings_screen,
-    """                        SettingItem(
-                            title = stringResource(Res.string.use_system_font),
-                            subtitle = stringResource(Res.string.use_system_font_description),
-                            smallSubtitle = true,
-                            switch = (useSystemFont to { viewModel.setSystemFont(it) }),
-                        )
-""",
-    """                        SettingItem(
-                            title = stringResource(Res.string.use_system_font),
-                            subtitle = stringResource(Res.string.use_system_font_description),
-                            smallSubtitle = true,
-                            switch = (useSystemFont to { viewModel.setSystemFont(it) }),
-                        )
-                        if (Telemetry.isAvailable) {
+    "                        title = stringResource(Res.string.use_system_font),\\n",
+    """                        if (Telemetry.isAvailable) {
                             SettingItem(
                                 title = stringResource(Res.string.usage_statistics),
                                 subtitle = stringResource(Res.string.usage_statistics_description),
                                 switch = (usageStatistics to { viewModel.setUsageStatistics(it) }),
                             )
                         }
+                        title = stringResource(Res.string.use_system_font),
 """,
-    "usage statistics privacy control",
+    "usage statistics privacy control insertion",
 )
 
 strings = root / "composeApp/src/commonMain/composeResources/values/strings.xml"
