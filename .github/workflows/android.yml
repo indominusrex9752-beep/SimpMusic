@@ -11,14 +11,14 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout proven V18 SimpMusic foundation
+      - name: Checkout V19-compatible SimpMusic foundation
         uses: actions/checkout@v6
         with:
           ref: Cloud-Sync
           fetch-depth: 0
           submodules: recursive
 
-      - name: Fetch V17 integration tools from the upgrade branch
+      - name: Fetch V19 and V20 integration overlays
         run: |
           git fetch origin '+refs/heads/Cloud-Sync:refs/remotes/origin/Cloud-Sync' '+refs/heads/Version-Upgrade:refs/remotes/origin/Version-Upgrade' '+refs/heads/Ultimate-Refinement:refs/remotes/origin/Ultimate-Refinement' '+refs/heads/Feature-Upgrade:refs/remotes/origin/Feature-Upgrade' '+refs/heads/Version-Upgrade-2.8:refs/remotes/origin/Version-Upgrade-2.8'
           mkdir -p v17-overlay
@@ -29,11 +29,11 @@ jobs:
           mkdir -p v20-overlay
           git show origin/Version-Upgrade-2.8:v20-overlay/apply_v20_system_font.py > v20-overlay/apply_v20_system_font.py
 
-      - name: Pin the 2.7-compatible SimpCloud core
+      - name: Pin the V19 custom SimpCloud core
         run: |
           git submodule set-url core https://github.com/indominusrex9752-beep/core.git
           CORE_SHA="a15f198eff80f7aa64391255bd580b7d5f2d955d"
-          git -C core fetch origin refs/heads/playlist-order-preservation
+          git -C core fetch origin refs/heads/Version-Upgrade-2.8
           git -C core fetch origin "$CORE_SHA"
           if [ "$(git -C core rev-parse --is-shallow-repository)" = "true" ]; then
             git -C core fetch --unshallow origin '+refs/heads/*:refs/remotes/origin/*'
