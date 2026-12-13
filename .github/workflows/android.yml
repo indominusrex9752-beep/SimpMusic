@@ -233,7 +233,7 @@ jobs:
           grep -q 'successorSetVideoId' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt
           grep -q 'LiquidGlassAlertDialog' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/SettingScreen.kt
           grep -q 'liquidGlass(settingsBackdrop' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/SettingItem.kt
-          grep -q 'SheetSurface' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt
+          grep -q 'LiquidGlassDialogSurface' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt
           grep -q 'liquidGlass' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/SearchScreen.kt
           grep -q 'rememberWordBidi' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/LyricsView.kt
           grep -q 'YouTubeLikedGlyph' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/player/content/NowPlayingContentSpotify.kt
