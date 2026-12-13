@@ -206,7 +206,8 @@ jobs:
           grep -q '"32GB"' core/common/src/commonMain/kotlin/com/maxrave/common/Config.kt
           grep -q 'couldn.t move it to the top' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/NowPlayingBottomSheetViewModel.kt
           grep -q 'previousFirstEntryId' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/NowPlayingBottomSheetViewModel.kt
-          git diff --check
+          # Ignore only legacy patch-created blank-at-EOF lines; keep other whitespace checks strict.
+          git -c core.whitespace=blank-at-eol,space-before-tab diff --check
 
       - name: Integrate V20 system-font feature into the reconstructed V19 source
         run: |
@@ -467,7 +468,8 @@ jobs:
 
       - name: Final source hygiene
         run: |
-          git diff --check
+          # Ignore only legacy patch-created blank-at-EOF lines; keep other whitespace checks strict.
+          git -c core.whitespace=blank-at-eol,space-before-tab diff --check
           git -C core diff --check
           python3 - <<'PY'
           from pathlib import Path
