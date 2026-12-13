@@ -82,7 +82,7 @@ for key in ("analytics_listening_calendar", "analytics_calendar_summary",
 
 state_anchor = "    val uiState by analyticsViewModel.analyticsUIState.collectAsStateWithLifecycle()"
 screen = replace_once(screen, state_anchor,
-                      state_anchor + "\n    val hasListeningYear = uiState.listeningYear.data?.playsByDay?.isNotEmpty() == true",
+                      state_anchor + "\n    val hasListeningYear = uiState.listeningYear.data != null",
                       "AnalyticsScreen listening-year visibility")
 portrait_anchor = "                item { QuickFactsSection(uiState, CONTENT_INSET, 2) }"
 screen = replace_once(screen, portrait_anchor, portrait_anchor + """
