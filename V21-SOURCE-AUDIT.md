@@ -146,3 +146,20 @@ The official 2.8 playback commit was inspected in the separate core history. It 
 ## Build policy
 
 No build is to be triggered during the audit or while implementation is incomplete. Before the first V21 build, review the complete diff, validate the overlay scripts, verify ARM64-only output configuration and the normal-installation manifest guard, and run the available source/static checks.
+
+
+### Selected playback port follow-up
+
+- The core playback subset is now pinned at `2cc6c67363c79d7d1cc196a1065308f43df90ca3` in the core `Version-Upgrade-2.8` branch. The 21-file comparison against the prior telemetry pin contains the Android playback handler, pause-on-mute, long-track resume, disliked-song filtering, song-count/queue-end sleep timer, playback-position persistence, and the matching Room/data-store interfaces.
+- The same compare contains no library/login-sync paths, ListenBrainz module, AI artist-filter source, blocked-content entities, or recognition-history entities. SimpCloud remains untouched.
+- The custom database is version 30. Its source includes the selected `PlaybackPositionEntity` and a 29→30 auto-migration. A stale upstream version-30 schema export was deliberately removed because it did not describe this custom entity set; Room must export the schema from the actual V21 database source during compilation. This migration must be verified by the first compile and on an existing V20 database before release.
+- Added the V21 sleep-timer UI bridge for minutes, end-of-song, song-count, and end-of-queue/album choices. Added Settings controls for pause-on-mute, long-track resume, and skip-disliked. Added the missing notification from a manual YouTube dislike to the core skip-disliked handler.
+- The playback UI and Settings overlays are reconstructed from the V17 source, so their Python anchors were checked against the actual V17 files. The sleep timer and preference plumbing are still uncompiled and need the first Gradle validation.
+- Core's JVM media-handler implementation has not yet been ported to the new optional playback hooks. The Android build path is the V21 target, but Desktop/JVM compilation must be checked and either supported or explicitly left out before calling the full multiplatform source set complete.
+
+### Current build readiness
+
+- No V21 build has been started.
+- The core pin in `.github/workflows/android.yml` now matches the core branch head above.
+- The workflow remains manually disabled; it must be re-enabled in GitHub after the source audit is complete.
+- The source is not yet build-ready: finish remaining Liquid Glass coverage, queue/playback source review, check the JVM interface impact, validate the playlist hybrid-order overlay and CSV export, then run source reconstruction/static checks before the first ARM64 build.
