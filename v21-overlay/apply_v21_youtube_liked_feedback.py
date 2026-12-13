@@ -37,7 +37,7 @@ edit(shared, [
     private val _youTubeLikingVideoIds = MutableStateFlow<Set<String>>(emptySet())
     val isYouTubeLikePending: StateFlow<Boolean> =
         combine(_youTubeLikingVideoIds, mediaPlayerHandler.nowPlaying) { pending, now ->
-            now?.mediaId in pending
+            now?.mediaId?.let { it in pending } == true
         }.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 """,
         "YouTube Liked pending state",
