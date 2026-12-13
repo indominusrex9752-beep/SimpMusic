@@ -7,7 +7,7 @@
 - Release name: `SimpMusic Debug Apk V21 (Ultimate SimpMusic 2.8)`
 - Official reference: `maxrave-dev/SimpMusic`, release tag `v2.8.0`
 - Official comparison baseline: `v2.7.0...v2.8.0` (65 commits)
-- Custom core pinned by the current V21 workflow: `82e998a87008bcdcf0c2f7f74b8812e0f84fb5e2`
+- Custom core pinned by the current V21 workflow: `861982e95826cadc0258f88d82867c34842bbbb7`
 
 ## Confirmed V21 decisions
 
