@@ -25,10 +25,10 @@ replace_once(
     "Insights CSV glass button import",
 )
 replace_once(
-    "import org.koin.compose.koinInject\\n",
-    "import kotlinx.coroutines.launch\\n"
-    "import androidx.compose.runtime.rememberCoroutineScope\\n"
-    "import org.koin.compose.koinInject\\n",
+    "import org.koin.compose.koinInject\n",
+    "import kotlinx.coroutines.launch\n"
+    "import androidx.compose.runtime.rememberCoroutineScope\n"
+    "import org.koin.compose.koinInject\n",
     "Insights CSV coroutine imports",
 )
 replace_once(
