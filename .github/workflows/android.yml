@@ -41,6 +41,8 @@ jobs:
           git show origin/Version-Upgrade-2.8:v21-overlay/LyricText.android.kt > v21-overlay/LyricText.android.kt
           git show origin/Version-Upgrade-2.8:v21-overlay/LyricText.jvm.kt > v21-overlay/LyricText.jvm.kt
           git show origin/Version-Upgrade-2.8:v21-overlay/LyricText.ios.kt > v21-overlay/LyricText.ios.kt
+          git show origin/Version-Upgrade-2.8:v21-overlay/apply_v21_youtube_liked_feedback.py > v21-overlay/apply_v21_youtube_liked_feedback.py
+          git show origin/Version-Upgrade-2.8:v21-overlay/YouTubeLikedGlyph.kt > v21-overlay/YouTubeLikedGlyph.kt
 
       - name: Pin the V19 custom SimpCloud core
         run: |
@@ -211,6 +213,8 @@ jobs:
           python3 v21-overlay/apply_v21_glass_search.py
           python3 -m py_compile v21-overlay/apply_v21_official_lyrics.py
           python3 v21-overlay/apply_v21_official_lyrics.py
+          python3 -m py_compile v21-overlay/apply_v21_youtube_liked_feedback.py
+          python3 v21-overlay/apply_v21_youtube_liked_feedback.py
 
       - name: Validate selected 2.7 features and preserved custom systems
         run: |
