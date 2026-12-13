@@ -83,6 +83,23 @@ The official 2.7-to-2.8 comparison shows relevant changes in `LyricsView.kt`, `L
 - App icon chooser and Settings search.
 - V19 playlist management and every other V19/V20 custom feature.
 
+## V21 implementation progress
+
+### Workflow identity
+
+- GitHub Actions display name is now `SimpMusic Debug Apk V21 (Ultimate SimpMusic 2.8)`.
+- Artifact name is `SimpMusic-Debug-APK-V21-Ultimate-SimpMusic-2.8`.
+- App version remains 2.8.0 with Android version code 66.
+- The workflow still targets the current default branch `Version-Upgrade-2.8`, builds ARM64 only, and retains `android.injected.testOnly=false`.
+
+### Listening calendar source integration
+
+- The custom core now contains `ListeningYear` and `ListeningMilestone` models, a chronological aggregation builder, DAO queries, datasource methods and `AnalyticsRepository.getListeningYear(year)`.
+- Added unit tests for daily play counts, distinct-song counting and milestone dates.
+- The app repository contains the official 2.8 `ListeningCalendar.kt` component and a V21 overlay that adds calendar state/loading and portrait/landscape Insights sections after the custom Insights archive is applied.
+- The V21 workflow pins the core commit containing these additions and runs Python syntax validation for the overlay before applying it.
+- This integration has not yet been compiled or runtime-tested. It is source work only; no V21 build has been triggered.
+
 ## Build policy
 
 No build is to be triggered during the audit or while implementation is incomplete. Before the first V21 build, review the complete diff, validate the overlay scripts, verify ARM64-only output configuration and the normal-installation manifest guard, and run the available source/static checks.
