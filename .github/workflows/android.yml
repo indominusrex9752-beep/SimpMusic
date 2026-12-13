@@ -140,12 +140,12 @@ jobs:
       - name: Apply SimpCloud V14 automatic sync
         run: |
           git apply --check SimpMusic-Cloud-Sync-V14-AutoSync.patch
-          git apply SimpMusic-Cloud-Sync-V14-AutoSync.patch
+          git apply --whitespace=fix SimpMusic-Cloud-Sync-V14-AutoSync.patch
 
       - name: Apply SimpCloud V14 realtime and manual sync
         run: |
           git apply --check SimpMusic-Cloud-Sync-V14-Realtime.patch
-          git apply SimpMusic-Cloud-Sync-V14-Realtime.patch
+          git apply --whitespace=fix SimpMusic-Cloud-Sync-V14-Realtime.patch
 
       - name: Apply SimpCloud V15 immediate manual sync
         run: |
