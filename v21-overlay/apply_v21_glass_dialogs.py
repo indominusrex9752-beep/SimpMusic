@@ -16,11 +16,15 @@ targets = [
         Path("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/SettingScreen.kt"),
         "import com.maxrave.simpmusic.ui.component.LiquidGlassLook\n",
     ),
+    (
+        Path("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt"),
+        None,
+    ),
 ]
 for path, import_anchor in targets:
     source = path.read_text()
     source = source.replace("import androidx.compose.material3.AlertDialog\n", "")
-    if "import com.maxrave.simpmusic.ui.component.LiquidGlassAlertDialog\n" not in source:
+    if import_anchor is not None and "import com.maxrave.simpmusic.ui.component.LiquidGlassAlertDialog\n" not in source:
         if import_anchor not in source:
             raise SystemExit(f"{path}: component import anchor not found")
         source = source.replace(import_anchor, import_anchor + "import com.maxrave.simpmusic.ui.component.LiquidGlassAlertDialog\n", 1)
