@@ -82,6 +82,11 @@
         tools:targetApi="tiramisu">
 
         <activity
+            android:name=".cloudsync.CloudSyncActivity"
+            android:exported="false"
+            android:theme="@style/Theme.SimpMusic" />
+
+        <activity
             android:name=".MainActivity"
             android:configChanges="keyboardHidden|screenSize|screenLayout|smallestScreenSize"
             android:exported="true"

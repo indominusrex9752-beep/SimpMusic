@@ -23,6 +23,9 @@ import com.maxrave.domain.manager.DataStoreManager
 import com.maxrave.domain.repository.LibrarySyncPhoneRepository
 import com.maxrave.logger.Logger
 import com.maxrave.simpmusic.di.viewModelModule
+import com.maxrave.simpmusic.cloudsync.CloudSyncAuth
+import com.maxrave.simpmusic.cloudsync.CloudSyncAutoSync
+import com.maxrave.simpmusic.cloudsync.cloudSyncModule
 import com.maxrave.simpmusic.service.backup.AutoBackupScheduler
 import com.maxrave.simpmusic.service.sync.LibrarySyncScheduler
 import com.maxrave.simpmusic.utils.NetworkFirstInterceptor
@@ -76,6 +79,7 @@ class SimpMusicApplication :
                 ),
             )
             loadKoinModules(viewModelModule)
+            loadKoinModules(cloudSyncModule)
         }
         // provide custom configuration
         val workConfig =
@@ -86,6 +90,17 @@ class SimpMusicApplication :
 
         // initialize WorkManager
         WorkManager.initialize(this, workConfig)
+
+        // Start user-scoped realtime catch-up and settings observation only when SimpCloud
+        // has valid public configuration. No network request is made for an unconfigured build.
+        if (get<CloudSyncAuth>().isConfigured) {
+            val cloudSyncAuth = get<CloudSyncAuth>()
+            val cloudSyncAutoSync = get<CloudSyncAutoSync>()
+            applicationScope.launch {
+                cloudSyncAuth.observePlaybackChanges { cloudSyncAutoSync.scheduleRealtimeSync() }
+            }
+            cloudSyncAutoSync.observeSettings(applicationScope)
+        }
 
         // Initialize and start AutoBackupScheduler
         autoBackupScheduler = AutoBackupScheduler(this, dataStoreManager)

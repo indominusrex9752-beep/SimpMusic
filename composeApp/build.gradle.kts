@@ -859,6 +859,8 @@ buildkonfig {
                 .toInt()
         buildConfigField(STRING, "versionName", versionName)
         buildConfigField(INT, "versionCode", "$versionCode")
+        buildConfigField(STRING, "supabaseUrl", "")
+        buildConfigField(STRING, "supabasePublishableKey", "")
 
         if (isFullBuild) {
             try {
@@ -890,6 +892,8 @@ buildkonfig {
                     "discordClientId",
                     properties.getProperty("DISCORD_CLIENT_ID") ?: "",
                 )
+                buildConfigField(STRING, "supabaseUrl", properties.getProperty("SUPABASE_URL") ?: "")
+                buildConfigField(STRING, "supabasePublishableKey", properties.getProperty("SUPABASE_PUBLISHABLE_KEY") ?: "")
             } catch (e: Exception) {
                 println("Failed to load secrets from local.properties: ${e.message}")
                 buildConfigField(STRING, "sentryDsn", "")
@@ -897,6 +901,8 @@ buildkonfig {
                 buildConfigField(STRING, "lastfmApiKey", "")
                 buildConfigField(STRING, "lastfmSecret", "")
                 buildConfigField(STRING, "discordClientId", "")
+                buildConfigField(STRING, "supabaseUrl", "")
+                buildConfigField(STRING, "supabasePublishableKey", "")
             }
         } else {
             buildConfigField(STRING, "sentryDsn", "")
@@ -907,6 +913,8 @@ buildkonfig {
             buildConfigField(STRING, "lastfmSecret", "")
             // No Discord application either, so Rich Presence keeps going through kizzy.
             buildConfigField(STRING, "discordClientId", "")
+            buildConfigField(STRING, "supabaseUrl", "")
+            buildConfigField(STRING, "supabasePublishableKey", "")
         }
     }
 }

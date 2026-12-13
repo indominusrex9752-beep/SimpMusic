@@ -163,6 +163,11 @@ dependencies {
     debugImplementation(libs.ui.tooling)
     implementation(libs.activity.compose)
 
+    // SimpCloud Google OAuth (PKCE) and realtime playback notifications.
+    implementation("io.github.jan-tennert.supabase:auth-kt:3.9.0")
+    implementation("io.github.jan-tennert.supabase:realtime-kt:3.9.0")
+    implementation(libs.ktor.client.okhttp)
+
     // Custom Activity On Crash
     implementation(libs.customactivityoncrash)
 
