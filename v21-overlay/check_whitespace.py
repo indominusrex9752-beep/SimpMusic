@@ -34,8 +34,16 @@ for line in output:
         continue
     filtered.append(line)
 
-if filtered or (result.returncode != 0 and eof_diagnostics == 0):
-    print("\n".join(filtered or output), file=sys.stderr)
+if filtered:
+    print("\\n".join(filtered), file=sys.stderr)
+    raise SystemExit(result.returncode or 1)
+
+if result.returncode != 0 and eof_diagnostics == 0:
+    print(
+        f"git diff --check failed for {root} with exit code {result.returncode}; "
+        f"raw output={output!r}",
+        file=sys.stderr,
+    )
     raise SystemExit(result.returncode or 1)
 
 print(
