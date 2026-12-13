@@ -111,6 +111,21 @@ The official 2.7-to-2.8 comparison shows relevant changes in `LyricsView.kt`, `L
 
 These are source integrations only. They have not yet been compiled or runtime-tested.
 
+
+## Follow-up source audit corrections
+
+The first pass exposed several integration defects. They have been corrected in the V21 overlays/workflow, but are not yet build-verified:
+
+- Repaired the Listening Calendar overlay's malformed import block.
+- Added the missing shared LocalAppBackdrop composition local and provided it from App.kt; Home dropdowns and dialog surfaces now have a real backdrop source.
+- Reworked Settings glass against the actual V17 searchable SettingGroup implementation copied by the workflow. Its glass card uses a sibling backdrop layer, preserves Settings search filtering, and does not paint an opaque fill over the glass.
+- Updated the dialog wrapper to support both standard AlertDialog content and custom-content call sites. Full-screen Info/Queue cards now use the existing LiquidGlassDialogSurface helper rather than an undefined SheetSurface.
+- Corrected telemetry overlay anchors to match the reconstructed V17 SettingsScreen and SharedViewModel, and added the missing Crashlytics telemetry source to the workflow fetch list.
+- Corrected the workflow's core SHA assertion so it validates the same 82e998a87008bcdcf0c2f7f74b8812e0f84fb5e2 commit it checks out. That core commit is one commit after the previous telemetry pin and changes only Telemetry.kt; SimpCloud repository code is unchanged.
+- Added workflow assertions for the shared backdrop provider and the Settings sibling backdrop.
+
+These corrections still require a full reconstruction run and compilation. The GitHub Actions workflow remains manually disabled, and no V21 build has been started.
+
 ## Remaining selected work
 
 - Complete Liquid Glass coverage for every appropriate surface, including any remaining Settings, context-menu, sheet and dialog cases.
