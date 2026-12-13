@@ -67,6 +67,8 @@ jobs:
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
         run: |
           echo "isFullBuild=true" >> gradle.properties
+          # Keep CI debug APKs installable through normal Android installers.
+          echo "android.injected.testOnly=false" >> gradle.properties
           if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_PUBLISHABLE_KEY" ]; then
             echo "::error::Missing Supabase GitHub secrets."
             exit 1
@@ -425,6 +427,16 @@ jobs:
             echo "::error::Expected an ARM64-only APK, found ABI entries: $ABIS"
             exit 1
           fi
+          AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
+          if [ -z "$AAPT" ]; then
+            echo "::error::Could not find Android aapt to inspect the APK manifest."
+            exit 1
+          fi
+          if "$AAPT" dump xmltree "$APK_PATH" AndroidManifest.xml | grep -q 'android:testOnly'; then
+            echo "::error::The generated APK is still marked android:testOnly and cannot be installed normally."
+            exit 1
+          fi
+          echo "Verified APK is installable by normal package installers."
           echo "Found ARM64-only APK: $APK_PATH"
           echo "apk_path=$APK_PATH" >> "$GITHUB_OUTPUT"
 
