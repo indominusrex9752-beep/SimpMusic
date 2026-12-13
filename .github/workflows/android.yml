@@ -246,6 +246,10 @@ jobs:
               raise SystemExit("System-font typography selection is incomplete.")
           if "viewModel.setSystemFont(it)" not in settings_ui:
               raise SystemExit("System-font setting is not exposed in Settings.")
+          desktop_sync = read("composeApp/src/jvmMain/kotlin/com/maxrave/simpmusic/expect/ui/LibrarySync.jvm.kt")
+          desktop_mini = read("composeApp/src/jvmMain/kotlin/com/maxrave/simpmusic/ui/mini_player/MiniPlayerWindow.kt")
+          if "systemFont = systemFont" not in desktop_sync or "LocalSystemFont provides systemFont" not in desktop_mini:
+              raise SystemExit("System-font preference is not applied to Desktop surfaces.")
 
           settings_vm = read("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/SettingsViewModel.kt")
           for marker in ("val titleMarquee: StateFlow<Boolean>", "val animatedLyricsBackground: StateFlow<Boolean>", "val lyricsBackgroundPulse: StateFlow<Boolean>", "fun setTitleMarquee(", "fun setAnimatedLyricsBackground(", "fun setLyricsBackgroundPulse(", "ANIMATED_LYRICS_BACKGROUND_KEY", "LYRICS_BACKGROUND_PULSE_KEY"):
