@@ -103,6 +103,7 @@ The official 2.7-to-2.8 comparison shows relevant changes in `LyricsView.kt`, `L
 ## Additional V21 source integrations
 
 - Home playlist shelf: loads the signed-in user's YouTube Music library and places it before recommendation shelves. Playlist navigation marks these as the user's own playlists; no playlist order mutation is performed.
+- YouTube playlist ordering: the V21 overlay compares the complete remote entry list with the last local playlist snapshot, identifies genuinely new entries by video-ID occurrence counts, and moves only those new entries ahead of the first existing entry using individual setVideoId moves. Existing manual order and duplicate entries are retained; the snapshot is saved only after all remote moves succeed. This is source-integrated but not yet runtime-tested.
 - Liquid Glass: added a shared glass alert-dialog surface for Home, Settings and music sheets; converted the full-screen Info and Queue sheets to the adaptive sheet surface; added glass to every Settings group, the Home account dropdown and SearchBar. Existing bottom navigation, mini-player, detail-screen surfaces, Clear/Tinted slider and SimpCloud tint setting are retained. Coverage is improved but not yet complete across every eligible component.
 - Lyrics: ported official 2.8 common expect plus Android, Desktop and iOS actual bidi direction helpers, replacing Java Bidi usage from commonMain while preserving the custom lyric rendering.
 - Playback: ported official YouTube Liked pending-state handling and animated feedback to Spotify and M3 player styles. Requests are tracked by video id to prevent a pending indicator leaking across track changes.
@@ -131,7 +132,7 @@ These corrections still require a full reconstruction run and compilation. The G
 - Complete Liquid Glass coverage for every appropriate surface, including any remaining Settings, context-menu, sheet and dialog cases.
 - Finish official playback and queue refinements beyond YouTube Liked feedback and Queue glass.
 - Insights export, additional charts and richer artist/album breakdowns.
-- Audit and fix the V19 hybrid playlist editing path from Home, including large-playlist reliability.
+- Runtime-verify the V19 hybrid playlist editing path from Home, including newly-added-first ordering, duplicate entries and large-playlist reliability.
 - Pause-on-mute, song-count timer, long-track resume and disliked-song filtering.
 - Performance, loading/error/empty-state, accessibility, battery, app-icon and Android 9/15 refinements.
 - SimpCloud remains unchanged unless a small, low-risk improvement is demonstrated.
