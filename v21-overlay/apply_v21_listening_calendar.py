@@ -75,7 +75,8 @@ screen = add_import(screen, "import kotlinx.datetime.DateTimeUnit", "import kotl
 screen = add_import(screen, "import kotlinx.datetime.minus", "import kotlinx.datetime.DateTimeUnit")
 screen = add_import(screen, "import kotlinx.datetime.plus", "import kotlinx.datetime.minus")
 for key in ("analytics_listening_calendar", "analytics_calendar_summary",
-            "analytics_calendar_hint", "analytics_milestones", "lower_plays"):
+            "analytics_calendar_hint", "analytics_calendar_streak_summary",
+            "analytics_milestones", "lower_plays"):
     line = f"import simpmusic.composeapp.generated.resources.{key}"
     if line not in screen:
         anchor = "import simpmusic.composeapp.generated.resources.analytics_fingerprint"
