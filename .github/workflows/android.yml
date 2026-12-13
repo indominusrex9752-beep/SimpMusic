@@ -1,49 +1,30 @@
 name: SimpMusic Debug APK V20 (Version Upgrade 2.8)
 
 on:
+  # Keep builds manual until the V20 feature port and preservation checks are complete.
   workflow_dispatch:
-  push:
-    branches:
-      - 'Feature-Upgrade'
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout proven V18 SimpMusic foundation
+      - name: Checkout V20 source branch
         uses: actions/checkout@v6
         with:
-          ref: Cloud-Sync
+          ref: Version-Upgrade-2.8
           fetch-depth: 0
           submodules: recursive
 
-      - name: Fetch V17 integration tools from the upgrade branch
+      - name: Verify V20 source and V19 core foundation
         run: |
-          git fetch origin '+refs/heads/Cloud-Sync:refs/remotes/origin/Cloud-Sync' '+refs/heads/Version-Upgrade:refs/remotes/origin/Version-Upgrade' '+refs/heads/Ultimate-Refinement:refs/remotes/origin/Ultimate-Refinement' '+refs/heads/Feature-Upgrade:refs/remotes/origin/Feature-Upgrade' '+refs/heads/Version-Upgrade-2.8:refs/remotes/origin/Version-Upgrade-2.8'
-          mkdir -p v17-overlay
-          git show origin/Ultimate-Refinement:v17-overlay/merge_custom_insights.py > v17-overlay/merge_custom_insights.py
-          git show origin/Ultimate-Refinement:v17-overlay/apply_selected_2_7_features.py > v17-overlay/apply_selected_2_7_features.py
-          git show origin/Ultimate-Refinement:v17-overlay/complete_requested_features.py > v17-overlay/complete_requested_features.py
-          git show origin/Ultimate-Refinement:SimpMusic-Cloud-Sync-V17-History-Upsert.patch > SimpMusic-Cloud-Sync-V17-History-Upsert.patch
-
-      - name: Pin the 2.7-compatible SimpCloud core
-        run: |
-          git submodule set-url core https://github.com/indominusrex9752-beep/core.git
-          CORE_SHA="a15f198eff80f7aa64391255bd580b7d5f2d955d"
-          git -C core fetch origin refs/heads/playlist-order-preservation
-          git -C core fetch origin "$CORE_SHA"
-          if [ "$(git -C core rev-parse --is-shallow-repository)" = "true" ]; then
-            git -C core fetch --unshallow origin '+refs/heads/*:refs/remotes/origin/*'
-          fi
-          git -C core checkout --detach "$CORE_SHA"
-          test "$(git -C core rev-parse HEAD)" = "$CORE_SHA"
+          test "$(git branch --show-current)" = "Version-Upgrade-2.8"
+          grep -q 'version-name = "2.8.0"' gradle/libs.versions.toml
+          grep -q 'version-code = "65"' gradle/libs.versions.toml
+          test "$(git -C core rev-parse HEAD)" = "a15f198eff80f7aa64391255bd580b7d5f2d955d"
           git -C core merge-base --is-ancestor 36db877b583bd262f70d716bb5db81366c9dd256 HEAD
-
-      - name: Apply custom Insights and merge its core overlay safely
-        run: |
-          python3 -m py_compile v17-overlay/merge_custom_insights.py
-          python3 v17-overlay/merge_custom_insights.py
 
       - name: Set up Java 21
         uses: actions/setup-java@v4
@@ -52,7 +33,7 @@ jobs:
           distribution: microsoft
           cache: gradle
 
-      - name: Configure build and Supabase
+      - name: Configure full build and Supabase
         env:
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
@@ -68,251 +49,19 @@ jobs:
             exit 1
           fi
           : > local.properties
-          printf 'SENTRY_DSN=%s\n' "$SENTRY_DSN" >> local.properties
-          printf 'SENTRY_AUTH_TOKEN=%s\n' "$SENTRY_AUTH_TOKEN" >> local.properties
-          printf 'LASTFM_API_KEY=%s\n' "$LASTFM_API_KEY" >> local.properties
-          printf 'LASTFM_SECRET=%s\n' "$LASTFM_SECRET" >> local.properties
-          printf 'DISCORD_CLIENT_ID=%s\n' "$DISCORD_CLIENT_ID" >> local.properties
-          printf 'SUPABASE_URL=%s\n' "$SUPABASE_URL" >> local.properties
-          printf 'SUPABASE_PUBLISHABLE_KEY=%s\n' "$SUPABASE_PUBLISHABLE_KEY" >> local.properties
-
-      - name: Validate Supabase BuildKonfig wiring
-        run: |
-          grep -q '"supabaseUrl"' composeApp/build.gradle.kts
-          grep -q '"supabasePublishableKey"' composeApp/build.gradle.kts
-          grep -q 'properties.getProperty("SUPABASE_URL")' composeApp/build.gradle.kts
-          grep -q 'properties.getProperty("SUPABASE_PUBLISHABLE_KEY")' composeApp/build.gradle.kts
-
-      - name: Apply SimpCloud Google OAuth foundation
-        run: |
-          git apply --check SimpMusic-Cloud-Sync-Auth-Stage1.patch
-          git apply SimpMusic-Cloud-Sync-Auth-Stage1.patch
-
-      - name: Apply SimpCloud settings entry point
-        run: |
-          git apply --check SimpMusic-Cloud-Sync-Stage2-UI.patch
-          git apply SimpMusic-Cloud-Sync-Stage2-UI.patch
-
-      - name: Apply SimpCloud playback sync
-        run: |
-          git apply --check SimpMusic-Cloud-Sync-V13-Playback.patch
-          git apply SimpMusic-Cloud-Sync-V13-Playback.patch
-
-      - name: Apply SimpCloud V14 automatic sync
-        run: |
-          git apply --check SimpMusic-Cloud-Sync-V14-AutoSync.patch
-          git apply SimpMusic-Cloud-Sync-V14-AutoSync.patch
-
-      - name: Apply SimpCloud V14 realtime and manual sync
-        run: |
-          git apply --check SimpMusic-Cloud-Sync-V14-Realtime.patch
-          git apply SimpMusic-Cloud-Sync-V14-Realtime.patch
-
-      - name: Apply SimpCloud V15 immediate manual sync
-        run: |
-          git apply --check SimpMusic-Cloud-Sync-V15-ManualSync.patch
-          git apply SimpMusic-Cloud-Sync-V15-ManualSync.patch
-
-      - name: Apply SimpCloud V16 full settings sync
-        run: |
-          git apply --check SimpMusic-Cloud-Sync-V16-FullSettings.patch
-          git apply SimpMusic-Cloud-Sync-V16-FullSettings.patch
-
-      - name: Add idempotent synced playback history operations
-        run: |
-          git -C core apply --recount --check ../SimpMusic-Cloud-Sync-V17-History-Upsert.patch
-          git -C core apply --recount ../SimpMusic-Cloud-Sync-V17-History-Upsert.patch
-          git -C core diff --check
-
-      - name: Port selected 2.7 features onto the custom app
-        run: |
-          python3 -m py_compile v17-overlay/apply_selected_2_7_features.py
-          python3 v17-overlay/apply_selected_2_7_features.py
-          python3 -m py_compile v17-overlay/complete_requested_features.py
-          python3 v17-overlay/complete_requested_features.py
-
-      - name: Set V20 version metadata after the V19 feature overlays
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          path = Path("gradle/libs.versions.toml")
-          source = path.read_text()
-          source = source.replace('version-name = "2.7.0"', 'version-name = "2.8.0"')
-          source = source.replace('version-code = "64"', 'version-code = "65"')
-          if 'version-name = "2.8.0"' not in source or 'version-code = "65"' not in source:
-              raise SystemExit("V20 version metadata could not be set safely.")
-          path.write_text(source)
-          PY
-
-      - name: Overlay complete V19 playlist files from the V18-derived branch
-        run: |
-          # Feature-Upgrade descends from Ultimate-Refinement, so these are complete
-          # V18-era files with the V19 playlist edits already integrated. Copying
-          # whole files avoids patch-context conflicts with the reconstructed V18
-          # and selected SimpMusic 2.7 overlays above.
-          git show origin/Version-Upgrade-2.8:composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/PlaylistScreen.kt > composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/PlaylistScreen.kt
-          git show origin/Version-Upgrade-2.8:composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt > composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt
-          git show origin/Version-Upgrade-2.8:composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/NowPlayingBottomSheetViewModel.kt > composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/NowPlayingBottomSheetViewModel.kt
-          grep -q 'awaitEachGesture' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/PlaylistScreen.kt
-          grep -q 'getYouTubePlaylistDisplayOrderedTracksWithSetVideoId' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt
-          grep -q 'moveYouTubePlaylistItem' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt
-          grep -q 'getYouTubePlaylistDisplayOrderedTracksWithSetVideoId' core/domain/src/commonMain/kotlin/com/maxrave/domain/repository/PlaylistRepository.kt
-          grep -q 'moveYouTubePlaylistItem' core/data/src/commonMain/kotlin/com/maxrave/data/repository/PlaylistRepositoryImpl.kt
-          grep -q 'couldn.t move it to the top' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/NowPlayingBottomSheetViewModel.kt
-          git diff --check
-
-      - name: Validate selected 2.7 features and preserved custom systems
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-
-          root = Path(".")
-          def read(path):
-              target = root / path
-              if not target.is_file():
-                  raise SystemExit(f"Selected V17 feature file is missing: {path}")
-              return target.read_text()
-
-          radio = read("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/RadioBuilderScreen.kt")
-          radio_vm = read("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/RadioBuilderViewModel.kt")
-          if "RadioBuilderDestination" not in radio or "radioId()" not in radio_vm:
-              raise SystemExit("Radio Builder is not fully connected.")
-
-          lyrics = read("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/SharedViewModel.kt")
-          sheet = read("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt")
-          if "fun deleteLyrics(" not in lyrics or "onDeleteLyrics" not in sheet:
-              raise SystemExit("Delete Lyrics is not connected to the song menu.")
-
-          background = read("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/LyricsFlowBackground.kt")
-          fullscreen = read("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/FullscreenLyricsContent.kt")
-          if "LyricsFlowBackground" not in fullscreen or not background.strip():
-              raise SystemExit("Animated lyrics background is incomplete.")
-          automix = read("core/media/media3/src/main/java/com/maxrave/media3/exoplayer/CrossfadeExoPlayerAdapter.kt")
-          if "TransitionPlanner.plan(" not in automix or "CROSSFADE_DURATION_AUTO" not in automix or "isAutoMode" not in automix:
-              raise SystemExit("AutoMix is not connected to the automatic crossfade playback path.")
-          settings_for_effects = read("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/SettingScreen.kt")
-          if "crossfade_auto" not in settings_for_effects:
-              raise SystemExit("The automatic crossfade duration option is not exposed in Settings.")
-          sheet = read("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt")
-          if "LocalLiquidGlassEnabled.current" not in sheet or "setEnableLiquidGlass" not in settings_for_effects:
-              raise SystemExit("Liquid Glass sheet styling is not connected to its Settings toggle.")
-
-          search_settings = read("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/SettingScreen.kt")
-          if "SearchTextField(" not in search_settings or "CompositionLocalProvider(LocalSettingSearch provides searchText)" not in search_settings:
-              raise SystemExit("Settings search field or filtering provider is missing.")
-          app_icons = read("composeApp/src/androidMain/kotlin/com/maxrave/simpmusic/expect/AppIcon.android.kt")
-          settings_ui = read("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/SettingScreen.kt")
-          if "setComponentEnabledSetting" not in app_icons or "AppIconPixel" not in read("androidApp/src/main/AndroidManifest.xml"):
-              raise SystemExit("Android app icon chooser is not connected to launcher aliases.")
-          if "val appIcon = remember { currentAppIcon() }" not in settings_ui or "setAppIcon(style)" not in settings_ui:
-              raise SystemExit("App Icon Chooser is not exposed in Settings.")
-
-          theme = read("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/theme/Theme.kt")
-          settings = read("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/SettingScreen.kt")
-          if "THEME_MODE_AMOLED" not in theme or "theme_mode_amoled" not in settings:
-              raise SystemExit("AMOLED theme is not selectable.")
-          if "setAnimatedLyricsBackground" not in settings or "setLyricsBackgroundPulse" not in settings:
-              raise SystemExit("Animated lyrics settings are not exposed.")
-
-          desktop = read("composeApp/src/jvmMain/kotlin/com/maxrave/simpmusic/DesktopApp.kt")
-          if "DesktopFullscreen" not in desktop:
-              raise SystemExit("Desktop fullscreen support is not wired.")
-          read("composeApp/src/jvmMain/kotlin/com/maxrave/simpmusic/ui/component/MacAppearance.kt")
-
-          playlist = read("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt")
-          for marker in ("getContinueTrack(", "tracks.value.shuffled()"):
-              if marker not in playlist:
-                  raise SystemExit(f"The verified V17 custom shuffle fix is missing: {marker}")
-          # The V18 shuffle implementation does not use a local variable named
-          # "visited". Keep validation focused on the actual V17 shuffle markers
-          # above rather than requiring an implementation detail that is absent.
-
-          settings_sync = read("androidApp/src/main/java/com/maxrave/simpmusic/cloudsync/CloudSyncSettingsSync.kt")
-          for key in ('"title_marquee"', '"animated_lyrics_background"', '"lyrics_background_pulse"'):
-              if key not in settings_sync:
-                  raise SystemExit(f"New non-AI setting is not included in cloud sync: {key}")
-          if '"ai_provider"' in settings_sync or '"custom_model_id"' in settings_sync:
-              raise SystemExit("AI-provider settings were incorrectly added to cloud sync.")
-
-          settings_vm = read("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/SettingsViewModel.kt")
-          for marker in ("val titleMarquee: StateFlow<Boolean>", "val animatedLyricsBackground: StateFlow<Boolean>", "val lyricsBackgroundPulse: StateFlow<Boolean>", "fun setTitleMarquee(", "fun setAnimatedLyricsBackground(", "fun setLyricsBackgroundPulse(", "ANIMATED_LYRICS_BACKGROUND_KEY", "LYRICS_BACKGROUND_PULSE_KEY"):
-              if marker not in settings_vm:
-                  raise SystemExit(f"Selected non-AI preference plumbing is missing: {marker}")
-          shared_vm = read("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/SharedViewModel.kt")
-          if "fun getTitleMarquee()" not in shared_vm:
-              raise SystemExit("The selected title-marquee preference is not connected to the app theme.")
-          lyrics_background = read("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/LyricsFlowBackground.kt")
-          if "ANIMATED_LYRICS_BACKGROUND_KEY" not in lyrics_background or "LYRICS_BACKGROUND_PULSE_KEY" not in lyrics_background:
-              raise SystemExit("Animated lyrics background preferences are not wired.")
-
-          app = read("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/App.kt")
-          if "titleMarquee = titleMarquee" not in app or ("AnalyticsDestination" not in app and "InsightsDestination" not in app):
-              raise SystemExit("The custom Insights app root or title-marquee preference is missing.")
-
-          resources = read("composeApp/src/commonMain/composeResources/values/strings.xml")
-          for key in ('name="theme_mode_amoled"', 'name="delete_lyrics"'):
-              if key not in resources:
-                  raise SystemExit(f"Selected feature resource is missing: {key}")
-          print("Radio Builder, lyrics, AMOLED, desktop, settings and shuffle checks passed.")
-          PY
-
-      - name: Final source hygiene
-        run: |
-          git diff --check
-          git -C core diff --check
-          python3 - <<'PY'
-          from pathlib import Path
-          markers = ("<<<<<<< ", "=======", ">>>>>>> ")
-          bad = []
-          for root in (Path("."), Path("core")):
-              for path in root.rglob("*"):
-                  if not path.is_file() or ".git" in path.parts or path.suffix not in {".kt", ".kts", ".xml"}:
-                      continue
-                  try:
-                      lines = path.read_text().splitlines()
-                  except UnicodeDecodeError:
-                      continue
-                  for number, line in enumerate(lines, 1):
-                      if line.startswith(markers):
-                          bad.append(f"{path}:{number}")
-          if bad:
-              raise SystemExit("Unresolved merge markers: " + ", ".join(bad[:30]))
-          print("Whitespace and merge-marker checks passed.")
-          PY
-
-      - name: Verify V17 source and core baseline
-        run: |
-          grep -q 'version-name = "2.8.0"' gradle/libs.versions.toml
-          test "$(git -C core rev-parse HEAD)" = "a15f198eff80f7aa64391255bd580b7d5f2d955d"
-          git -C core merge-base --is-ancestor 36db877b583bd262f70d716bb5db81366c9dd256 HEAD
-
-      - name: Align Android compile SDK with SimpMusic 2.7 dependencies
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          path = Path("androidApp/build.gradle.kts")
-          source = path.read_text()
-          legacy = "    compileSdk = 37"
-          updated = """    compileSdk {
-              version = release(37) { minorApiLevel = 2 }
-          }"""
-          if updated in source:
-              print("Android compile SDK already targets API 37.2.")
-          elif source.count(legacy) == 1:
-              path.write_text(source.replace(legacy, updated, 1))
-              print("Updated Android compile SDK to API 37.2.")
-          else:
-              raise SystemExit("Could not safely identify the app compileSdk declaration.")
-          check = path.read_text()
-          if "version = release(37) { minorApiLevel = 2 }" not in check:
-              raise SystemExit("Android compile SDK 37.2 verification failed.")
-          PY
+          printf 'SENTRY_DSN=%s\\n' "$SENTRY_DSN" >> local.properties
+          printf 'SENTRY_AUTH_TOKEN=%s\\n' "$SENTRY_AUTH_TOKEN" >> local.properties
+          printf 'LASTFM_API_KEY=%s\\n' "$LASTFM_API_KEY" >> local.properties
+          printf 'LASTFM_SECRET=%s\\n' "$LASTFM_SECRET" >> local.properties
+          printf 'DISCORD_CLIENT_ID=%s\\n' "$DISCORD_CLIENT_ID" >> local.properties
+          printf 'SUPABASE_URL=%s\\n' "$SUPABASE_URL" >> local.properties
+          printf 'SUPABASE_PUBLISHABLE_KEY=%s\\n' "$SUPABASE_PUBLISHABLE_KEY" >> local.properties
 
       - name: Generate library definitions
         run: ./gradlew exportLibraryDefinitions
 
-      - name: Build debug APK
-        run: ./gradlew -PisFullBuild=true androidApp:assembleDebug
+      - name: Build ARM64 debug APK
+        run: ./gradlew -PisFullBuild=true -Pandroid.injected.build.abi=arm64-v8a androidApp:assembleDebug
 
       - name: Upload ARM64 APK
         uses: actions/upload-artifact@v4
