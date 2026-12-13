@@ -181,15 +181,16 @@ cloud = Path("androidApp/src/main/java/com/maxrave/simpmusic/cloudsync/CloudSync
 if cloud.is_file():
     source = cloud.read_text()
     if '"system_font"' not in source or '"liquid_glass_tint"' not in source:
-        anchor = '"theme_mode", "theme_color_source", "custom_theme_color", "now_playing_style", "liquid_glass",'
-        if source.count(anchor) == 1:
-            replacement = '"theme_mode", "theme_color_source", "custom_theme_color", "now_playing_style", "liquid_glass", "liquid_glass_tint", "system_font",'
-            source = source.replace(anchor, replacement, 1)
+        with_title = '"now_playing_style", "liquid_glass", "title_marquee",'
+        without_title = '"now_playing_style", "liquid_glass",'
+        if source.count(with_title) == 1:
+            replacement = '"now_playing_style", "liquid_glass", "liquid_glass_tint", "title_marquee", "system_font",'
+            source = source.replace(with_title, replacement, 1)
+        elif source.count(without_title) == 1:
+            replacement = '"now_playing_style", "liquid_glass", "liquid_glass_tint", "system_font",'
+            source = source.replace(without_title, replacement, 1)
         else:
-            partial = '"theme_mode", "theme_color_source", "custom_theme_color", "now_playing_style", "liquid_glass", "system_font",'
-            if source.count(partial) != 1:
-                raise SystemExit("Cannot safely add V20 appearance settings to SimpCloud.")
-            source = source.replace(partial, partial.replace('"liquid_glass",', '"liquid_glass", "liquid_glass_tint",'), 1)
+            raise SystemExit("Cannot safely add V20 appearance settings to SimpCloud.")
         cloud.write_text(source)
 
 print("V20 system-font preference integrated for Android, shared UI, Desktop surfaces and SimpCloud settings.")
