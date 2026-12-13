@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Add adaptive backdrop glass to every grouped Settings card."""
+"""Apply adaptive Liquid Glass to grouped Settings cards without painting over the glass."""
 from pathlib import Path
 
 path = Path("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/SettingItem.kt")
@@ -19,38 +19,38 @@ replace_once(
     "import com.maxrave.simpmusic.expect.ui.LocalAppBackdrop\n"
     "import com.maxrave.simpmusic.ui.theme.LocalIsDarkTheme\n"
     "import com.maxrave.simpmusic.ui.theme.LocalLiquidGlassEnabled\n",
-    "Settings glass locals",
+    "Settings glass composition locals",
 )
+
 replace_once(
-    "import com.maxrave.simpmusic.ui.theme.typo\n",
-    "import com.maxrave.simpmusic.ui.theme.typo\n",
-    "Settings glass modifier import",
+    "    val cardColor = settingGroupColor()\n",
+    "    val cardColor = settingGroupColor()\n"
+    "    val settingsBackdrop = LocalAppBackdrop.current\n"
+    "    val useGlass = LocalLiquidGlassEnabled.current && settingsBackdrop != null\n",
+    "Settings group glass state",
 )
+
 replace_once(
-    "    val query = LocalSettingSearch.current\n",
-    "    val query = LocalSettingSearch.current\n"
-    "    val settingsBackdrop = LocalAppBackdrop.current\n",
-    "Settings backdrop state",
-)
-replace_once(
-    """                                Modifier
-                                    .fillMaxWidth()
-                                    .clip(SettingGroupShape)
-                                    .background(settingGroupBackground())
+    """                Modifier
+                    .fillMaxWidth()
+                    .clip(SettingGroupShape)
+                    .background(cardColor.copy(alpha = 0.5f))
+                    .drawWithContent {
 """,
-    """                                Modifier
-                                    .fillMaxWidth()
-                                    .then(
-                                        if (LocalLiquidGlassEnabled.current && settingsBackdrop != null) {
-                                            Modifier.liquidGlass(settingsBackdrop, SettingGroupShape, interactive = false)
-                                        } else {
-                                            Modifier
-                                        },
-                                    )
-                                    .clip(SettingGroupShape)
-                                    .background(settingGroupBackground())
+    """                Modifier
+                    .fillMaxWidth()
+                    .then(
+                        if (useGlass) {
+                            Modifier.liquidGlass(settingsBackdrop!!, SettingGroupShape, interactive = false)
+                        } else {
+                            Modifier.background(cardColor.copy(alpha = 0.5f))
+                        },
+                    )
+                    .clip(SettingGroupShape)
+                    .drawWithContent {
 """,
-    "Settings group glass surface",
+    "Settings group adaptive glass surface",
 )
+
 path.write_text(source)
-print("All Settings groups now use adaptive Liquid Glass when enabled, with the existing surface fallback preserved.")
+print("Settings groups now use adaptive Liquid Glass without an opaque overlay.")
