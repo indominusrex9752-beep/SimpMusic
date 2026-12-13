@@ -49,13 +49,8 @@ private object SentryTelemetrySink : TelemetrySink {
     override fun flush() = Sentry.flush(2_000)
 }
 
-// With its stack trace when the player gave one; otherwise the old message, so those issues keep grouping.
+// PlayerError in the pinned SimpCloud core contains message/code fields only.
 fun pushPlayerError(error: PlayerError) {
     val tags = ScopeCallback { scope -> Telemetry.playerErrorTags(error).forEach { (key, value) -> scope.setTag(key, value) } }
-    val cause = error.cause
-    if (cause != null) {
-        Sentry.captureException(cause, tags)
-    } else {
-        Sentry.captureMessage("Player Error: ${error.message}, code: ${error.errorCode}, code name: ${error.errorCodeName}", tags)
-    }
+    Sentry.captureMessage("Player Error: ${error.message}, code: ${error.errorCode}, code name: ${error.errorCodeName}", tags)
 }
