@@ -48,7 +48,7 @@ for path, import_anchor in targets:
         if import_anchor not in source:
             raise SystemExit(f"{path}: component import anchor not found")
         source = source.replace(import_anchor, import_anchor + "import com.maxrave.simpmusic.ui.component.LiquidGlassAlertDialog\n", 1)
-    source, count = re.subn(r"(?<!Basic)AlertDialog\(", "LiquidGlassAlertDialog(", source)
+    source, count = re.subn(r"(?<![A-Za-z0-9_])AlertDialog\(", "LiquidGlassAlertDialog(", source)
     if path.name == "SettingScreen.kt":
         old_surface = """            Surface(
                 modifier = Modifier.fillMaxWidth(),
