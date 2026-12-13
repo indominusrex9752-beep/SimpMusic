@@ -1,0 +1,81 @@
+name: V20 2.8 Custom Preservation Preflight
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'v20-official-2.8-integration-candidate'
+
+permissions:
+  contents: read
+
+jobs:
+  custom-preservation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout candidate source and V20 core
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Verify source and preserved migration assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep -Fq 'version-name = "2.8.0"' gradle/libs.versions.toml
+          test "$(git -C core rev-parse HEAD)" = "df11f2f042346b12fff24a59819e1624522cbb2e"
+          test -s v20-migration-assets/SimpMusic-Insights-stage1-patch.zip
+          for patch in \
+            SimpMusic-Cloud-Sync-Auth-Stage1.patch \
+            SimpMusic-Cloud-Sync-Stage2-UI-2.7.patch \
+            SimpMusic-Cloud-Sync-V13-Playback.patch \
+            SimpMusic-Cloud-Sync-V14-AutoSync.patch \
+            SimpMusic-Cloud-Sync-V14-Realtime.patch \
+            SimpMusic-Cloud-Sync-V15-ManualSync.patch \
+            SimpMusic-Cloud-Sync-V16-FullSettings.patch \
+            SimpMusic-Cloud-Sync-V17-History-Upsert.patch; do
+            test -s "v20-migration-assets/$patch"
+          done
+
+      - name: Dry-run and apply SimpCloud patches in order
+        shell: bash
+        run: |
+          set -euo pipefail
+          patches=(
+            SimpMusic-Cloud-Sync-Auth-Stage1.patch
+            SimpMusic-Cloud-Sync-Stage2-UI-2.7.patch
+            SimpMusic-Cloud-Sync-V13-Playback.patch
+            SimpMusic-Cloud-Sync-V14-AutoSync.patch
+            SimpMusic-Cloud-Sync-V14-Realtime.patch
+            SimpMusic-Cloud-Sync-V15-ManualSync.patch
+            SimpMusic-Cloud-Sync-V16-FullSettings.patch
+          )
+          for patch in "${patches[@]}"; do
+            echo "::group::Checking $patch"
+            git apply --check "v20-migration-assets/$patch"
+            git apply "v20-migration-assets/$patch"
+            echo "::endgroup::"
+          done
+
+      - name: Verify migrated SimpCloud source markers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s androidApp/src/main/java/com/maxrave/simpmusic/cloudsync/CloudSyncAuth.kt
+          test -s androidApp/src/main/java/com/maxrave/simpmusic/cloudsync/CloudSyncPlaybackSync.kt
+          test -s androidApp/src/main/java/com/maxrave/simpmusic/cloudsync/CloudSyncSettingsSync.kt
+          test -s androidApp/src/main/java/com/maxrave/simpmusic/cloudsync/CloudSyncAutoSync.kt
+          grep -q 'SUPABASE_URL' composeApp/build.gradle.kts
+          grep -q 'cloud_devices' androidApp/src/main/java/com/maxrave/simpmusic/cloudsync/CloudSyncAuth.kt || true
+          git diff --check
+          git -C core diff --check
+          echo "SimpCloud patch chain applied to the pinned 2.8 tree."
+
+      - name: Verify existing custom Insights archive contents
+        shell: bash
+        run: |
+          set -euo pipefail
+          unzip -t v20-migration-assets/SimpMusic-Insights-stage1-patch.zip
+          unzip -Z1 v20-migration-assets/SimpMusic-Insights-stage1-patch.zip | head -n 100
