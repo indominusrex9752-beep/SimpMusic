@@ -59,7 +59,11 @@ method = """    /**
         val previousTracks = loadedSnapshot.tracks
         // Older snapshots may contain only the first continuation page. Establish a complete
         // baseline first; never mistake the rest of a large playlist for newly-added entries.
-        if (previousTracks == null || previousTracks.size < loadedSnapshot.trackCount) {
+        if (
+            previousTracks == null ||
+            previousTracks.size < loadedSnapshot.trackCount ||
+            (loadedSnapshot.trackCount <= 0 && previousTracks.size < entries.size)
+        ) {
             runCatching { saveEditedPlaylistSnapshot(entries.map { it.first }) }
                 .onFailure { error -> Logger.e(tag, "Unable to establish complete playlist snapshot: ${error.message}") }
             return entries
