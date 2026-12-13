@@ -496,6 +496,36 @@ jobs:
           test ! -e core/service/listenbrainz/build.gradle.kts
           test ! -e core/data/src/commonMain/kotlin/com/maxrave/data/radio/AiArtistFilter.kt
           grep -q 'version = 30' core/data/src/commonMain/kotlin/com/maxrave/data/db/MusicDatabase.kt
+          # Prove the installed V29 database can be upgraded additively to V30.
+          # V29 must retain deleted_lyrics and must not already contain the V30-only table.
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          schema_path = Path("core/data/schemas/com.maxrave.data.db.MusicDatabase/29.json")
+          schema = json.loads(schema_path.read_text())
+          database = schema.get("database", {})
+          tables = {entity.get("tableName") for entity in database.get("entities", [])}
+          if database.get("version") != 29:
+              raise SystemExit("The V29 Room baseline schema is missing or has the wrong version.")
+          if "deleted_lyrics" not in tables or "playback_position" in tables:
+              raise SystemExit("The V29 Room schema does not match the expected V20 database.")
+
+          database_source = Path("core/data/src/commonMain/kotlin/com/maxrave/data/db/MusicDatabase.kt").read_text()
+          position_source = Path("core/domain/src/commonMain/kotlin/com/maxrave/domain/data/entities/PlaybackPositionEntity.kt").read_text()
+          dao_source = Path("core/data/src/commonMain/kotlin/DatabaseDao.kt").read_text()
+          if "AutoMigration(29, 30)" not in database_source:
+              raise SystemExit("The Room 29→30 automatic migration is not declared.")
+          if "PlaybackPositionEntity::class" not in database_source:
+              raise SystemExit("PlaybackPositionEntity is not registered in Room V30.")
+          for field in ("videoId", "positionMs", "durationMs", "savedAt"):
+              if field not in position_source:
+                  raise SystemExit(f"Playback-position schema field is missing: {field}")
+          for marker in ("getPlaybackPositions()", "insertPlaybackPosition(", "deletePlaybackPosition("):
+              if marker not in dao_source:
+                  raise SystemExit(f"Playback-position DAO operation is missing: {marker}")
+          print("Verified additive Room V29→V30 migration source and V29 baseline schema.")
+          PY
           grep -q 'PlaybackPositionEntity::class' core/data/src/commonMain/kotlin/com/maxrave/data/db/MusicDatabase.kt
           grep -q 'updateSongLikeStatus' core/data/src/commonMain/kotlin/DatabaseDao.kt
           grep -q 'keepLikeStatus' core/data/src/commonMain/kotlin/com/maxrave/data/repository/SongRepositoryImpl.kt
