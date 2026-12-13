@@ -122,7 +122,7 @@ The first pass exposed several integration defects. They have been corrected in 
 - Reworked Settings glass against the actual V17 searchable SettingGroup implementation copied by the workflow. Its glass card uses a sibling backdrop layer, preserves Settings search filtering, and does not paint an opaque fill over the glass.
 - Updated the dialog wrapper to support both standard AlertDialog content and custom-content call sites. Full-screen Info/Queue cards now use the existing LiquidGlassDialogSurface helper rather than an undefined SheetSurface.
 - Corrected telemetry overlay anchors to match the reconstructed V17 SettingsScreen and SharedViewModel, and added the missing Crashlytics telemetry source to the workflow fetch list.
-- Corrected the workflow's core SHA assertion so it validates the same 82e998a87008bcdcf0c2f7f74b8812e0f84fb5e2 commit it checks out. That core commit is one commit after the previous telemetry pin and changes only Telemetry.kt; SimpCloud repository code is unchanged.
+- Updated the workflow core pin to 861982e95826cadc0258f88d82867c34842bbbb7, which includes the selected Android playback port and YouTube rating persistence. The compare against the previous telemetry pin contains no library/login-sync changes.
 - Added workflow assertions for the shared backdrop provider and the Settings sibling backdrop.
 - Added core workflow guards that reject any V21 change to library/login sync paths and verify that the ListenBrainz module and AI artist-filter source remain absent.
 
@@ -131,21 +131,21 @@ These corrections still require a full reconstruction run and compilation. The G
 
 ### Official playback port boundary
 
-The official 2.8 playback commit was inspected in the separate core history. It couples pause-on-mute, long-track resume, song-count sleep timers and disliked-song handling to media-handler, player-interface and database changes. The same commit also contains ListenBrainz, AI artist filtering and library/login-sync changes that are explicitly out of V21 scope. It must not be cherry-picked wholesale. The selected playback features need a file-level port with the existing SimpCloud implementation left untouched; until that port is complete, V21 is not build-ready.
+The official 2.8 playback commit was inspected in the separate core history. Its selected Android playback subset is now ported file-by-file: pause-on-mute, long-track resume, song-count and queue-end sleep timers, disliked-song filtering, YouTube rating persistence, and playback-position storage. ListenBrainz, AI artist filtering, blocked-content/recognition-history tables, and library/login-sync changes were excluded. SimpCloud repository code remains untouched. The Desktop/JVM handler was not ported because this workflow builds the Android ARM64 target; a separate Desktop build would need its own platform implementation.
 
-## Remaining selected work
+## Remaining validation before release
 
-- Complete Liquid Glass coverage for every appropriate surface, including any remaining Settings, context-menu, sheet and dialog cases.
-- Finish official playback and queue refinements beyond YouTube Liked feedback and Queue glass.
-- Insights V4 already contains charts, custom date ranges, quick facts, top tracks, artist and album breakdowns; V21 adds the listening-year calendar, streaks and milestones. Added a shareable CSV export for the selected period, summary totals, top tracks/artists/albums and daily listening-year counts. This is source-integrated but still needs compilation and Android share-sheet testing.
-- Runtime-verify the V19 hybrid playlist editing path from Home, including newly-added-first ordering, duplicate entries and large-playlist reliability.
-- Pause-on-mute, song-count timer, long-track resume and disliked-song filtering.
-- Performance, loading/error/empty-state, accessibility, battery, app-icon and Android 9/15 refinements.
-- SimpCloud remains unchanged unless a small, low-risk improvement is demonstrated.
+- The V21 source overlays now cover the selected Liquid Glass surfaces: bottom navigation and mini player from the V19/V20 base; shared bottom-sheet surfaces; Home and Settings alerts; full-screen Info/Queue surfaces; Settings groups; Search; exposed dropdowns; and the Home account dropdown. Album, Artist and Playlist hero controls already use the shared glass components. Device testing must still confirm the backdrop is visible and the Clear/Tinted slider behaves consistently.
+- Selected playback and queue work is integrated in the Android core and app UI: pause-on-mute, long-track resume, skip-disliked, song-count/end-of-song/end-of-queue timer, and the queue-end stop behavior. The YouTube rating is persisted to the existing song row, without adding it to SimpCloud sync.
+- Insights V4 retains its existing charts/date ranges/top lists and now includes the listening-year calendar, streaks, milestones and CSV export. Compilation and Android share-sheet testing remain.
+- Playlist hybrid ordering is integrated into the V19 playlist editor overlay. Runtime verification is still needed from Home and Library, including duplicates and large playlists.
+- The app icon aliases and component names were checked against the Android manifest and application ID. Whether each launcher refreshes its icon immediately still requires Android 9/15 device testing.
+- SimpCloud remains unchanged. No ListenBrainz, AI artist filtering, block-list or recognition-history database features were introduced.
+- Desktop/JVM compilation is outside this Android ARM64 build target; the new playback interface hooks are not yet implemented in the JVM handler.
 
 ## Build policy
 
-No build is to be triggered during the audit or while implementation is incomplete. Before the first V21 build, review the complete diff, validate the overlay scripts, verify ARM64-only output configuration and the normal-installation manifest guard, and run the available source/static checks.
+No V21 build has been started. The workflow includes Python syntax/anchor checks, source guards, the core pin assertion, ARM64-only APK validation, and the android:testOnly=false installation guard before artifact upload. The workflow remains manually disabled and must be re-enabled in GitHub when the first build is authorized. The first Gradle compile and subsequent Android 9/15 tests are still required; source review cannot substitute for those checks.
 
 
 ### Selected playback port follow-up
@@ -162,4 +162,4 @@ No build is to be triggered during the audit or while implementation is incomple
 - No V21 build has been started.
 - The core pin in `.github/workflows/android.yml` now matches the core branch head above.
 - The workflow remains manually disabled; it must be re-enabled in GitHub after the source audit is complete.
-- The source is not yet build-ready: finish remaining Liquid Glass coverage, queue/playback source review, check the JVM interface impact, validate the playlist hybrid-order overlay and CSV export, then run source reconstruction/static checks before the first ARM64 build.
+- The selected Android V21 features are source-integrated and the workflow guards have been updated. The first ARM64 build is now the next validation step; no compile or runtime success is claimed yet.
