@@ -32,6 +32,7 @@ import com.maxrave.domain.utils.LocalResource
 import com.maxrave.logger.LogLevel
 import com.maxrave.logger.Logger
 import com.maxrave.simpmusic.expect.isOnUnmeteredNetwork
+import com.maxrave.simpmusic.ui.component.LiquidGlassLook
 import com.maxrave.simpmusic.viewModel.base.BaseViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -79,6 +80,11 @@ import kotlin.time.Clock
 
 /** DataStore key of the "Scroll long text" setting, read by [SharedViewModel.getTitleMarquee] too. */
 const val TITLE_MARQUEE_KEY = "title_marquee"
+
+/** DataStore key for the adjustable Liquid Glass look. */
+const val LIQUID_GLASS_TINT_KEY = "liquid_glass_tint"
+
+fun String?.toLiquidGlassTint(): Float = this?.toFloatOrNull()?.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: LiquidGlassLook.DEFAULT
 
 /** DataStore key for using the device system font instead of Poppins. */
 const val SYSTEM_FONT_KEY = "system_font"
@@ -219,6 +225,9 @@ class SettingsViewModel(
 
     private val _titleMarquee = MutableStateFlow(true)
     val titleMarquee: StateFlow<Boolean> = _titleMarquee
+
+    private val _liquidGlassTint = MutableStateFlow(LiquidGlassLook.DEFAULT)
+    val liquidGlassTint: StateFlow<Float> = _liquidGlassTint
 
     private val _systemFont = MutableStateFlow(false)
     val systemFont: StateFlow<Boolean> = _systemFont
@@ -362,6 +371,7 @@ class SettingsViewModel(
         getEnableLiquidGlass()
         viewModelScope.launch {
             dataStoreManager.getString(TITLE_MARQUEE_KEY).collect { _titleMarquee.value = it != DataStoreManager.FALSE }
+            dataStoreManager.getString(LIQUID_GLASS_TINT_KEY).collect { _liquidGlassTint.value = it.toLiquidGlassTint() }
             dataStoreManager.getString(SYSTEM_FONT_KEY).collect { _systemFont.value = it == DataStoreManager.TRUE }
         }
         viewModelScope.launch {
@@ -717,6 +727,12 @@ class SettingsViewModel(
     fun setTitleMarquee(enabled: Boolean) {
         viewModelScope.launch {
             dataStoreManager.putString(TITLE_MARQUEE_KEY, if (enabled) DataStoreManager.TRUE else DataStoreManager.FALSE)
+        }
+    }
+
+    fun setLiquidGlassTint(tint: Float) {
+        viewModelScope.launch {
+            dataStoreManager.putString(LIQUID_GLASS_TINT_KEY, tint.coerceIn(0f, 1f).toString())
         }
     }
 
