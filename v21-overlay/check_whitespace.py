@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Repair only Git-identified whitespace defects, then verify the diff strictly."""
+"""Repair Git-identified whitespace defects and report every failure explicitly."""
 from __future__ import annotations
 
 import re
@@ -12,10 +12,19 @@ if not root.is_dir():
     raise SystemExit(f"Whitespace-check path does not exist: {root}")
 
 command = ["git", "-C", str(root), "diff", "--check", "--no-color", "--no-ext-diff"]
-first = subprocess.run(command, capture_output=True, text=True)
-diagnostics = (first.stdout + first.stderr).splitlines()
 
-# Repair only the exact changed lines Git identifies. Do not reformat whole files.
+def run_check(label: str) -> subprocess.CompletedProcess[str]:
+    result = subprocess.run(command, capture_output=True, text=True)
+    output = (result.stdout + result.stderr).strip()
+    print(f"[whitespace:{label}] exit={result.returncode}", flush=True)
+    if output:
+        print(output, flush=True)
+    elif result.returncode:
+        print(f"[whitespace:{label}] Git returned failure with empty stdout/stderr; command={command!r}", flush=True)
+    return result
+
+first = run_check("initial")
+diagnostics = (first.stdout + first.stderr).splitlines()
 repairs: dict[Path, dict[str, set[int]]] = {}
 unrecognized: list[str] = []
 pattern = re.compile(r"^(.*?):(\d+): (trailing whitespace|new blank line at EOF)\.$")
@@ -34,9 +43,12 @@ for line in diagnostics:
         unrecognized.append(line)
 
 if unrecognized:
-    print("Unrecognized git diff --check diagnostics:", file=sys.stderr)
-    print("\n".join(unrecognized), file=sys.stderr)
+    print("Unrecognized git diff --check diagnostics:", file=sys.stderr, flush=True)
+    print("\n".join(unrecognized), file=sys.stderr, flush=True)
     raise SystemExit(first.returncode or 1)
+
+if first.returncode and not repairs:
+    raise SystemExit("Git whitespace check failed without repairable diagnostics; see the explicit output above.")
 
 for relative, kinds in repairs.items():
     target = root / relative
@@ -59,19 +71,13 @@ for relative, kinds in repairs.items():
 
     target.write_text("\n".join(lines).rstrip("\n") + "\n", encoding="utf-8")
     print(
-        f"Normalized {target}: "
-        f"{len(kinds['trailing'])} trailing-whitespace line(s), "
-        f"{len(kinds['eof'])} blank-at-EOF diagnostic(s)."
+        f"Normalized {target}: {len(kinds['trailing'])} trailing-whitespace line(s), "
+        f"{len(kinds['eof'])} blank-at-EOF diagnostic(s).",
+        flush=True,
     )
 
-final = subprocess.run(command, capture_output=True, text=True)
-if final.returncode != 0:
-    output = (final.stdout + final.stderr).strip()
-    print(
-        f"Whitespace validation still fails for {root} "
-        f"(exit {final.returncode}):\n{output}",
-        file=sys.stderr,
-    )
-    raise SystemExit(final.returncode)
+final = run_check("final")
+if final.returncode:
+    raise SystemExit(f"Strict whitespace validation still fails for {root} (exit {final.returncode}).")
 
-print(f"Strict whitespace validation passed for {root}.")
+print(f"Strict whitespace validation passed for {root}.", flush=True)
