@@ -67,6 +67,17 @@ replace_once(vm,
 
 screen = "composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/SettingScreen.kt"
 replace_once(screen,
+"""import simpmusic.composeapp.generated.resources.skip_silent
+""",
+"""import simpmusic.composeapp.generated.resources.skip_silent
+import simpmusic.composeapp.generated.resources.pause_when_muted
+import simpmusic.composeapp.generated.resources.pause_when_muted_description
+import simpmusic.composeapp.generated.resources.resume_long_tracks
+import simpmusic.composeapp.generated.resources.resume_long_tracks_description
+import simpmusic.composeapp.generated.resources.skip_disliked_songs
+import simpmusic.composeapp.generated.resources.skip_disliked_songs_description
+""", "playback preference string imports")
+replace_once(screen,
 """    val autoCheckUpdate by viewModel.autoCheckUpdate.collectAsStateWithLifecycle()
 """,
 """    val autoCheckUpdate by viewModel.autoCheckUpdate.collectAsStateWithLifecycle()
