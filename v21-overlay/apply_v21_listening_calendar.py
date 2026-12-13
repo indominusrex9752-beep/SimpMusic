@@ -69,6 +69,9 @@ screen = add_import(screen, "import androidx.compose.foundation.layout.fillMaxHe
 screen = add_import(screen, "import com.maxrave.domain.extension.now",
                     "import com.maxrave.domain.data.entities.SongEntity")
 screen = add_import(screen, "import kotlinx.datetime.LocalDate",
+screen = add_import(screen, "import kotlinx.datetime.DateTimeUnit", "import kotlinx.datetime.LocalDate")
+screen = add_import(screen, "import kotlinx.datetime.minus", "import kotlinx.datetime.LocalDate")
+screen = add_import(screen, "import kotlinx.datetime.plus", "import kotlinx.datetime.minus")
                     "import kotlinx.coroutines.flow.map")
 for key in ("analytics_listening_calendar", "analytics_calendar_summary",
             "analytics_calendar_hint", "analytics_milestones", "lower_plays"):
@@ -95,6 +98,31 @@ screen = replace_once(screen, landscape_anchor, landscape_anchor + """
                             }""", "AnalyticsScreen landscape calendar placement")
 
 sections = r'''
+private fun currentListeningStreak(
+    playsByDay: Map<LocalDate, Int>,
+    today: LocalDate,
+): Int {
+    var day = if (today in playsByDay) today else today.minus(1, DateTimeUnit.DAY)
+    var streak = 0
+    while (day in playsByDay) {
+        streak++
+        day = day.minus(1, DateTimeUnit.DAY)
+    }
+    return streak
+}
+
+private fun longestListeningStreak(playsByDay: Map<LocalDate, Int>): Int {
+    var longest = 0
+    var streak = 0
+    var previous: LocalDate? = null
+    playsByDay.keys.sorted().forEach { day ->
+        streak = if (previous?.plus(1, DateTimeUnit.DAY) == day) streak + 1 else 1
+        longest = maxOf(longest, streak)
+        previous = day
+    }
+    return longest
+}
+
 @Composable
 private fun ListeningCalendarSection(
     uiState: AnalyticsUiState,
@@ -102,6 +130,8 @@ private fun ListeningCalendarSection(
 ) {
     val year = uiState.listeningYear.data ?: return
     val today = remember { now().date }
+    val currentStreak = currentListeningStreak(year.playsByDay, today)
+    val longestStreak = longestListeningStreak(year.playsByDay)
     var selected by remember(year.year) { mutableStateOf<LocalDate?>(null) }
     val plays = stringResource(Res.string.lower_plays)
     Column {
@@ -121,6 +151,12 @@ private fun ListeningCalendarSection(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        Text(
+            text = stringResource(Res.string.analytics_calendar_streak_summary, "$currentStreak", "$longestStreak"),
+            style = typo().bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = gutter),
+        )
         Spacer(Modifier.height(12.dp))
         ListeningCalendarGrid(
             year = year,
@@ -184,6 +220,7 @@ resources = {
     "analytics_listening_calendar": "Listening calendar",
     "analytics_calendar_summary": "%1$s plays · %2$s days",
     "analytics_calendar_hint": "Tap a day to see its plays",
+    "analytics_calendar_streak_summary": "Current streak: %1$s days · longest: %2$s days",
     "analytics_calendar_less": "Less",
     "analytics_calendar_more": "More",
     "analytics_calendar_mon": "Mon",
