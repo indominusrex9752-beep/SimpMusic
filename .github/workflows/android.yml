@@ -36,6 +36,7 @@ jobs:
           git show origin/Version-Upgrade-2.8:v21-overlay/apply_v21_home_library_playlists.py > v21-overlay/apply_v21_home_library_playlists.py
           git show origin/Version-Upgrade-2.8:v21-overlay/apply_v21_glass_dialogs.py > v21-overlay/apply_v21_glass_dialogs.py
           git show origin/Version-Upgrade-2.8:v21-overlay/apply_v21_glass_settings.py > v21-overlay/apply_v21_glass_settings.py
+          git show origin/Version-Upgrade-2.8:v21-overlay/apply_v21_app_backdrop.py > v21-overlay/apply_v21_app_backdrop.py
           git show origin/Version-Upgrade-2.8:v21-overlay/apply_v21_glass_search.py > v21-overlay/apply_v21_glass_search.py
           git show origin/Version-Upgrade-2.8:v21-overlay/apply_v21_official_lyrics.py > v21-overlay/apply_v21_official_lyrics.py
           git show origin/Version-Upgrade-2.8:v21-overlay/LyricText.common.kt > v21-overlay/LyricText.common.kt
@@ -209,6 +210,8 @@ jobs:
         run: |
           python3 -m py_compile v20-overlay/apply_v20_liquid_glass.py
           python3 v20-overlay/apply_v20_liquid_glass.py
+          python3 -m py_compile v21-overlay/apply_v21_app_backdrop.py
+          python3 v21-overlay/apply_v21_app_backdrop.py
           python3 -m py_compile v21-overlay/apply_v21_home_library_playlists.py
           python3 v21-overlay/apply_v21_home_library_playlists.py
           python3 -m py_compile v21-overlay/apply_v21_glass_dialogs.py
