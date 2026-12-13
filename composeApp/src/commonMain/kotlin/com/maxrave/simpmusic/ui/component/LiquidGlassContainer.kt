@@ -13,6 +13,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -24,6 +25,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -241,6 +243,35 @@ fun rememberGlassInteraction(): GlassInteraction {
 }
 
 /**
+ * Global look shared by every liquid-glass surface. The middle value preserves the previous look.
+ */
+object LiquidGlassLook {
+    const val DEFAULT = 0.5f
+    var tint by mutableFloatStateOf(DEFAULT)
+    internal val clearing get() = ((DEFAULT - tint) / DEFAULT).coerceIn(0f, 1f)
+    internal val frosting get() = ((tint - DEFAULT) / (1f - DEFAULT)).coerceIn(0f, 1f)
+    val blurFactor: Float get() = lerp(1f, 0.25f, clearing) * lerp(1f, 4f, frosting)
+}
+
+/** Draw the adjustable veil shared by ordinary glass surfaces and the active tab pill. */
+internal fun DrawScope.drawGlassVeil(
+    isDark: Boolean,
+    base: Float,
+    color: Color = if (isDark) Color.Black else Color.White,
+) {
+    val clear = base * lerp(1f, 0.3f, LiquidGlassLook.clearing)
+    val frost = LiquidGlassLook.frosting
+    if (!isDark && color == Color.White) {
+        drawRect(color.copy(alpha = lerp(clear, maxOf(base, 0.85f), frost)))
+        return
+    }
+    drawRect(color.copy(alpha = clear * (1f - frost)))
+    if (frost > 0f) {
+        drawRect(if (isDark) Color(0xFF666666).copy(alpha = 0.3f * frost) else Color.White.copy(alpha = 0.85f * frost))
+    }
+}
+
+/**
  * Draws the liquid-glass effect with the same look as the legacy
  * `drawBackdropCustomShape`, plus an optional press response driven by
  * [interaction]: the surface scales up a touch, the refraction/blur deepen and a
@@ -305,7 +336,7 @@ fun Modifier.drawInteractiveGlass(
                         } else {
                             lerp(8f.dp.toPx(), 2f.dp.toPx(), -l)
                         }
-                    ) * blurScale + 2f.dp.toPx() * press,
+                    ) * blurScale * LiquidGlassLook.blurFactor + 2f.dp.toPx() * press,
                 )
                 // refractionHeight stays below the stadium inradius (minDimension / 2) so the
                 // top and bottom refraction never meet at the medial axis — that meeting point on
@@ -325,7 +356,7 @@ fun Modifier.drawInteractiveGlass(
                 // Stay "đục đen": darken more as the background brightens so the glass never washes
                 // out to white (shared by the bottom bar capsule, search FAB and detail-screen pills).
                 val darken = lerp(minScrim, maxScrim, ((luminance() - 0.3f) / 0.5f).coerceIn(0f, 1f))
-                drawRect((if (isDark) Color.Black else Color.White).copy(alpha = darken))
+                drawGlassVeil(isDark, darken)
                 val press = interaction?.pressProgress ?: 0f
                 if (press > 0f) {
                     drawRect(
