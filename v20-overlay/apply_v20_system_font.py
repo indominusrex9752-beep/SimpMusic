@@ -27,10 +27,53 @@ def theme(source):
         source = once(source, "    titleMarquee: Boolean = true,\n",
                       "    titleMarquee: Boolean = true,\n    systemFont: Boolean = false,\n",
                       "system-font theme parameter")
-    if "LocalSystemFont provides systemFont" not in source:
-        source = once(source, "                LocalTitleMarquee provides titleMarquee,\n",
-                      "                LocalTitleMarquee provides titleMarquee,\n                LocalSystemFont provides systemFont,\n",
-                      "system-font theme provider")
+    if "CompositionLocalProvider(LocalSystemFont provides systemFont)" not in source:
+        inner = """    MaterialExpressiveTheme(
+        colorScheme = colorScheme,
+        content = {
+            CompositionLocalProvider(
+                LocalRippleConfiguration provides SoftRippleConfiguration,
+                LocalContentColor provides colorScheme.onSurfaceVariant,
+                LocalAppColors provides if (isDark) DarkAppColors else LightAppColors,
+                LocalIsDarkTheme provides isDark,
+                LocalForcedDarkColorScheme provides forcedDarkScheme,
+                LocalAppColorScheme provides colorScheme,
+                LocalAppIsDark provides isDark,
+                LocalLiquidGlassEnabled provides liquidGlassEnabled,
+                LocalTitleMarquee provides titleMarquee,
+                LocalIsAmoled provides isAmoled,
+                content = content,
+            )
+        },
+        typography = typo(colorScheme),
+    )
+"""
+        wrapped = """    // Typography is built before the theme's content locals, so this provider must wrap the theme.
+    CompositionLocalProvider(LocalSystemFont provides systemFont) {
+        MaterialExpressiveTheme(
+            colorScheme = colorScheme,
+            content = {
+                CompositionLocalProvider(
+                    LocalRippleConfiguration provides SoftRippleConfiguration,
+                    LocalContentColor provides colorScheme.onSurfaceVariant,
+                    LocalAppColors provides if (isDark) DarkAppColors else LightAppColors,
+                    LocalIsDarkTheme provides isDark,
+                    LocalForcedDarkColorScheme provides forcedDarkScheme,
+                    LocalAppColorScheme provides colorScheme,
+                    LocalAppIsDark provides isDark,
+                    LocalLiquidGlassEnabled provides liquidGlassEnabled,
+                    LocalTitleMarquee provides titleMarquee,
+                    LocalIsAmoled provides isAmoled,
+                    content = content,
+                )
+            },
+            typography = typo(colorScheme),
+        )
+    }
+"""
+        if inner not in source:
+            raise SystemExit("Cannot safely wrap MaterialExpressiveTheme with the system-font provider.")
+        source = source.replace(inner, wrapped, 1)
     return source
 
 def typo(source):
