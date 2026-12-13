@@ -127,6 +127,11 @@ The first pass exposed several integration defects. They have been corrected in 
 
 These corrections still require a full reconstruction run and compilation. The GitHub Actions workflow remains manually disabled, and no V21 build has been started.
 
+
+### Official playback port boundary
+
+The official 2.8 playback commit was inspected in the separate core history. It couples pause-on-mute, long-track resume, song-count sleep timers and disliked-song handling to media-handler, player-interface and database changes. The same commit also contains ListenBrainz, AI artist filtering and library/login-sync changes that are explicitly out of V21 scope. It must not be cherry-picked wholesale. The selected playback features need a file-level port with the existing SimpCloud implementation left untouched; until that port is complete, V21 is not build-ready.
+
 ## Remaining selected work
 
 - Complete Liquid Glass coverage for every appropriate surface, including any remaining Settings, context-menu, sheet and dialog cases.
