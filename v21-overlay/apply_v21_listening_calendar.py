@@ -70,7 +70,7 @@ screen = add_import(screen, "import androidx.compose.foundation.layout.fillMaxHe
                     "import androidx.compose.foundation.layout.fillMaxSize")
 screen = add_import(screen, "import com.maxrave.domain.extension.now",
                     "import com.maxrave.domain.data.entities.SongEntity")
-screen = add_import(screen, "import kotlinx.datetime.LocalDate", "import kotlinx.datetime.LocalDateTime")
+screen = add_import(screen, "import kotlinx.datetime.LocalDate", "import com.maxrave.domain.data.entities.SongEntity")
 screen = add_import(screen, "import kotlinx.datetime.DateTimeUnit", "import kotlinx.datetime.LocalDate")
 screen = add_import(screen, "import kotlinx.datetime.minus", "import kotlinx.datetime.DateTimeUnit")
 screen = add_import(screen, "import kotlinx.datetime.plus", "import kotlinx.datetime.minus")
