@@ -101,6 +101,8 @@ def settings_vm(source):
         source = once(source, setter, setter + "\n    fun setSystemFont(enabled: Boolean) {\n        viewModelScope.launch { dataStoreManager.putString(SYSTEM_FONT_KEY, if (enabled) DataStoreManager.TRUE else DataStoreManager.FALSE) }\n    }\n",
                       "system-font preference setter")
 
+    return source
+
 def shared_vm(source):
     if "fun getSystemFont(): Flow<Boolean>" not in source:
         anchor = '    fun getTitleMarquee(): Flow<Boolean> = dataStoreManager.getString("title_marquee").map { it != FALSE }\n'
