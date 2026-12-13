@@ -14,13 +14,18 @@ def replace_once(old: str, new: str, label: str) -> None:
     source = source.replace(old, new, 1)
 
 
+glass_setting_import = (
+    "import com.maxrave.simpmusic.ui.theme.LocalLiquidGlassEnabled\\n"
+    if "import com.maxrave.simpmusic.ui.theme.LocalLiquidGlassEnabled\\n" not in source
+    else ""
+)
 replace_once(
-    "import com.maxrave.simpmusic.viewModel.HomeViewModel\n",
-    "import com.maxrave.simpmusic.viewModel.HomeViewModel\n"
-    "import com.maxrave.simpmusic.viewModel.LibraryViewModel\n"
-    "import com.maxrave.simpmusic.expect.ui.LocalAppBackdrop\n"
-    "import com.maxrave.simpmusic.ui.theme.LocalLiquidGlassEnabled\n"
-    "import com.maxrave.simpmusic.ui.component.liquidGlass\n",
+    "import com.maxrave.simpmusic.viewModel.HomeViewModel\\n",
+    "import com.maxrave.simpmusic.viewModel.HomeViewModel\\n"
+    "import com.maxrave.simpmusic.viewModel.LibraryViewModel\\n"
+    "import com.maxrave.simpmusic.expect.ui.LocalAppBackdrop\\n"
+    + glass_setting_import
+    + "import com.maxrave.simpmusic.ui.component.liquidGlass\\n",
     "HomeScreen LibraryViewModel import",
 )
 replace_once(
