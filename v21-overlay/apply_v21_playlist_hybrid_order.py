@@ -45,7 +45,14 @@ method = """    /**
         }
         val loadedSnapshot = snapshot ?: return entries
         _playlistEntity.value = loadedSnapshot
-        val previousTracks = loadedSnapshot.tracks ?: return entries
+        val previousTracks = loadedSnapshot.tracks
+        // Older snapshots may contain only the first continuation page. Establish a complete
+        // baseline first; never mistake the rest of a large playlist for newly-added entries.
+        if (previousTracks == null || previousTracks.size < loadedSnapshot.trackCount) {
+            runCatching { saveEditedPlaylistSnapshot(entries.map { it.first }) }
+                .onFailure { error -> Logger.e(tag, "Unable to establish complete playlist snapshot: ${error.message}") }
+            return entries
+        }
 
         val remainingCounts = previousTracks.groupingBy { it }.eachCount().toMutableMap()
         val newEntries = mutableListOf<Pair<Track, String>>()
