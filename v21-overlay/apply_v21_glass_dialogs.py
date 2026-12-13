@@ -33,10 +33,10 @@ for path, import_anchor in targets:
                 colors = CardDefaults.cardColors().copy(containerColor = rememberSurfaceDarkColors().container),
             ) {
 """
-        queue_glass = """            SheetSurface(
-                sheetState = sheetState,
+        queue_glass = """            LiquidGlassDialogSurface(
                 modifier = Modifier.fillMaxSize(),
-                flatShape = RectangleShape,
+                shape = RectangleShape,
+                containerColor = rememberSurfaceDarkColors().container,
             ) {
 """
         occurrences = source.count(queue_card)
