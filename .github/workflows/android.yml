@@ -17,12 +17,13 @@ jobs:
 
       - name: Fetch V19 and V20 integration overlays
         run: |
-          git fetch origin '+refs/heads/Cloud-Sync:refs/remotes/origin/Cloud-Sync' '+refs/heads/Version-Upgrade:refs/remotes/origin/Version-Upgrade' '+refs/heads/Ultimate-Refinement:refs/remotes/origin/Ultimate-Refinement' '+refs/heads/Feature-Upgrade:refs/remotes/origin/Feature-Upgrade' '+refs/heads/Version-Upgrade-2.8:refs/remotes/origin/Version-Upgrade-2.8'
+          git fetch origin '+refs/heads/Cloud-Sync:refs/remotes/origin/Cloud-Sync' '+refs/heads/Version-Upgrade-2.7:refs/remotes/origin/Version-Upgrade-2.7' '+refs/heads/Ultimate-Refinement:refs/remotes/origin/Ultimate-Refinement' '+refs/heads/Feature-Upgrade:refs/remotes/origin/Feature-Upgrade' '+refs/heads/Version-Upgrade-2.8:refs/remotes/origin/Version-Upgrade-2.8'
           mkdir -p v17-overlay
           git show origin/Ultimate-Refinement:v17-overlay/merge_custom_insights.py > v17-overlay/merge_custom_insights.py
           git show origin/Ultimate-Refinement:v17-overlay/apply_selected_2_7_features.py > v17-overlay/apply_selected_2_7_features.py
           git show origin/Ultimate-Refinement:v17-overlay/complete_requested_features.py > v17-overlay/complete_requested_features.py
           git show origin/Ultimate-Refinement:SimpMusic-Cloud-Sync-V17-History-Upsert.patch > SimpMusic-Cloud-Sync-V17-History-Upsert.patch
+          sed -i 's#UPGRADE = "origin/Version-Upgrade"#UPGRADE = "origin/Version-Upgrade-2.7"#' v17-overlay/apply_selected_2_7_features.py v17-overlay/complete_requested_features.py
           mkdir -p v20-overlay
           git show origin/Version-Upgrade-2.8:v20-overlay/apply_v20_system_font.py > v20-overlay/apply_v20_system_font.py
           git show origin/Version-Upgrade-2.8:v20-overlay/apply_v20_liquid_glass.py > v20-overlay/apply_v20_liquid_glass.py
