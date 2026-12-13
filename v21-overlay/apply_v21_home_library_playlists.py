@@ -80,13 +80,13 @@ replace_once(
 )
 
 replace_once(
-    "private fun HomeAccountButton(\\n    accountName: String?,\\n    thumbnailUrl: String?,\\n    navController: NavController,\\n) {\\n    var menuOpen by remember { mutableStateOf(false) }\\n",
-    "private fun HomeAccountButton(\\n    accountName: String?,\\n    thumbnailUrl: String?,\\n    navController: NavController,\\n) {\\n    var menuOpen by remember { mutableStateOf(false) }\\n    val homeBackdrop = LocalAppBackdrop.current\\n",
+    "private fun HomeAccountButton(\n    accountName: String?,\n    thumbnailUrl: String?,\n    navController: NavController,\n) {\n    var menuOpen by remember { mutableStateOf(false) }\n",
+    "private fun HomeAccountButton(\n    accountName: String?,\n    thumbnailUrl: String?,\n    navController: NavController,\n) {\n    var menuOpen by remember { mutableStateOf(false) }\n    val homeBackdrop = LocalAppBackdrop.current\n",
     "Home account backdrop",
 )
 replace_once(
-    "            modifier =\\n                Modifier\\n                    .widthIn(max = 280.dp)\\n                    .fillMaxWidth(),\\n            shape = RoundedCornerShape(16.dp),\\n",
-    "            modifier =\\n                Modifier\\n                    .widthIn(max = 280.dp)\\n                    .fillMaxWidth()\\n                    .then(if (LocalLiquidGlassEnabled.current && homeBackdrop != null) Modifier.liquidGlass(homeBackdrop, RoundedCornerShape(16.dp), interactive = false) else Modifier),\\n            shape = RoundedCornerShape(16.dp),\\n            containerColor = Color.Transparent,\\n",
+    "            modifier =\n                Modifier\n                    .widthIn(max = 280.dp)\n                    .fillMaxWidth(),\n            shape = RoundedCornerShape(16.dp),\n",
+    "            modifier =\n                Modifier\n                    .widthIn(max = 280.dp)\n                    .fillMaxWidth()\n                    .then(if (LocalLiquidGlassEnabled.current && homeBackdrop != null) Modifier.liquidGlass(homeBackdrop, RoundedCornerShape(16.dp), interactive = false) else Modifier),\n            shape = RoundedCornerShape(16.dp),\n            containerColor = Color.Transparent,\n",
     "Home account dropdown glass",
 )
 path.write_text(source)
