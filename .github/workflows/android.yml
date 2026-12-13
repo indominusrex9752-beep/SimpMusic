@@ -161,7 +161,7 @@ jobs:
         run: |
           git -C core apply --recount --check ../SimpMusic-Cloud-Sync-V17-History-Upsert.patch
           git -C core apply --recount ../SimpMusic-Cloud-Sync-V17-History-Upsert.patch
-          git -C core diff --check
+          python3 v21-overlay/check_whitespace.py core
 
       - name: Port selected 2.7 features onto the custom app
         run: |
@@ -207,7 +207,7 @@ jobs:
           grep -q 'couldn.t move it to the top' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/NowPlayingBottomSheetViewModel.kt
           grep -q 'previousFirstEntryId' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/NowPlayingBottomSheetViewModel.kt
           # Ignore only legacy patch-created blank-at-EOF lines; keep other whitespace checks strict.
-          git -c core.whitespace=blank-at-eol,space-before-tab,-blank-at-eof diff --check
+          python3 v21-overlay/check_whitespace.py .
 
       - name: Integrate V20 system-font feature into the reconstructed V19 source
         run: |
@@ -296,7 +296,7 @@ jobs:
           grep -q 'setSkipDislikedSongs' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/SettingsViewModel.kt
           grep -q 'onSongDisliked(videoId)' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/SharedViewModel.kt
           # Legacy SimpCloud patches add blank lines at EOF; retain all other whitespace checks.
-          git -c core.whitespace=blank-at-eol,space-before-tab,-blank-at-eof diff --check
+          python3 v21-overlay/check_whitespace.py .
 
       - name: Validate selected 2.7 features and preserved custom systems
         run: |
@@ -469,8 +469,8 @@ jobs:
       - name: Final source hygiene
         run: |
           # Ignore only legacy patch-created blank-at-EOF lines; keep other whitespace checks strict.
-          git -c core.whitespace=blank-at-eol,space-before-tab,-blank-at-eof diff --check
-          git -C core diff --check
+          python3 v21-overlay/check_whitespace.py .
+          python3 v21-overlay/check_whitespace.py core
           python3 - <<'PY'
           from pathlib import Path
           markers = ("<<<<<<< ", "=======", ">>>>>>> ")
