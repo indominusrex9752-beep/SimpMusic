@@ -23,6 +23,26 @@ targets = [
 ]
 for path, import_anchor in targets:
     source = path.read_text()
+    if path.name == "ModalBottomSheet.kt":
+        queue_card = """            Card(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .fillMaxHeight(),
+                shape = RectangleShape,
+                colors = CardDefaults.cardColors().copy(containerColor = rememberSurfaceDarkColors().container),
+            ) {
+"""
+        queue_glass = """            SheetSurface(
+                sheetState = sheetState,
+                modifier = Modifier.fillMaxSize(),
+                flatShape = RectangleShape,
+            ) {
+"""
+        occurrences = source.count(queue_card)
+        if occurrences != 1:
+            raise SystemExit(f"{path}: expected one full-height queue Card, found {occurrences}")
+        source = source.replace(queue_card, queue_glass, 1)
     source = source.replace("import androidx.compose.material3.AlertDialog\n", "")
     if import_anchor is not None and "import com.maxrave.simpmusic.ui.component.LiquidGlassAlertDialog\n" not in source:
         if import_anchor not in source:
