@@ -20,7 +20,11 @@ import simpmusic.composeapp.generated.resources.Res
 import simpmusic.composeapp.generated.resources.poppins_medium
 
 @Composable
-fun fontFamily(): FontFamily =
+fun fontFamily(): FontFamily = if (LocalSystemFont.current) FontFamily.Default else poppinsFontFamily()
+
+/** Poppins font for fixed visual designs that should not follow the system-font setting. */
+@Composable
+fun poppinsFontFamily(): FontFamily =
     FontFamily(
         Font(Res.font.poppins_medium, FontWeight.Normal, FontStyle.Normal),
     )
