@@ -83,24 +83,26 @@ replace_once(
 )
 replace_once(
     settings_screen,
-    """                    SettingItem(
-                        title = stringResource(Res.string.auto_check_for_update),
-                        subtitle = stringResource(Res.string.auto_check_for_update_description),
-                        switch = (autoCheckUpdate to { viewModel.setAutoCheckUpdate(it) }),
-                    )
-""",
-    """                    SettingItem(
-                        title = stringResource(Res.string.auto_check_for_update),
-                        subtitle = stringResource(Res.string.auto_check_for_update_description),
-                        switch = (autoCheckUpdate to { viewModel.setAutoCheckUpdate(it) }),
-                    )
-                    if (Telemetry.isAvailable) {
-                        SettingItem(
-                            title = stringResource(Res.string.usage_statistics),
-                            subtitle = stringResource(Res.string.usage_statistics_description),
-                            switch = (usageStatistics to { viewModel.setUsageStatistics(it) }),
+    """                        SettingItem(
+                            title = stringResource(Res.string.use_system_font),
+                            subtitle = stringResource(Res.string.use_system_font_description),
+                            smallSubtitle = true,
+                            switch = (useSystemFont to { viewModel.setSystemFont(it) }),
                         )
-                    }
+""",
+    """                        SettingItem(
+                            title = stringResource(Res.string.use_system_font),
+                            subtitle = stringResource(Res.string.use_system_font_description),
+                            smallSubtitle = true,
+                            switch = (useSystemFont to { viewModel.setSystemFont(it) }),
+                        )
+                        if (Telemetry.isAvailable) {
+                            SettingItem(
+                                title = stringResource(Res.string.usage_statistics),
+                                subtitle = stringResource(Res.string.usage_statistics_description),
+                                switch = (usageStatistics to { viewModel.setUsageStatistics(it) }),
+                            )
+                        }
 """,
     "usage statistics privacy control",
 )
