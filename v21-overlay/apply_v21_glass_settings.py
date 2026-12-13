@@ -23,8 +23,7 @@ replace_once(
 )
 replace_once(
     "import com.maxrave.simpmusic.ui.theme.typo\n",
-    "import com.maxrave.simpmusic.ui.theme.typo\n"
-    "import com.maxrave.simpmusic.ui.component.liquidGlass\n",
+    "import com.maxrave.simpmusic.ui.theme.typo\n",
     "Settings glass modifier import",
 )
 replace_once(
