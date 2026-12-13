@@ -1,4 +1,4 @@
-name: SimpMusic Debug APK V20 (Version Upgrade 2.8)
+name: SimpMusic Debug Apk V21 (Ultimate SimpMusic 2.8)
 
 on:
   workflow_dispatch:
@@ -137,16 +137,16 @@ jobs:
           python3 -m py_compile v17-overlay/complete_requested_features.py
           python3 v17-overlay/complete_requested_features.py
 
-      - name: Set V20 version metadata after the V19 feature overlays
+      - name: Set V21 version metadata after the V19 feature overlays
         run: |
           python3 - <<'PY'
           from pathlib import Path
           path = Path("gradle/libs.versions.toml")
           source = path.read_text()
           source = source.replace('version-name = "2.7.0"', 'version-name = "2.8.0"')
-          source = source.replace('version-code = "64"', 'version-code = "65"')
-          if 'version-name = "2.8.0"' not in source or 'version-code = "65"' not in source:
-              raise SystemExit("V20 version metadata could not be set safely.")
+          source = source.replace('version-code = "64"', 'version-code = "66"')
+          if 'version-name = "2.8.0"' not in source or 'version-code = "66"' not in source:
+              raise SystemExit("V21 version metadata could not be set safely.")
           path.write_text(source)
           PY
 
@@ -443,7 +443,7 @@ jobs:
       - name: Upload ARM64 APK
         uses: actions/upload-artifact@v4
         with:
-          name: SimpMusic-Debug-APK-V20-Version-Upgrade-2.8
+          name: SimpMusic-Debug-APK-V21-Ultimate-SimpMusic-2.8
           path: ${{ steps.locate_apk.outputs.apk_path }}
           if-no-files-found: error
           compression-level: 0
