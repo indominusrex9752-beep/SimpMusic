@@ -124,6 +124,7 @@ The first pass exposed several integration defects. They have been corrected in 
 - Corrected telemetry overlay anchors to match the reconstructed V17 SettingsScreen and SharedViewModel, and added the missing Crashlytics telemetry source to the workflow fetch list.
 - Corrected the workflow's core SHA assertion so it validates the same 82e998a87008bcdcf0c2f7f74b8812e0f84fb5e2 commit it checks out. That core commit is one commit after the previous telemetry pin and changes only Telemetry.kt; SimpCloud repository code is unchanged.
 - Added workflow assertions for the shared backdrop provider and the Settings sibling backdrop.
+- Added core workflow guards that reject any V21 change to library/login sync paths and verify that the ListenBrainz module and AI artist-filter source remain absent.
 
 These corrections still require a full reconstruction run and compilation. The GitHub Actions workflow remains manually disabled, and no V21 build has been started.
 
