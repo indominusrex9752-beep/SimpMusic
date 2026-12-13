@@ -67,8 +67,11 @@ replace_once(
 )
 replace_once(
     "@Composable\nprivate fun SectionHeader(",
-    """private fun csvCell(value: Any?): String =
-    "\\"\\" + value?.toString().orEmpty().replace("\\\"", "\\\"\\\"") + "\\"\\""
+    """private fun csvCell(value: Any?): String {
+    val quote = 34.toChar()
+    val escaped = value?.toString().orEmpty().replace(quote.toString(), "$quote$quote")
+    return "$quote$escaped$quote"
+}
 
 private fun analyticsCsv(
     state: AnalyticsUiState,
