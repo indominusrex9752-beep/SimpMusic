@@ -2,14 +2,6 @@ name: SimpMusic Debug APK V20 (Version Upgrade 2.8)
 
 on:
   workflow_dispatch:
-    inputs:
-      build_apk:
-        description: Build the ARM64 APK after source preflight passes
-        required: false
-        type: boolean
-        default: false
-  # Every source push runs the lightweight V20 reconstruction and preservation checks only.
-  # APK compilation remains an explicit manual choice after the migration is complete.
   push:
     branches:
       - 'Version-Upgrade-2.8'
@@ -58,7 +50,6 @@ jobs:
           python3 v17-overlay/merge_custom_insights.py
 
       - name: Set up Java 21
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_apk }}
         uses: actions/setup-java@v4
         with:
           java-version: 21
