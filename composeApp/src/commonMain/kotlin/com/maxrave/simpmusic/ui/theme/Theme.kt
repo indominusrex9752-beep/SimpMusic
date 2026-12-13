@@ -78,6 +78,9 @@ val LocalLiquidGlassEnabled = staticCompositionLocalOf { true }
  */
 val LocalTitleMarquee = staticCompositionLocalOf { true }
 
+/** Whether text uses the device's default font instead of Poppins. */
+val LocalSystemFont = staticCompositionLocalOf { false }
+
 /** Whether the AMOLED theme is on: pure black pages, which the Desktop panels follow too ([desktopPanelDark]). */
 val LocalIsAmoled = staticCompositionLocalOf { false }
 
@@ -151,6 +154,7 @@ fun AppTheme(
     customThemeColor: Color? = null,
     liquidGlassEnabled: Boolean = true,
     titleMarquee: Boolean = true,
+    systemFont: Boolean = false,
     content:
         @Composable()
         () -> Unit,
@@ -209,6 +213,7 @@ fun AppTheme(
                 LocalAppIsDark provides isDark,
                 LocalLiquidGlassEnabled provides liquidGlassEnabled,
                 LocalTitleMarquee provides titleMarquee,
+                LocalSystemFont provides systemFont,
                 LocalIsAmoled provides isAmoled,
                 content = content,
             )
