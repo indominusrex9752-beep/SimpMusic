@@ -634,6 +634,143 @@ class PlaylistViewModel(
         }
     }
 
+    private var youtubePlaylistEntryIds: List<String> = emptyList()
+    private val _isYourYouTubePlaylist = MutableStateFlow(false)
+    val isYourYouTubePlaylist: StateFlow<Boolean> = _isYourYouTubePlaylist
+
+    /**
+     * Resolve ownership from the same account playlist source used by Library.
+     * This keeps edit permissions consistent when a playlist is opened from Home,
+     * search, or Library rather than trusting the navigation caller's flag.
+     */
+    fun resolveYouTubePlaylistOwnership(playlistId: String) {
+        _isYourYouTubePlaylist.value = false
+        viewModelScope.launch {
+            val normalizedId = playlistId.removePrefix("VL")
+            // Home opens playlist routes without the Library ownership flag. The library
+            // endpoint is a one-shot flow and can transiently return null during account
+            // refresh, so retry the account playlist lookup before disabling edit controls.
+            repeat(3) { attempt ->
+                if (!_isYourYouTubePlaylist.value) {
+                    val playlists = playlistRepository.getLibraryPlaylist().firstOrNull()
+                    val isOwned =
+                        playlists.orEmpty().any { playlist ->
+                            playlist.browseId.removePrefix("VL") == normalizedId
+                        }
+                    if (isOwned) {
+                        _isYourYouTubePlaylist.value = true
+                    } else if (attempt < 2) {
+                        delay(600)
+                    }
+                }
+            }
+        }
+    }
+    private val _youtubePlaylistEditReady = MutableStateFlow(false)
+    val youtubePlaylistEditReady: StateFlow<Boolean> = _youtubePlaylistEditReady
+
+
+    /**
+     * Loads the complete remote playlist for editing. The parallel setVideoId list identifies
+     * individual playlist entries, including repeated copies of the same video.
+     */
+    fun loadYouTubePlaylistForEditing(playlistId: String) {
+        _youtubePlaylistEditReady.value = false
+        viewModelScope.launch {
+            playlistRepository.getYouTubePlaylistDisplayOrderedTracksWithSetVideoId(
+                playlistId,
+                getString(Res.string.view_count),
+            ).onSuccess { entries ->
+                _tracks.value = entries.map { it.first }
+                youtubePlaylistEntryIds = entries.map { it.second }
+                _tracksListState.value = ListState.PAGINATION_EXHAUST
+                _youtubePlaylistEditReady.value = true
+            }.onFailure { error ->
+                _youtubePlaylistEditReady.value = false
+                Logger.e(tag, "Unable to load editable YouTube playlist: ${error.message}")
+                makeToast("Couldn't load playlist for editing")
+            }
+        }
+    }
+
+    private suspend fun saveEditedPlaylistSnapshot(editedTracks: List<Track>) {
+        val entity = _playlistEntity.value ?: return
+        val updated =
+            entity.copy(
+                tracks = editedTracks.toListVideoId(),
+                trackCount = editedTracks.size,
+            )
+        playlistRepository.insertAndReplacePlaylist(updated)
+        _playlistEntity.value = updated
+    }
+
+    /** Removes the exact entry at [index], not every occurrence of its video ID. */
+    fun removeYouTubePlaylistEntry(
+        playlistId: String,
+        index: Int,
+    ) {
+        viewModelScope.launch {
+            val currentTracks = _tracks.value
+            val entryIds = youtubePlaylistEntryIds
+            val track = currentTracks.getOrNull(index) ?: return@launch
+            val setVideoId = entryIds.getOrNull(index) ?: return@launch
+            playlistRepository.removeYouTubePlaylistItem(playlistId, track.videoId, setVideoId)
+                .onSuccess {
+                    _tracks.value = currentTracks.toMutableList().also { it.removeAt(index) }
+                    youtubePlaylistEntryIds = entryIds.toMutableList().also { it.removeAt(index) }
+                    saveEditedPlaylistSnapshot(_tracks.value)
+                    makeToast("Song removed from YouTube playlist")
+                }
+                .onFailure { error ->
+                    Logger.e(tag, "YouTube playlist removal failed: ${error.message}")
+                    makeToast("Couldn't remove song from YouTube playlist")
+                }
+        }
+    }
+
+    /**
+     * Persists one reorder operation after the drag ends. A failed request reloads YouTube's displayed playlist order so the UI cannot silently drift.
+     */
+    fun moveYouTubePlaylistEntry(
+        playlistId: String,
+        fromIndex: Int,
+        toIndex: Int,
+    ) {
+        viewModelScope.launch {
+            val currentTracks = _tracks.value
+            val currentIds = youtubePlaylistEntryIds
+            if (fromIndex !in currentTracks.indices || toIndex !in currentTracks.indices || fromIndex == toIndex) return@launch
+            if (currentIds.size != currentTracks.size) {
+                makeToast("Couldn't save playlist order")
+                return@launch
+            }
+
+            // Move only the selected entry. Rewriting every playlist row in a batch can
+            // change YouTube's sort mode and scramble entries that the user never moved.
+            val movedSetVideoId = currentIds[fromIndex]
+            val reorderedTracks = currentTracks.toMutableList().apply {
+                add(toIndex, removeAt(fromIndex))
+            }
+            val reorderedIds = currentIds.toMutableList().apply {
+                add(toIndex, removeAt(fromIndex))
+            }
+            val successorSetVideoId = reorderedIds.getOrNull(toIndex + 1)
+
+            playlistRepository.moveYouTubePlaylistItem(
+                playlistId,
+                movedSetVideoId,
+                successorSetVideoId,
+            ).onSuccess {
+                _tracks.value = reorderedTracks
+                youtubePlaylistEntryIds = reorderedIds
+                saveEditedPlaylistSnapshot(reorderedTracks)
+            }.onFailure { error ->
+                Logger.e(tag, "YouTube playlist reorder failed: ${error.message}")
+                makeToast("Couldn't save playlist order")
+            }
+        }
+    }
+
     fun saveToLocal(tracks: List<Track>) {
         viewModelScope.launch {
             val data = uiState.value.data ?: return@launch
