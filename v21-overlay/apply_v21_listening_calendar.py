@@ -68,11 +68,10 @@ screen = add_import(screen, "import androidx.compose.foundation.layout.fillMaxHe
                     "import androidx.compose.foundation.layout.fillMaxSize")
 screen = add_import(screen, "import com.maxrave.domain.extension.now",
                     "import com.maxrave.domain.data.entities.SongEntity")
-screen = add_import(screen, "import kotlinx.datetime.LocalDate",
+screen = add_import(screen, "import kotlinx.datetime.LocalDate", "import kotlinx.datetime.LocalDateTime")
 screen = add_import(screen, "import kotlinx.datetime.DateTimeUnit", "import kotlinx.datetime.LocalDate")
-screen = add_import(screen, "import kotlinx.datetime.minus", "import kotlinx.datetime.LocalDate")
+screen = add_import(screen, "import kotlinx.datetime.minus", "import kotlinx.datetime.DateTimeUnit")
 screen = add_import(screen, "import kotlinx.datetime.plus", "import kotlinx.datetime.minus")
-                    "import kotlinx.coroutines.flow.map")
 for key in ("analytics_listening_calendar", "analytics_calendar_summary",
             "analytics_calendar_hint", "analytics_milestones", "lower_plays"):
     line = f"import simpmusic.composeapp.generated.resources.{key}"
