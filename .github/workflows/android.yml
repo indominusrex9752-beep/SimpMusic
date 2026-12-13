@@ -42,7 +42,7 @@ jobs:
       - name: Pin the V19 custom SimpCloud core
         run: |
           git submodule set-url core https://github.com/indominusrex9752-beep/core.git
-          CORE_SHA="a15f198eff80f7aa64391255bd580b7d5f2d955d"
+          CORE_SHA="e1dae8b1bb7005474d800dff996fa48294efb6d8"
           git -C core fetch origin refs/heads/Version-Upgrade-2.8
           git -C core fetch origin "$CORE_SHA"
           if [ "$(git -C core rev-parse --is-shallow-repository)" = "true" ]; then
@@ -172,6 +172,8 @@ jobs:
           grep -q 'moveYouTubePlaylistItem' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt
           grep -q 'getYouTubePlaylistDisplayOrderedTracksWithSetVideoId' core/domain/src/commonMain/kotlin/com/maxrave/domain/repository/PlaylistRepository.kt
           grep -q 'moveYouTubePlaylistItem' core/data/src/commonMain/kotlin/com/maxrave/data/repository/PlaylistRepositoryImpl.kt
+          grep -q '"16GB"' core/common/src/commonMain/kotlin/com/maxrave/common/Config.kt
+          grep -q '"32GB"' core/common/src/commonMain/kotlin/com/maxrave/common/Config.kt
           grep -q 'couldn.t move it to the top' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/NowPlayingBottomSheetViewModel.kt
           git diff --check
 
@@ -333,7 +335,7 @@ jobs:
       - name: Verify V17 source and core baseline
         run: |
           grep -q 'version-name = "2.8.0"' gradle/libs.versions.toml
-          test "$(git -C core rev-parse HEAD)" = "a15f198eff80f7aa64391255bd580b7d5f2d955d"
+          test "$(git -C core rev-parse HEAD)" = "e1dae8b1bb7005474d800dff996fa48294efb6d8"
           git -C core merge-base --is-ancestor 36db877b583bd262f70d716bb5db81366c9dd256 HEAD
 
       - name: Align Android compile SDK with SimpMusic 2.7 dependencies
