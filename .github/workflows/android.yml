@@ -25,6 +25,7 @@ jobs:
           git show origin/Ultimate-Refinement:SimpMusic-Cloud-Sync-V17-History-Upsert.patch > SimpMusic-Cloud-Sync-V17-History-Upsert.patch
           mkdir -p v20-overlay
           git show origin/Version-Upgrade-2.8:v20-overlay/apply_v20_system_font.py > v20-overlay/apply_v20_system_font.py
+          git show origin/Version-Upgrade-2.8:v20-overlay/apply_v20_liquid_glass.py > v20-overlay/apply_v20_liquid_glass.py
 
       - name: Pin the V19 custom SimpCloud core
         run: |
@@ -164,6 +165,11 @@ jobs:
         run: |
           python3 -m py_compile v20-overlay/apply_v20_system_font.py
           python3 v20-overlay/apply_v20_system_font.py
+
+      - name: Integrate V20 Liquid Glass look slider
+        run: |
+          python3 -m py_compile v20-overlay/apply_v20_liquid_glass.py
+          python3 v20-overlay/apply_v20_liquid_glass.py
 
       - name: Validate selected 2.7 features and preserved custom systems
         run: |
