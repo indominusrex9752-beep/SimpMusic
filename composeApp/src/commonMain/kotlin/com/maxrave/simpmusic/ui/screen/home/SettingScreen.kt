@@ -116,6 +116,7 @@ import com.maxrave.logger.Logger
 import com.maxrave.simpmusic.Platform
 import com.maxrave.simpmusic.expect.AppIconStyle
 import com.maxrave.simpmusic.expect.currentAppIcon
+import com.maxrave.simpmusic.expect.openCloudSyncSettings
 import com.maxrave.simpmusic.expect.setAppIcon
 import com.maxrave.simpmusic.expect.ui.DesktopMiniPlayerClearance
 import com.maxrave.simpmusic.expect.ui.LibrarySyncDialog
@@ -1281,6 +1282,13 @@ fun SettingScreen(
                             showYouTubeAccountDialog = true
                         },
                     )
+                    if (getPlatform() == Platform.Android) {
+                        SettingItem(
+                            title = "SimpCloud Sync",
+                            subtitle = "Connect your Google account to sync listening history and app settings.",
+                            onClick = { openCloudSyncSettings() },
+                        )
+                    }
                     SettingItem(
                         title = stringResource(Res.string.language),
                         subtitle = SUPPORTED_LANGUAGE.getLanguageFromCode(language ?: "en-US"),

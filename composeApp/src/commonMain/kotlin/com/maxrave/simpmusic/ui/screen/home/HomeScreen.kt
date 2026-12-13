@@ -13,6 +13,7 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.snapping.SnapLayoutInfoProvider
 import androidx.compose.foundation.gestures.snapping.SnapPosition
@@ -121,6 +122,7 @@ import com.maxrave.domain.utils.toTrack
 import com.maxrave.logger.Logger
 import com.maxrave.simpmusic.Platform
 import com.maxrave.simpmusic.expect.openUrl
+import com.maxrave.simpmusic.expect.requestManualCloudSync
 import com.maxrave.simpmusic.expect.ui.DesktopMiniPlayerClearance
 import com.maxrave.simpmusic.expect.ui.HorizontalScrollBar
 import com.maxrave.simpmusic.expect.ui.VerticalScrollBar
@@ -163,6 +165,7 @@ import com.maxrave.simpmusic.ui.component.homeCardAspectRatio
 import com.maxrave.simpmusic.ui.component.rememberHolderPainter
 import com.maxrave.simpmusic.ui.icon.Notifications
 import com.maxrave.simpmusic.ui.icon.Person
+import com.maxrave.simpmusic.ui.icon.Sync
 import com.maxrave.simpmusic.ui.icon.SimpIcons
 import com.maxrave.simpmusic.ui.navigation.destination.home.HomeDestination
 import com.maxrave.simpmusic.ui.navigation.destination.home.MoodDestination
@@ -1163,12 +1166,24 @@ fun HomeScreen(
                                 )
                             }
                             if (!createPinned) {
-                                Box(Modifier.padding(start = 8.dp)) { createActions() }
+                                Row(
+                                    modifier = Modifier.padding(start = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    ManualCloudSyncButton()
+                                    Box(Modifier.padding(start = 4.dp)) { createActions() }
+                                }
                             }
                         }
                     }
                     if (createPinned) {
-                        Box(Modifier.padding(start = 8.dp, end = 16.dp)) { createActions() }
+                        Row(
+                            modifier = Modifier.padding(start = 8.dp, end = 16.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            ManualCloudSyncButton()
+                            Box(Modifier.padding(start = 4.dp)) { createActions() }
+                        }
                     }
                 }
             }
@@ -1224,6 +1239,30 @@ private fun chipFadeStops(
     }
 
 private const val CHIP_FADE_STEPS = 24
+
+@Composable
+private fun ManualCloudSyncButton() {
+    Box(
+        modifier = Modifier.size(44.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(36.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
+                .clickable { requestManualCloudSync() },
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                SimpIcons.Sync,
+                contentDescription = "Sync playback history",
+                tint = MaterialTheme.colorScheme.onBackground,
+            )
+        }
+    }
+}
 
 /**
  * The avatar at the start of Home's header. It opens a menu showing who is signed in and the
