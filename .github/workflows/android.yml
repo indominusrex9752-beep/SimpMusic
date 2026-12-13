@@ -45,6 +45,7 @@ jobs:
           git show origin/Version-Upgrade-2.8:v21-overlay/LyricText.jvm.kt > v21-overlay/LyricText.jvm.kt
           git show origin/Version-Upgrade-2.8:v21-overlay/LyricText.ios.kt > v21-overlay/LyricText.ios.kt
           git show origin/Version-Upgrade-2.8:v21-overlay/apply_v21_youtube_liked_feedback.py > v21-overlay/apply_v21_youtube_liked_feedback.py
+          git show origin/Version-Upgrade-2.8:v21-overlay/apply_v21_disliked_skip.py > v21-overlay/apply_v21_disliked_skip.py
           git show origin/Version-Upgrade-2.8:v21-overlay/YouTubeLikedGlyph.kt > v21-overlay/YouTubeLikedGlyph.kt
           git show origin/Version-Upgrade-2.8:v21-overlay/apply_v21_telemetry_privacy.py > v21-overlay/apply_v21_telemetry_privacy.py
           git show origin/Version-Upgrade-2.8:v21-overlay/apply_v21_playlist_hybrid_order.py > v21-overlay/apply_v21_playlist_hybrid_order.py
@@ -231,6 +232,8 @@ jobs:
           python3 v21-overlay/apply_v21_official_lyrics.py
           python3 -m py_compile v21-overlay/apply_v21_youtube_liked_feedback.py
           python3 v21-overlay/apply_v21_youtube_liked_feedback.py
+          python3 -m py_compile v21-overlay/apply_v21_disliked_skip.py
+          python3 v21-overlay/apply_v21_disliked_skip.py
           python3 -m py_compile v21-overlay/apply_v21_telemetry_privacy.py
           python3 v21-overlay/apply_v21_telemetry_privacy.py
           python3 -m py_compile v21-overlay/apply_v21_playlist_hybrid_order.py
