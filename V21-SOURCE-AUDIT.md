@@ -88,7 +88,7 @@ The official 2.7-to-2.8 comparison shows relevant changes in `LyricsView.kt`, `L
 ### Workflow identity
 
 - GitHub Actions display name is now `SimpMusic Debug Apk V21 (Ultimate SimpMusic 2.8)`.
-- Artifact name is `SimpMusic-Debug-APK-V21-Ultimate-SimpMusic-2.8`.
+- Artifact name is `SimpMusic Debug Apk V21 (Ultimate SimpMusic 2.8)`, matching the requested release label.
 - App version remains 2.8.0 with Android version code 66.
 - The workflow still targets the current default branch `Version-Upgrade-2.8`, builds ARM64 only, and retains `android.injected.testOnly=false`.
 
