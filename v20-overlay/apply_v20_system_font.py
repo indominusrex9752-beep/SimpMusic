@@ -180,10 +180,16 @@ edit("composeApp/src/jvmMain/kotlin/com/maxrave/simpmusic/expect/ui/LibrarySync.
 cloud = Path("androidApp/src/main/java/com/maxrave/simpmusic/cloudsync/CloudSyncSettingsSync.kt")
 if cloud.is_file():
     source = cloud.read_text()
-    if '"system_font"' not in source:
+    if '"system_font"' not in source or '"liquid_glass_tint"' not in source:
         anchor = '"theme_mode", "theme_color_source", "custom_theme_color", "now_playing_style", "liquid_glass",'
-        if source.count(anchor) != 1:
-            raise SystemExit("Cannot safely add system_font to SimpCloud appearance settings.")
-        cloud.write_text(source.replace(anchor, '"theme_mode", "theme_color_source", "custom_theme_color", "now_playing_style", "liquid_glass", "system_font",', 1))
+        if source.count(anchor) == 1:
+            replacement = '"theme_mode", "theme_color_source", "custom_theme_color", "now_playing_style", "liquid_glass", "liquid_glass_tint", "system_font",'
+            source = source.replace(anchor, replacement, 1)
+        else:
+            partial = '"theme_mode", "theme_color_source", "custom_theme_color", "now_playing_style", "liquid_glass", "system_font",'
+            if source.count(partial) != 1:
+                raise SystemExit("Cannot safely add V20 appearance settings to SimpCloud.")
+            source = source.replace(partial, partial.replace('"liquid_glass",', '"liquid_glass", "liquid_glass_tint",'), 1)
+        cloud.write_text(source)
 
 print("V20 system-font preference integrated for Android, shared UI, Desktop surfaces and SimpCloud settings.")
