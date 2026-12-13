@@ -217,28 +217,6 @@ jobs:
           python3 -m py_compile v20-overlay/apply_v20_system_font.py
           python3 v20-overlay/apply_v20_system_font.py
 
-      - name: Resolve the V21 sleep-timer callback overload
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-
-          path = Path("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt")
-          source = path.read_text()
-          old = "SleepTimerBottomSheet(onDismiss = { sleepTimer = false }) { choice ->"
-          new = "SleepTimerBottomSheet(onDismiss = { sleepTimer = false }) { choice: com.maxrave.simpmusic.viewModel.SleepTimerChoice ->"
-          count = source.count(old)
-          if count == 1:
-              source = source.replace(old, new, 1)
-              path.write_text(source)
-          elif count != 0:
-              raise SystemExit(f"Expected one sleep-timer callback, found {count}.")
-          elif new not in source:
-              raise SystemExit("Sleep-timer callback anchor changed; refusing an unsafe edit.")
-          if new not in path.read_text():
-              raise SystemExit("Sleep-timer overload disambiguation did not persist.")
-          print("Sleep-timer callback explicitly targets SleepTimerChoice.")
-          PY
-
       - name: Integrate V20 Liquid Glass look slider
         run: |
           python3 -m py_compile v20-overlay/apply_v20_liquid_glass.py
@@ -273,6 +251,28 @@ jobs:
           python3 v21-overlay/apply_v21_playback_ui.py
           python3 -m py_compile v21-overlay/apply_v21_playback_settings.py
           python3 v21-overlay/apply_v21_playback_settings.py
+
+      - name: Resolve the V21 sleep-timer callback overload after playback overlays
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          path = Path("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt")
+          source = path.read_text()
+          old = "SleepTimerBottomSheet(onDismiss = { sleepTimer = false }) { choice ->"
+          new = "SleepTimerBottomSheet(onDismiss = { sleepTimer = false }) { choice: com.maxrave.simpmusic.viewModel.SleepTimerChoice ->"
+          count = source.count(old)
+          if count == 1:
+              source = source.replace(old, new, 1)
+              path.write_text(source)
+          elif count != 0:
+              raise SystemExit(f"Expected one sleep-timer callback, found {count}.")
+          elif new not in source:
+              raise SystemExit("Expected post-overlay SleepTimerChoice callback was not found.")
+          if new not in path.read_text():
+              raise SystemExit("Sleep-timer overload disambiguation did not persist.")
+          print("Sleep-timer callback explicitly targets SleepTimerChoice after all source overlays.")
+          PY
           grep -q 'moveNewYouTubePlaylistEntriesFirst' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt
           grep -q 'previousTracks.size < loadedSnapshot.trackCount' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt
 
