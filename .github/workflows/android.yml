@@ -57,7 +57,6 @@ jobs:
           cache: gradle
 
       - name: Configure build and Supabase
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_apk }}
         env:
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
@@ -405,15 +404,12 @@ jobs:
           PY
 
       - name: Generate library definitions
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_apk }}
         run: ./gradlew exportLibraryDefinitions
 
       - name: Build debug APK
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_apk }}
         run: ./gradlew -PisFullBuild=true -Pandroid.injected.build.abi=arm64-v8a androidApp:assembleDebug
 
       - name: Upload ARM64 APK
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_apk }}
         uses: actions/upload-artifact@v4
         with:
           name: SimpMusic-Debug-APK-V20-Version-Upgrade-2.8
