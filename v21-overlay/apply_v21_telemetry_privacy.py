@@ -83,7 +83,9 @@ replace_once(
 )
 replace_once(
     settings_screen,
-    "                        title = stringResource(Res.string.use_system_font),\\n",
+    """                        SettingItem(
+                            title = stringResource(Res.string.use_system_font),
+""",
     """                        if (Telemetry.isAvailable) {
                             SettingItem(
                                 title = stringResource(Res.string.usage_statistics),
@@ -91,7 +93,8 @@ replace_once(
                                 switch = (usageStatistics to { viewModel.setUsageStatistics(it) }),
                             )
                         }
-                        title = stringResource(Res.string.use_system_font),
+                        SettingItem(
+                            title = stringResource(Res.string.use_system_font),
 """,
     "usage statistics privacy control insertion",
 )
