@@ -116,7 +116,7 @@ private fun ListeningCalendarSection(
                 modifier = Modifier.weight(1f),
             )
             Text(
-                text = stringResource(Res.string.analytics_calendar_summary, "\${year.plays}", "\${year.activeDays}"),
+                text = stringResource(Res.string.analytics_calendar_summary, "${year.plays}", "${year.activeDays}"),
                 style = typo().bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -136,7 +136,7 @@ private fun ListeningCalendarSection(
         ) {
             Text(
                 text = selected?.let { day ->
-                    "\${year.playsByDay[day] ?: 0} $plays · \${formatChartDay(day)}"
+                    "${year.playsByDay[day] ?: 0} $plays · ${formatChartDay(day)}"
                 } ?: stringResource(Res.string.analytics_calendar_hint),
                 style = typo().bodySmall,
                 color = if (selected != null) Color.White else Color.Unspecified,
@@ -156,7 +156,7 @@ private fun MilestonesSection(
     val year = uiState.listeningYear.data ?: return
     Column {
         Text(
-            text = stringResource(Res.string.analytics_milestones, "\${year.year}"),
+            text = stringResource(Res.string.analytics_milestones, "${year.year}"),
             style = typo().labelMedium,
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.fillMaxWidth().padding(horizontal = gutter),
