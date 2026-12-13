@@ -232,7 +232,7 @@ jobs:
           # above rather than requiring an implementation detail that is absent.
 
           settings_sync = read("androidApp/src/main/java/com/maxrave/simpmusic/cloudsync/CloudSyncSettingsSync.kt")
-          for key in ('"title_marquee"', '"animated_lyrics_background"', '"lyrics_background_pulse"', '"system_font"'):
+          for key in ('"title_marquee"', '"animated_lyrics_background"', '"lyrics_background_pulse"', '"system_font"', '"liquid_glass_tint"'):
               if key not in settings_sync:
                   raise SystemExit(f"New non-AI setting is not included in cloud sync: {key}")
           if '"ai_provider"' in settings_sync or '"custom_model_id"' in settings_sync:
@@ -250,6 +250,19 @@ jobs:
           desktop_mini = read("composeApp/src/jvmMain/kotlin/com/maxrave/simpmusic/ui/mini_player/MiniPlayerWindow.kt")
           if "systemFont = systemFont" not in desktop_sync or "LocalSystemFont provides systemFont" not in desktop_mini:
               raise SystemExit("System-font preference is not applied to Desktop surfaces.")
+          glass = read("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/LiquidGlassContainer.kt")
+          glass_settings = read("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/SettingScreen.kt")
+          glass_vm = read("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/SettingsViewModel.kt")
+          app_root = read("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/App.kt")
+          tab_bar = read("composeApp/src/androidMain/kotlin/com/maxrave/simpmusic/ui/component/LiquidGlassTabBar.android.kt")
+          if "LiquidGlassLook" not in glass or "blurFactor" not in glass or "drawGlassVeil" not in glass:
+              raise SystemExit("Liquid Glass rendering controls are incomplete.")
+          if "LiquidGlassLookSlider" not in glass_settings or "setLiquidGlassTint" not in glass_settings:
+              raise SystemExit("Liquid Glass look slider is not connected to Settings.")
+          if "LIQUID_GLASS_TINT_KEY" not in glass_vm or "getLiquidGlassTint" not in app_root:
+              raise SystemExit("Liquid Glass look preference is not persisted or loaded.")
+          if "LiquidGlassLook.blurFactor" not in tab_bar or "drawGlassVeil" not in tab_bar:
+              raise SystemExit("Android tab bar is not following the Liquid Glass look slider.")
 
           settings_vm = read("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/SettingsViewModel.kt")
           for marker in ("val titleMarquee: StateFlow<Boolean>", "val animatedLyricsBackground: StateFlow<Boolean>", "val lyricsBackgroundPulse: StateFlow<Boolean>", "fun setTitleMarquee(", "fun setAnimatedLyricsBackground(", "fun setLyricsBackgroundPulse(", "ANIMATED_LYRICS_BACKGROUND_KEY", "LYRICS_BACKGROUND_PULSE_KEY"):
