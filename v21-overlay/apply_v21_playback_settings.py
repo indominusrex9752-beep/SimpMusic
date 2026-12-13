@@ -85,34 +85,41 @@ replace_once(screen,
     val resumeLongTracks by viewModel.resumeLongTracks.collectAsStateWithLifecycle()
     val skipDislikedSongs by viewModel.skipDislikedSongs.collectAsStateWithLifecycle()
 """, "playback preference UI state")
-replace_once(screen,
-"""                        SettingItem(
-                            title = stringResource(Res.string.skip_silent),
-                            subtitle = stringResource(Res.string.skip_no_music_part),
-                            switch = (skipSilent to { viewModel.setSkipSilent(it) }),
-                        )
-""",
-"""                        SettingItem(
-                            title = stringResource(Res.string.skip_silent),
-                            subtitle = stringResource(Res.string.skip_no_music_part),
-                            switch = (skipSilent to { viewModel.setSkipSilent(it) }),
-                        )
-                        SettingItem(
-                            title = stringResource(Res.string.pause_when_muted),
-                            subtitle = stringResource(Res.string.pause_when_muted_description),
-                            switch = (pauseWhenMuted to { viewModel.setPauseWhenMuted(it) }),
-                        )
-                        SettingItem(
-                            title = stringResource(Res.string.resume_long_tracks),
-                            subtitle = stringResource(Res.string.resume_long_tracks_description),
-                            switch = (resumeLongTracks to { viewModel.setResumeLongTracks(it) }),
-                        )
-                        SettingItem(
-                            title = stringResource(Res.string.skip_disliked_songs),
-                            subtitle = stringResource(Res.string.skip_disliked_songs_description),
-                            switch = (skipDislikedSongs to { viewModel.setSkipDislikedSongs(it) }),
-                        )
-""", "playback preference Settings rows")
+# Match the semantic skip-silent row rather than its exact whitespace.
+# V20 and other overlays may reformat surrounding Settings groups.
+import re
+pattern = re.compile(
+    r"(?m)^(?P<indent>[ \\t]*)SettingItem\\(\\s*"
+    r"title\\s*=\\s*stringResource\\(Res\\.string\\.skip_silent\\),\\s*"
+    r"subtitle\\s*=\\s*stringResource\\(Res\\.string\\.skip_no_music_part\\),\\s*"
+    r"switch\\s*=\\s*\\(skipSilent\\s+to\\s+\\{\\s*viewModel\\.setSkipSilent\\(it\\)\\s*\\}\\),\\s*"
+    r"\\)",
+    re.MULTILINE,
+)
+matches = list(pattern.finditer(source))
+if len(matches) != 1:
+    raise SystemExit(f"{screen}: playback preference Settings row expected one semantic match, found {len(matches)}")
+match = matches[0]
+indent = match.group("indent")
+rows = """
+{indent}SettingItem(
+{indent}    title = stringResource(Res.string.pause_when_muted),
+{indent}    subtitle = stringResource(Res.string.pause_when_muted_description),
+{indent}    switch = (pauseWhenMuted to {{ viewModel.setPauseWhenMuted(it) }}),
+{indent})
+{indent}SettingItem(
+{indent}    title = stringResource(Res.string.resume_long_tracks),
+{indent}    subtitle = stringResource(Res.string.resume_long_tracks_description),
+{indent}    switch = (resumeLongTracks to {{ viewModel.setResumeLongTracks(it) }}),
+{indent})
+{indent}SettingItem(
+{indent}    title = stringResource(Res.string.skip_disliked_songs),
+{indent}    subtitle = stringResource(Res.string.skip_disliked_songs_description),
+{indent}    switch = (skipDislikedSongs to {{ viewModel.setSkipDislikedSongs(it) }}),
+{indent})""".format(indent=indent)
+source = source[:match.end()] + rows + source[match.end():]
+file = root / screen
+file.write_text(source)
 
 strings = root / "composeApp/src/commonMain/composeResources/values/strings.xml"
 xml = strings.read_text()
