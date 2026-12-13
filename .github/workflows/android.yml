@@ -292,6 +292,16 @@ jobs:
           if "CloudSyncSettingsSync" not in cloud_module:
               raise SystemExit("SimpCloud full-settings sync is not registered in dependency injection.")
 
+          # Preserve the V18/V19 Insights date controls and the November 2026 epoch.
+          insights_vm = read("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/AnalyticsViewModel.kt")
+          for marker in ("LocalDate(2026, 11, 1)", "SPECIFIC_DAY", "SPECIFIC_MONTH", "SPECIFIC_YEAR", "fun setSpecificDate(", "specificPeriodDate"):
+              if marker not in insights_vm:
+                  raise SystemExit(f"Custom Insights date handling is missing: {marker}")
+          insights_screen = read("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/analytics/AnalyticsScreen.kt")
+          for marker in ("specific_day", "specific_month", "specific_year", "onSpecificDate"):
+              if marker not in insights_screen:
+                  raise SystemExit(f"Custom Insights date selector UI is missing: {marker}")
+
           theme = read("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/theme/Theme.kt")
           typo = read("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/theme/Typo.kt")
           settings_ui = read("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/SettingScreen.kt")
