@@ -136,7 +136,7 @@ The official 2.8 playback commit was inspected in the separate core history. It 
 
 - Complete Liquid Glass coverage for every appropriate surface, including any remaining Settings, context-menu, sheet and dialog cases.
 - Finish official playback and queue refinements beyond YouTube Liked feedback and Queue glass.
-- Insights export, additional charts and richer artist/album breakdowns.
+- Insights V4 already contains charts, custom date ranges, quick facts, top tracks, artist and album breakdowns; V21 adds the listening-year calendar, streaks and milestones. A dedicated data/CSV export remains.
 - Runtime-verify the V19 hybrid playlist editing path from Home, including newly-added-first ordering, duplicate entries and large-playlist reliability.
 - Pause-on-mute, song-count timer, long-track resume and disliked-song filtering.
 - Performance, loading/error/empty-state, accessibility, battery, app-icon and Android 9/15 refinements.
