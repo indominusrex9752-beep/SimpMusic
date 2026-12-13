@@ -480,6 +480,8 @@ jobs:
           test ! -e core/data/src/commonMain/kotlin/com/maxrave/data/radio/AiArtistFilter.kt
           grep -q 'version = 30' core/data/src/commonMain/kotlin/com/maxrave/data/db/MusicDatabase.kt
           grep -q 'PlaybackPositionEntity::class' core/data/src/commonMain/kotlin/com/maxrave/data/db/MusicDatabase.kt
+          grep -q 'updateSongLikeStatus' core/data/src/commonMain/kotlin/DatabaseDao.kt
+          grep -q 'keepLikeStatus' core/data/src/commonMain/kotlin/com/maxrave/data/repository/SongRepositoryImpl.kt
           if grep -R -n -E 'BlockedSongEntity|BlockedArtistEntity|RecognizedSongEntity' core/data/src core/domain/src; then
             echo "::error::An unselected block-list or recognition-history database feature entered the V21 core."
             exit 1
