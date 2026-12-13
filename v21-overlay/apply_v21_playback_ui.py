@@ -67,18 +67,6 @@ replace_once(
 """,
     "manual track selection notification",
 )
-replace_once(
-    shared,
-    """        _dislikingVideoId.value = videoId
-        viewModelScope.launch {
-""",
-    """        _dislikingVideoId.value = videoId
-        mediaPlayerHandler.onSongDisliked(videoId)
-        viewModelScope.launch {
-""",
-    "manual dislike notification",
-)
-
 sheet_path = "composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt"
 sheet = (root / sheet_path).read_text()
 def edit(old: str, new: str, label: str) -> None:
