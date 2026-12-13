@@ -226,6 +226,10 @@ jobs:
       - name: Validate V21 integrations before compilation
         run: |
           grep -q 'youtube_library_playlists' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/HomeScreen.kt
+          grep -q 'isYourYouTubePlaylist = true' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/HomeScreen.kt
+          grep -q 'canEditYouTubePlaylist' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/PlaylistScreen.kt
+          grep -q 'longPressTimeoutMillis' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/PlaylistScreen.kt
+          grep -q 'successorSetVideoId' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt
           grep -q 'LiquidGlassAlertDialog' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/SettingScreen.kt
           grep -q 'liquidGlass(settingsBackdrop' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/SettingItem.kt
           grep -q 'SheetSurface' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt
