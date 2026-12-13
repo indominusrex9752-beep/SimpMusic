@@ -308,6 +308,8 @@ import simpmusic.composeapp.generated.resources.enable_liquid_glass_effect
 import simpmusic.composeapp.generated.resources.enable_liquid_glass_effect_description
 import simpmusic.composeapp.generated.resources.scroll_long_text
 import simpmusic.composeapp.generated.resources.scroll_long_text_description
+import simpmusic.composeapp.generated.resources.use_system_font
+import simpmusic.composeapp.generated.resources.use_system_font_description
 import simpmusic.composeapp.generated.resources.enable_rich_presence
 import simpmusic.composeapp.generated.resources.enable_scrobbling
 import simpmusic.composeapp.generated.resources.enable_sponsor_block
@@ -648,6 +650,7 @@ fun SettingScreen(
     val updateChannel by viewModel.updateChannel.collectAsStateWithLifecycle()
     val enableLiquidGlass by viewModel.enableLiquidGlass.collectAsStateWithLifecycle()
     val scrollLongText by viewModel.titleMarquee.collectAsStateWithLifecycle()
+    val useSystemFont by viewModel.systemFont.collectAsStateWithLifecycle()
     val animatedLyricsBackground by viewModel.animatedLyricsBackground.collectAsStateWithLifecycle()
     val lyricsBackgroundPulse by viewModel.lyricsBackgroundPulse.collectAsStateWithLifecycle()
     val themeMode by sharedViewModel.getThemeMode().collectAsStateWithLifecycle(DataStoreManager.THEME_MODE_DARK)
@@ -1147,6 +1150,12 @@ fun SettingScreen(
                             subtitle = stringResource(Res.string.scroll_long_text_description),
                             smallSubtitle = true,
                             switch = (scrollLongText to { viewModel.setTitleMarquee(it) }),
+                        )
+                        SettingItem(
+                            title = stringResource(Res.string.use_system_font),
+                            subtitle = stringResource(Res.string.use_system_font_description),
+                            smallSubtitle = true,
+                            switch = (useSystemFont to { viewModel.setSystemFont(it) }),
                         )
                     }
                 }
