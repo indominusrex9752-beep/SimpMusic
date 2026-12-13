@@ -273,6 +273,10 @@ jobs:
           for marker in ("syncMutex.withLock", "CloudSyncResult(uploaded, downloaded)", "BATCH_SIZE = 200"):
               if marker not in playback_sync:
                   raise SystemExit(f"SimpCloud playback sync protection is missing: {marker}")
+          sync_dao = read("core/data/src/commonMain/kotlin/com/maxrave/data/db/SyncDao.kt")
+          for marker in ("getPlaybackEventBySyncId(", "updatePlaybackEvent(", "@Update", "insertEventWithArtists("):
+              if marker not in sync_dao:
+                  raise SystemExit(f"SimpCloud idempotent history DAO support is missing: {marker}")
           auto_sync = read("androidApp/src/main/java/com/maxrave/simpmusic/cloudsync/CloudSyncAutoSync.kt")
           for marker in ("scheduleLaunchSync()", "schedulePlaybackSync()", "scheduleRealtimeSync()", "syncManual("):
               if marker not in auto_sync:
