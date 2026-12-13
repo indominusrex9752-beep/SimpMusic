@@ -27,11 +27,13 @@ replace_once(vm,
 """, "playback preference state")
 replace_once(vm,
 """        getAutoCheckUpdate()
+        getAIProvider()
 """,
 """        getAutoCheckUpdate()
         getPauseWhenMuted()
         getResumeLongTracks()
         getSkipDislikedSongs()
+        getAIProvider()
 """, "playback preference initialization")
 replace_once(vm,
 """    private fun getCanvasCache() {
