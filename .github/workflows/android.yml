@@ -1,4 +1,4 @@
-name: SimpMusic Debug APK V19 (YouTube Playlist Management)
+name: SimpMusic Debug APK V20 (Version Upgrade 2.8)
 
 on:
   workflow_dispatch:
@@ -20,7 +20,7 @@ jobs:
 
       - name: Fetch V17 integration tools from the upgrade branch
         run: |
-          git fetch origin '+refs/heads/Cloud-Sync:refs/remotes/origin/Cloud-Sync' '+refs/heads/Version-Upgrade:refs/remotes/origin/Version-Upgrade' '+refs/heads/Ultimate-Refinement:refs/remotes/origin/Ultimate-Refinement' '+refs/heads/Feature-Upgrade:refs/remotes/origin/Feature-Upgrade'
+          git fetch origin '+refs/heads/Cloud-Sync:refs/remotes/origin/Cloud-Sync' '+refs/heads/Version-Upgrade:refs/remotes/origin/Version-Upgrade' '+refs/heads/Ultimate-Refinement:refs/remotes/origin/Ultimate-Refinement' '+refs/heads/Feature-Upgrade:refs/remotes/origin/Feature-Upgrade' '+refs/heads/Version-Upgrade-2.8:refs/remotes/origin/Version-Upgrade-2.8'
           mkdir -p v17-overlay
           git show origin/Ultimate-Refinement:v17-overlay/merge_custom_insights.py > v17-overlay/merge_custom_insights.py
           git show origin/Ultimate-Refinement:v17-overlay/apply_selected_2_7_features.py > v17-overlay/apply_selected_2_7_features.py
@@ -131,15 +131,28 @@ jobs:
           python3 -m py_compile v17-overlay/complete_requested_features.py
           python3 v17-overlay/complete_requested_features.py
 
+      - name: Set V20 version metadata after the V19 feature overlays
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("gradle/libs.versions.toml")
+          source = path.read_text()
+          source = source.replace('version-name = "2.7.0"', 'version-name = "2.8.0"')
+          source = source.replace('version-code = "64"', 'version-code = "65"')
+          if 'version-name = "2.8.0"' not in source or 'version-code = "65"' not in source:
+              raise SystemExit("V20 version metadata could not be set safely.")
+          path.write_text(source)
+          PY
+
       - name: Overlay complete V19 playlist files from the V18-derived branch
         run: |
           # Feature-Upgrade descends from Ultimate-Refinement, so these are complete
           # V18-era files with the V19 playlist edits already integrated. Copying
           # whole files avoids patch-context conflicts with the reconstructed V18
           # and selected SimpMusic 2.7 overlays above.
-          git show origin/Feature-Upgrade:composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/PlaylistScreen.kt > composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/PlaylistScreen.kt
-          git show origin/Feature-Upgrade:composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt > composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt
-          git show origin/Feature-Upgrade:composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/NowPlayingBottomSheetViewModel.kt > composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/NowPlayingBottomSheetViewModel.kt
+          git show origin/Version-Upgrade-2.8:composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/PlaylistScreen.kt > composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/PlaylistScreen.kt
+          git show origin/Version-Upgrade-2.8:composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt > composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt
+          git show origin/Version-Upgrade-2.8:composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/NowPlayingBottomSheetViewModel.kt > composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/NowPlayingBottomSheetViewModel.kt
           grep -q 'awaitEachGesture' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/PlaylistScreen.kt
           grep -q 'getYouTubePlaylistDisplayOrderedTracksWithSetVideoId' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt
           grep -q 'moveYouTubePlaylistItem' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt
@@ -269,7 +282,7 @@ jobs:
 
       - name: Verify V17 source and core baseline
         run: |
-          grep -q 'version-name = "2.7.0"' gradle/libs.versions.toml
+          grep -q 'version-name = "2.8.0"' gradle/libs.versions.toml
           test "$(git -C core rev-parse HEAD)" = "a15f198eff80f7aa64391255bd580b7d5f2d955d"
           git -C core merge-base --is-ancestor 36db877b583bd262f70d716bb5db81366c9dd256 HEAD
 
@@ -304,7 +317,7 @@ jobs:
       - name: Upload ARM64 APK
         uses: actions/upload-artifact@v4
         with:
-          name: SimpMusic-Feature-Upgrade-V19-Debug
+          name: SimpMusic-Debug-APK-V20-Version-Upgrade-2.8
           path: androidApp/build/outputs/apk/debug/*arm64-v8a*.apk
           if-no-files-found: error
           compression-level: 0
