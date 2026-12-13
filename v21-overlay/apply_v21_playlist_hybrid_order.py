@@ -34,11 +34,13 @@ method = """    /**
         playlistId: String,
         entries: List<Pair<Track, String>>,
     ): List<Pair<Track, String>> {
-        val previousTracks =
-            _playlistEntity.value?.tracks
-                ?: playlistRepository.getPlaylist(playlistId).firstOrNull()?.tracks
-                ?: playlistRepository.getPlaylist(playlistId.removePrefix("VL")).firstOrNull()?.tracks
+        val snapshot =
+            _playlistEntity.value
+                ?: playlistRepository.getPlaylist(playlistId).firstOrNull()
+                ?: playlistRepository.getPlaylist(playlistId.removePrefix("VL")).firstOrNull()
                 ?: return entries
+        _playlistEntity.value = snapshot
+        val previousTracks = snapshot.tracks ?: return entries
 
         val remainingCounts = previousTracks.groupingBy { it }.eachCount().toMutableMap()
         val newEntries = mutableListOf<Pair<Track, String>>()
