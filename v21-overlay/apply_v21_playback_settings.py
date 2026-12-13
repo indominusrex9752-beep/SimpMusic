@@ -26,10 +26,10 @@ replace_once(vm,
     val skipDislikedSongs: StateFlow<Boolean> = _skipDislikedSongs
 """, "playback preference state")
 replace_once(vm,
-"""        getAutoCheckUpdate()
+"""        getUsageStatistics()
         getAIProvider()
 """,
-"""        getAutoCheckUpdate()
+"""        getUsageStatistics()
         getPauseWhenMuted()
         getResumeLongTracks()
         getSkipDislikedSongs()
