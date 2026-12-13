@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Apply adaptive Liquid Glass to grouped Settings cards without painting over the glass."""
+"""Apply Settings-card glass with a per-card sibling backdrop source."""
 from pathlib import Path
 
 path = Path("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/SettingItem.kt")
@@ -16,41 +16,63 @@ def replace_once(old: str, new: str, label: str) -> None:
 
 replace_once(
     "import com.maxrave.simpmusic.ui.theme.LocalIsDarkTheme\n",
-    "import com.maxrave.simpmusic.expect.ui.LocalAppBackdrop\n"
+    "import com.maxrave.simpmusic.expect.ui.layerBackdrop\n"
+    "import com.maxrave.simpmusic.expect.ui.rememberBackdrop\n"
     "import com.maxrave.simpmusic.ui.theme.LocalIsDarkTheme\n"
     "import com.maxrave.simpmusic.ui.theme.LocalLiquidGlassEnabled\n",
-    "Settings glass composition locals",
+    "Settings glass imports",
 )
 
 replace_once(
     "    val cardColor = settingGroupColor()\n",
     "    val cardColor = settingGroupColor()\n"
-    "    val settingsBackdrop = LocalAppBackdrop.current\n"
-    "    val useGlass = LocalLiquidGlassEnabled.current && settingsBackdrop != null\n",
+    "    val useGlass = LocalLiquidGlassEnabled.current\n"
+    "    val settingsBackdrop = rememberBackdrop(cardColor.copy(alpha = 0.5f))\n",
     "Settings group glass state",
 )
 
 replace_once(
-    """                Modifier
+    """        Column(
+            modifier =
+                Modifier
                     .fillMaxWidth()
                     .clip(SettingGroupShape)
                     .background(cardColor.copy(alpha = 0.5f))
                     .drawWithContent {
+                        // The first row's hairline would sit on the card's own edge, so that strip is
+                        // left undrawn. Clipped rather than painted over: the card is translucent.
+                        clipRect(top = SettingDividerThickness.toPx()) { this@drawWithContent.drawContent() }
+                    },
+            content = content,
+        )
 """,
-    """                Modifier
-                    .fillMaxWidth()
-                    .then(
-                        if (useGlass) {
-                            Modifier.liquidGlass(settingsBackdrop!!, SettingGroupShape, interactive = false)
-                        } else {
-                            Modifier.background(cardColor.copy(alpha = 0.5f))
+    """        Box(Modifier.fillMaxWidth()) {
+            if (useGlass) {
+                // A sibling source avoids recording the glass card into its own backdrop layer.
+                Box(Modifier.matchParentSize().layerBackdrop(settingsBackdrop))
+            }
+            Column(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .then(
+                            if (useGlass) {
+                                Modifier.liquidGlass(settingsBackdrop, SettingGroupShape, interactive = false)
+                            } else {
+                                Modifier.clip(SettingGroupShape).background(cardColor.copy(alpha = 0.5f))
+                            },
+                        )
+                        .drawWithContent {
+                            // The first row's hairline would sit on the card's own edge, so that strip is
+                            // left undrawn. Clipped rather than painted over: the card is translucent.
+                            clipRect(top = SettingDividerThickness.toPx()) { this@drawWithContent.drawContent() }
                         },
-                    )
-                    .clip(SettingGroupShape)
-                    .drawWithContent {
+                content = content,
+            )
+        }
 """,
-    "Settings group adaptive glass surface",
+    "Settings group sibling glass surface",
 )
 
 path.write_text(source)
-print("Settings groups now use adaptive Liquid Glass without an opaque overlay.")
+print("Settings cards use a dedicated sibling backdrop, avoiding recursive glass rendering.")
