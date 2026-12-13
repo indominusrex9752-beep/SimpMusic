@@ -125,6 +125,13 @@ replace_once(
 )
 replace_once(
     shared_vm,
+    "    fun addToYouTubeLiked() {\n        val videoId = mediaPlayerHandler.nowPlaying.value?.mediaId\n",
+    "    fun addToYouTubeLiked() {\n        Telemetry.event(\"feature\", \"name\" to \"youtube_liked\")\n        val videoId = mediaPlayerHandler.nowPlaying.value?.mediaId\n",
+    "YouTube Liked usage event",
+)
+
+replace_once(
+    shared_vm,
     "    init {\n",
     """    init {
         viewModelScope.launch {
