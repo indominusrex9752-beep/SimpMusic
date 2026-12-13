@@ -31,12 +31,12 @@ for line in output:
         continue
     skip_added_line = False
     # Git emits both "1 line adds" and "4 lines add".
-    if re.fullmatch(r"warning: \\d+ lines? adds? whitespace errors\\.", line.strip()):
+    if re.fullmatch(r"warning: \d+ lines? adds? whitespace errors\.", line.strip()):
         continue
     filtered.append(line)
 
 if filtered:
-    print("\\n".join(filtered), file=sys.stderr)
+    print("\n".join(filtered), file=sys.stderr)
     raise SystemExit(result.returncode or 1)
 
 if result.returncode != 0 and eof_diagnostics == 0:
