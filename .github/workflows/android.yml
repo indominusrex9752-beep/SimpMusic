@@ -49,6 +49,7 @@ jobs:
           git show origin/Version-Upgrade-2.8:v21-overlay/apply_v21_telemetry_privacy.py > v21-overlay/apply_v21_telemetry_privacy.py
           git show origin/Version-Upgrade-2.8:v21-overlay/apply_v21_playlist_hybrid_order.py > v21-overlay/apply_v21_playlist_hybrid_order.py
           git show origin/Version-Upgrade-2.8:v21-overlay/apply_v21_insights_export.py > v21-overlay/apply_v21_insights_export.py
+          git show origin/Version-Upgrade-2.8:v21-overlay/apply_v21_playback_ui.py > v21-overlay/apply_v21_playback_ui.py
           git show origin/Version-Upgrade-2.8:v21-overlay/Crashlytics.telemetry.kt > v21-overlay/Crashlytics.telemetry.kt
 
       - name: Pin the V19 custom SimpCloud core
@@ -235,6 +236,8 @@ jobs:
           python3 v21-overlay/apply_v21_playlist_hybrid_order.py
           python3 -m py_compile v21-overlay/apply_v21_insights_export.py
           python3 v21-overlay/apply_v21_insights_export.py
+          python3 -m py_compile v21-overlay/apply_v21_playback_ui.py
+          python3 v21-overlay/apply_v21_playback_ui.py
           grep -q 'moveNewYouTubePlaylistEntriesFirst' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt
           grep -q 'previousTracks.size < loadedSnapshot.trackCount' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt
 
@@ -262,6 +265,9 @@ jobs:
           grep -q 'analytics_calendar_streak_summary' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/analytics/AnalyticsScreen.kt
           grep -q 'analyticsCsv(uiState, accountName)' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/analytics/AnalyticsScreen.kt
           grep -q 'mimeType = "text/csv"' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/analytics/AnalyticsScreen.kt
+          grep -q 'SleepTimerChoice.EndOfQueue' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/NowPlayingBottomSheetViewModel.kt
+          grep -q 'sleepTimerState.songsLeft' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt
+          grep -q 'sleepAfterSongs' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/NowPlayingBottomSheetViewModel.kt
           git diff --check
 
       - name: Validate selected 2.7 features and preserved custom systems
