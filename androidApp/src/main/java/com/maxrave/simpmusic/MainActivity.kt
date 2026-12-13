@@ -39,7 +39,6 @@ import com.maxrave.domain.repository.LibrarySyncPhoneRepository
 import com.maxrave.logger.Logger
 import com.maxrave.media3.di.setServiceActivitySession
 import com.maxrave.simpmusic.service.rss.RssFeedNotifyWork
-import com.maxrave.simpmusic.cloudsync.CloudSyncAuth
 import com.maxrave.simpmusic.service.test.notification.NotifyWork
 import com.maxrave.simpmusic.utils.ComposeResUtils
 import com.maxrave.simpmusic.utils.VersionManager
@@ -69,7 +68,6 @@ class MainActivity : AppCompatActivity() {
     val mediaPlayerHandler by inject<MediaPlayerHandler>()
     val dataStoreManager: DataStoreManager by inject()
     private val librarySync: LibrarySyncPhoneRepository by inject()
-    private val cloudSyncAuth: CloudSyncAuth by inject()
 
     private var mBound = false
     private var shouldUnbind = false
@@ -118,9 +116,7 @@ class MainActivity : AppCompatActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         Logger.d("MainActivity", "onNewIntent: $intent")
-        val isCloudAuthCallback = intent.data?.let { it.scheme == "simpmusic" && it.host == "auth-callback" } == true
-        if (isCloudAuthCallback) cloudSyncAuth.handleCallback(intent)
-        if (!isCloudAuthCallback) viewModel.setIntent(
+        viewModel.setIntent(
             GenericIntent(
                 action = intent.action,
                 data = (intent.data ?: intent.getStringExtra(Intent.EXTRA_TEXT)?.toUri())?.toKmpUriOrNull(),
@@ -149,9 +145,7 @@ class MainActivity : AppCompatActivity() {
             startMusicService()
         }
         Logger.d("MainActivity", "onCreate: ")
-        val isCloudAuthCallback = intent?.data?.let { it.scheme == "simpmusic" && it.host == "auth-callback" } == true
-        if (isCloudAuthCallback) cloudSyncAuth.handleCallback(intent!!)
-        val data = if (isCloudAuthCallback) null else (intent?.data ?: intent?.getStringExtra(Intent.EXTRA_TEXT)?.toUri())?.toKmpUriOrNull()
+        val data = (intent?.data ?: intent?.getStringExtra(Intent.EXTRA_TEXT)?.toUri())?.toKmpUriOrNull()
         if (data != null) {
             viewModel.setIntent(
                 GenericIntent(

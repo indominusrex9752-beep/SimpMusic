@@ -106,7 +106,7 @@ class CloudSyncPlaybackSync(
                         artistArray.optString(artistIndex).takeIf { it.isNotBlank() }?.let(::add)
                     }
                 }
-                dao.insertEventWithArtists(
+                dao.upsertEventWithArtists(
                     PlaybackEventEntity(
                         timestamp = timestamp,
                         videoId = row.getString("video_id"),
