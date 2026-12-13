@@ -34,6 +34,7 @@ jobs:
           git show origin/Version-Upgrade-2.8:v21-overlay/apply_v21_listening_calendar.py > v21-overlay/apply_v21_listening_calendar.py
           git show origin/Version-Upgrade-2.8:v21-overlay/ListeningCalendar.kt > v21-overlay/ListeningCalendar.kt
           git show origin/Version-Upgrade-2.8:v21-overlay/apply_v21_home_library_playlists.py > v21-overlay/apply_v21_home_library_playlists.py
+          git show origin/Version-Upgrade-2.8:v21-overlay/apply_v21_glass_dialogs.py > v21-overlay/apply_v21_glass_dialogs.py
 
       - name: Pin the V19 custom SimpCloud core
         run: |
@@ -198,6 +199,8 @@ jobs:
           python3 v20-overlay/apply_v20_liquid_glass.py
           python3 -m py_compile v21-overlay/apply_v21_home_library_playlists.py
           python3 v21-overlay/apply_v21_home_library_playlists.py
+          python3 -m py_compile v21-overlay/apply_v21_glass_dialogs.py
+          python3 v21-overlay/apply_v21_glass_dialogs.py
 
       - name: Validate selected 2.7 features and preserved custom systems
         run: |
