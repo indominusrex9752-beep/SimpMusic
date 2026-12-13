@@ -53,6 +53,32 @@ replace_once(vm, "sealed class NowPlayingBottomSheetUIEvent {\n",
 sealed class NowPlayingBottomSheetUIEvent {
 """, "sleep timer choice model")
 
+shared = "composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/SharedViewModel.kt"
+replace_once(
+    shared,
+    """        viewModelScope.launch {
+            mediaPlayerHandler.clearMediaItems()
+            songRepository.insertSong(track.toSongEntity()).lastOrNull()?.let {
+""",
+    """        viewModelScope.launch {
+            mediaPlayerHandler.clearMediaItems()
+            mediaPlayerHandler.onSongChosen(track.videoId)
+            songRepository.insertSong(track.toSongEntity()).lastOrNull()?.let {
+""",
+    "manual track selection notification",
+)
+replace_once(
+    shared,
+    """        _dislikingVideoId.value = videoId
+        viewModelScope.launch {
+""",
+    """        _dislikingVideoId.value = videoId
+        mediaPlayerHandler.onSongDisliked(videoId)
+        viewModelScope.launch {
+""",
+    "manual dislike notification",
+)
+
 sheet_path = "composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt"
 sheet = (root / sheet_path).read_text()
 def edit(old: str, new: str, label: str) -> None:
