@@ -2,9 +2,6 @@ name: SimpMusic Debug APK V20 (Version Upgrade 2.8)
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - 'Version-Upgrade-2.8'
 
 jobs:
   build:
@@ -319,7 +316,7 @@ jobs:
         run: ./gradlew exportLibraryDefinitions
 
       - name: Build debug APK
-        run: ./gradlew -PisFullBuild=true androidApp:assembleDebug
+        run: ./gradlew -PisFullBuild=true -Pandroid.injected.build.abi=arm64-v8a androidApp:assembleDebug
 
       - name: Upload ARM64 APK
         uses: actions/upload-artifact@v4
