@@ -43,9 +43,9 @@ method = """    /**
             if (snapshot == null) delay(200)
             attempts++
         }
-        snapshot ?: return entries
-        _playlistEntity.value = snapshot
-        val previousTracks = snapshot.tracks ?: return entries
+        val loadedSnapshot = snapshot ?: return entries
+        _playlistEntity.value = loadedSnapshot
+        val previousTracks = loadedSnapshot.tracks ?: return entries
 
         val remainingCounts = previousTracks.groupingBy { it }.eachCount().toMutableMap()
         val newEntries = mutableListOf<Pair<Track, String>>()
