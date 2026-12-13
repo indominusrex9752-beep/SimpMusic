@@ -43,11 +43,12 @@ jobs:
           git show origin/Version-Upgrade-2.8:v21-overlay/LyricText.ios.kt > v21-overlay/LyricText.ios.kt
           git show origin/Version-Upgrade-2.8:v21-overlay/apply_v21_youtube_liked_feedback.py > v21-overlay/apply_v21_youtube_liked_feedback.py
           git show origin/Version-Upgrade-2.8:v21-overlay/YouTubeLikedGlyph.kt > v21-overlay/YouTubeLikedGlyph.kt
+          git show origin/Version-Upgrade-2.8:v21-overlay/apply_v21_telemetry_privacy.py > v21-overlay/apply_v21_telemetry_privacy.py
 
       - name: Pin the V19 custom SimpCloud core
         run: |
           git submodule set-url core https://github.com/indominusrex9752-beep/core.git
-          CORE_SHA="8d9358b3c0f6cb436cbb78be5e7d5c0ab4d97928"
+          CORE_SHA="e88b5393e4541f1ffc25555f9c2a1f1974d43c05"
           git -C core fetch origin refs/heads/Version-Upgrade-2.8
           git -C core fetch origin "$CORE_SHA"
           if [ "$(git -C core rev-parse --is-shallow-repository)" = "true" ]; then
@@ -59,6 +60,7 @@ jobs:
           # V21 listening-year analytics is part of the pinned custom core.
           test -f core/domain/src/commonMain/kotlin/com/maxrave/domain/data/model/analytics/ListeningYear.kt
           test -f core/data/src/commonMain/kotlin/com/maxrave/data/repository/ListeningYearBuilder.kt
+          test -f core/domain/src/commonMain/kotlin/com/maxrave/domain/utils/Telemetry.kt
           grep -q 'suspend fun getListeningYear(year: Int): ListeningYear' core/domain/src/commonMain/kotlin/com/maxrave/domain/repository/AnalyticsRepository.kt
           grep -q 'getSongPlaysInRange' core/data/src/commonMain/kotlin/DatabaseDao.kt
           grep -q 'getArtistFirstPlaysInRange' core/data/src/commonMain/kotlin/DatabaseDao.kt
@@ -215,6 +217,8 @@ jobs:
           python3 v21-overlay/apply_v21_official_lyrics.py
           python3 -m py_compile v21-overlay/apply_v21_youtube_liked_feedback.py
           python3 v21-overlay/apply_v21_youtube_liked_feedback.py
+          python3 -m py_compile v21-overlay/apply_v21_telemetry_privacy.py
+          python3 v21-overlay/apply_v21_telemetry_privacy.py
 
       - name: Validate selected 2.7 features and preserved custom systems
         run: |
