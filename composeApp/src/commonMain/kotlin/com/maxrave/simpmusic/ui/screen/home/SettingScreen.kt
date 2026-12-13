@@ -50,6 +50,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -147,6 +148,7 @@ import com.maxrave.simpmusic.ui.component.SettingGroupShape
 import com.maxrave.simpmusic.ui.component.settingGroupBackground
 import com.maxrave.simpmusic.ui.component.SettingItem
 import com.maxrave.simpmusic.ui.component.searchKey
+import com.maxrave.simpmusic.ui.component.LiquidGlassLook
 import com.maxrave.simpmusic.ui.component.settingShown
 import com.maxrave.simpmusic.ui.icon.ArrowBackIosNew
 import com.maxrave.simpmusic.ui.icon.Close
@@ -306,6 +308,10 @@ import simpmusic.composeapp.generated.resources.enable_animated_artwork
 import simpmusic.composeapp.generated.resources.enable_canvas
 import simpmusic.composeapp.generated.resources.enable_liquid_glass_effect
 import simpmusic.composeapp.generated.resources.enable_liquid_glass_effect_description
+import simpmusic.composeapp.generated.resources.liquid_glass_look
+import simpmusic.composeapp.generated.resources.liquid_glass_look_description
+import simpmusic.composeapp.generated.resources.liquid_glass_clear
+import simpmusic.composeapp.generated.resources.liquid_glass_tinted
 import simpmusic.composeapp.generated.resources.scroll_long_text
 import simpmusic.composeapp.generated.resources.scroll_long_text_description
 import simpmusic.composeapp.generated.resources.use_system_font
@@ -649,6 +655,7 @@ fun SettingScreen(
     val autoBackupLastTime by viewModel.autoBackupLastTime.collectAsStateWithLifecycle()
     val updateChannel by viewModel.updateChannel.collectAsStateWithLifecycle()
     val enableLiquidGlass by viewModel.enableLiquidGlass.collectAsStateWithLifecycle()
+    val liquidGlassTint by viewModel.liquidGlassTint.collectAsStateWithLifecycle()
     val scrollLongText by viewModel.titleMarquee.collectAsStateWithLifecycle()
     val useSystemFont by viewModel.systemFont.collectAsStateWithLifecycle()
     val animatedLyricsBackground by viewModel.animatedLyricsBackground.collectAsStateWithLifecycle()
@@ -1145,6 +1152,21 @@ fun SettingScreen(
                             smallSubtitle = true,
                             switch = (enableLiquidGlass to { viewModel.setEnableLiquidGlass(it) }),
                         )
+                        AnimatedVisibility(
+                            visible = enableLiquidGlass && settingShown(
+                                stringResource(Res.string.liquid_glass_look),
+                                stringResource(Res.string.liquid_glass_look_description),
+                            ),
+                        ) {
+                            Column {
+                                SettingItem(
+                                    title = stringResource(Res.string.liquid_glass_look),
+                                    subtitle = stringResource(Res.string.liquid_glass_look_description),
+                                    smallSubtitle = true,
+                                )
+                                LiquidGlassLookSlider(stored = liquidGlassTint, onCommit = viewModel::setLiquidGlassTint)
+                            }
+                        }
                         SettingItem(
                             title = stringResource(Res.string.scroll_long_text),
                             subtitle = stringResource(Res.string.scroll_long_text_description),
@@ -3960,5 +3982,32 @@ private fun AiModelRow(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
+    }
+}
+
+/** Snap the slider to the original middle look so it can be restored precisely. */
+private const val LIQUID_GLASS_SNAP = 0.04f
+
+@Composable
+private fun LiquidGlassLookSlider(
+    stored: Float,
+    onCommit: (Float) -> Unit,
+) {
+    var draft by remember { mutableStateOf<Float?>(null) }
+    LaunchedEffect(stored) { draft = null }
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+        Slider(
+            value = draft ?: stored,
+            onValueChange = {
+                val snapped = if (kotlin.math.abs(it - LiquidGlassLook.DEFAULT) < LIQUID_GLASS_SNAP) LiquidGlassLook.DEFAULT else it
+                draft = snapped
+                LiquidGlassLook.tint = snapped
+            },
+            onValueChangeFinished = { draft?.let(onCommit) },
+        )
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(stringResource(Res.string.liquid_glass_clear), style = typo().bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(Res.string.liquid_glass_tinted), style = typo().bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }
