@@ -164,6 +164,18 @@ edit("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/Sett
 edit("composeApp/src/commonMain/composeResources/values/strings.xml", strings)
 edit("composeApp/src/jvmMain/kotlin/com/maxrave/simpmusic/ui/mini_player/MiniPlayerWindow.kt", desktop_mini_player)
 
+def desktop_library_sync(source):
+    if "systemFont = systemFont" in source:
+        return source
+    anchor = "    val customThemeColorHex by sharedViewModel.getCustomThemeColor().collectAsStateWithLifecycle(DataStoreManager.DEFAULT_THEME_COLOR_HEX)\\n"
+    source = once(source, anchor, anchor + "    val systemFont by sharedViewModel.getSystemFont().collectAsStateWithLifecycle(false)\\n",
+                  "desktop library-sync system-font state")
+    return once(source, "        customThemeColor = parseThemeColorHex(customThemeColorHex),\\n",
+                "        customThemeColor = parseThemeColorHex(customThemeColorHex),\\n        systemFont = systemFont,\\n",
+                "desktop library-sync system-font theme argument")
+
+edit("composeApp/src/jvmMain/kotlin/com/maxrave/simpmusic/expect/ui/LibrarySync.jvm.kt", desktop_library_sync)
+
 # Include the preference in SimpCloud's full settings snapshot when that V16 layer is present.
 cloud = Path("androidApp/src/main/java/com/maxrave/simpmusic/cloudsync/CloudSyncSettingsSync.kt")
 if cloud.is_file():
