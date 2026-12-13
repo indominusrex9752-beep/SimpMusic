@@ -253,11 +253,26 @@ jobs:
 
       - name: Validate V21 integrations before compilation
         run: |
-          grep -q 'youtube_library_playlists' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/HomeScreen.kt
-          grep -q 'isYourYouTubePlaylist = true' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/HomeScreen.kt
-          grep -q 'homeBackdrop = LocalAppBackdrop.current' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/HomeScreen.kt
-          grep -q 'liquidGlass(homeBackdrop' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/HomeScreen.kt
-          grep -q 'containerColor = Color.Transparent' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/HomeScreen.kt
+          if ! grep -q 'youtube_library_playlists' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/HomeScreen.kt; then
+            echo "::error::V21 validation failed: expected 'youtube_library_playlists' in composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/HomeScreen.kt"
+            exit 1
+          fi
+          if ! grep -q 'isYourYouTubePlaylist = true' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/HomeScreen.kt; then
+            echo "::error::V21 validation failed: expected 'isYourYouTubePlaylist = true' in composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/HomeScreen.kt"
+            exit 1
+          fi
+          if ! grep -q 'homeBackdrop = LocalAppBackdrop.current' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/HomeScreen.kt; then
+            echo "::error::V21 validation failed: expected 'homeBackdrop = LocalAppBackdrop.current' in composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/HomeScreen.kt"
+            exit 1
+          fi
+          if ! grep -q 'liquidGlass(homeBackdrop' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/HomeScreen.kt; then
+            echo "::error::V21 validation failed: expected 'liquidGlass(homeBackdrop' in composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/HomeScreen.kt"
+            exit 1
+          fi
+          if ! grep -q 'containerColor = Color.Transparent' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/HomeScreen.kt; then
+            echo "::error::V21 validation failed: expected 'containerColor = Color.Transparent' in composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/HomeScreen.kt"
+            exit 1
+          fi
           python3 - <<'PY'
           from pathlib import Path
           home = Path("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/HomeScreen.kt").read_text().splitlines()
@@ -266,35 +281,122 @@ jobs:
           if duplicates:
               raise SystemExit("Duplicate HomeScreen imports: " + ", ".join(duplicates))
           PY
-          grep -q 'canEditYouTubePlaylist' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/PlaylistScreen.kt
-          grep -q 'longPressTimeoutMillis' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/PlaylistScreen.kt
-          grep -q 'successorSetVideoId' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt
-          grep -q 'LiquidGlassAlertDialog' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/SettingScreen.kt
-          grep -q 'layerBackdrop(settingsBackdrop)' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/SettingItem.kt
-          grep -q 'liquidGlass(settingsBackdrop' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/SettingItem.kt
-          grep -q 'val LocalAppBackdrop' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/expect/ui/LiquidGlass.kt
-          grep -q 'LocalAppBackdrop provides backdrop' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/App.kt
-          grep -q 'LiquidGlassDialogSurface' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt
-          grep -q 'liquidGlass' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/SearchScreen.kt
-          grep -q 'modifier = Modifier.liquidGlass(backdrop, RoundedCornerShape(16.dp), interactive = false)' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/analytics/AnalyticsScreen.kt
-          grep -q 'containerColor = Color.Transparent' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/analytics/AnalyticsScreen.kt
-          grep -q 'dropdownBackdrop' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/DropdownButton.kt
-          grep -q 'containerColor = if (useGlass)' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/DropdownButton.kt
-          grep -q 'rememberWordBidi' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/LyricsView.kt
-          grep -q 'YouTubeLikedGlyph' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/player/content/NowPlayingContentSpotify.kt
-          grep -q 'isYouTubeLikePending' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/SharedViewModel.kt
-          grep -q 'USAGE_STATISTICS_KEY' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/SettingsViewModel.kt
-          grep -q 'Telemetry.sink = SentryTelemetrySink' crashlytics/src/main/java/org/simpmusic/crashlytics/Crashlytics.kt
-          grep -q 'analytics_calendar_streak_summary' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/analytics/AnalyticsScreen.kt
-          grep -q 'analyticsCsv(uiState, accountName)' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/analytics/AnalyticsScreen.kt
-          grep -q 'mimeType = "text/csv"' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/analytics/AnalyticsScreen.kt
-          grep -q 'SleepTimerChoice.EndOfQueue' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/NowPlayingBottomSheetViewModel.kt
-          grep -q 'sleepTimerState.songsLeft' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt
-          grep -q 'sleepAfterSongs' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/NowPlayingBottomSheetViewModel.kt
-          grep -q 'setPauseWhenMuted' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/SettingsViewModel.kt
-          grep -q 'setResumeLongTracks' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/SettingsViewModel.kt
-          grep -q 'setSkipDislikedSongs' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/SettingsViewModel.kt
-          grep -q 'onSongDisliked(videoId)' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/SharedViewModel.kt
+          if ! grep -q 'canEditYouTubePlaylist' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/PlaylistScreen.kt; then
+            echo "::error::V21 validation failed: expected 'canEditYouTubePlaylist' in composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/PlaylistScreen.kt"
+            exit 1
+          fi
+          if ! grep -q 'longPressTimeoutMillis' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/PlaylistScreen.kt; then
+            echo "::error::V21 validation failed: expected 'longPressTimeoutMillis' in composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/PlaylistScreen.kt"
+            exit 1
+          fi
+          if ! grep -q 'successorSetVideoId' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt; then
+            echo "::error::V21 validation failed: expected 'successorSetVideoId' in composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt"
+            exit 1
+          fi
+          if ! grep -q 'LiquidGlassAlertDialog' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/SettingScreen.kt; then
+            echo "::error::V21 validation failed: expected 'LiquidGlassAlertDialog' in composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/SettingScreen.kt"
+            exit 1
+          fi
+          if ! grep -q 'layerBackdrop(settingsBackdrop)' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/SettingItem.kt; then
+            echo "::error::V21 validation failed: expected 'layerBackdrop(settingsBackdrop)' in composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/SettingItem.kt"
+            exit 1
+          fi
+          if ! grep -q 'liquidGlass(settingsBackdrop' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/SettingItem.kt; then
+            echo "::error::V21 validation failed: expected 'liquidGlass(settingsBackdrop' in composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/SettingItem.kt"
+            exit 1
+          fi
+          if ! grep -q 'val LocalAppBackdrop' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/expect/ui/LiquidGlass.kt; then
+            echo "::error::V21 validation failed: expected 'val LocalAppBackdrop' in composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/expect/ui/LiquidGlass.kt"
+            exit 1
+          fi
+          if ! grep -q 'LocalAppBackdrop provides backdrop' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/App.kt; then
+            echo "::error::V21 validation failed: expected 'LocalAppBackdrop provides backdrop' in composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/App.kt"
+            exit 1
+          fi
+          if ! grep -q 'LiquidGlassDialogSurface' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt; then
+            echo "::error::V21 validation failed: expected 'LiquidGlassDialogSurface' in composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt"
+            exit 1
+          fi
+          if ! grep -q 'liquidGlass' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/SearchScreen.kt; then
+            echo "::error::V21 validation failed: expected 'liquidGlass' in composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/SearchScreen.kt"
+            exit 1
+          fi
+          if ! grep -q 'modifier = Modifier.liquidGlass(backdrop, RoundedCornerShape(16.dp), interactive = false)' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/analytics/AnalyticsScreen.kt; then
+            echo "::error::V21 validation failed: expected 'modifier = Modifier.liquidGlass(backdrop, RoundedCornerShape(16.dp), interactive = false)' in composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/analytics/AnalyticsScreen.kt"
+            exit 1
+          fi
+          if ! grep -q 'containerColor = Color.Transparent' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/analytics/AnalyticsScreen.kt; then
+            echo "::error::V21 validation failed: expected 'containerColor = Color.Transparent' in composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/analytics/AnalyticsScreen.kt"
+            exit 1
+          fi
+          if ! grep -q 'dropdownBackdrop' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/DropdownButton.kt; then
+            echo "::error::V21 validation failed: expected 'dropdownBackdrop' in composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/DropdownButton.kt"
+            exit 1
+          fi
+          if ! grep -q 'containerColor = if (useGlass)' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/DropdownButton.kt; then
+            echo "::error::V21 validation failed: expected 'containerColor = if (useGlass)' in composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/DropdownButton.kt"
+            exit 1
+          fi
+          if ! grep -q 'rememberWordBidi' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/LyricsView.kt; then
+            echo "::error::V21 validation failed: expected 'rememberWordBidi' in composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/LyricsView.kt"
+            exit 1
+          fi
+          if ! grep -q 'YouTubeLikedGlyph' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/player/content/NowPlayingContentSpotify.kt; then
+            echo "::error::V21 validation failed: expected 'YouTubeLikedGlyph' in composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/player/content/NowPlayingContentSpotify.kt"
+            exit 1
+          fi
+          if ! grep -q 'isYouTubeLikePending' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/SharedViewModel.kt; then
+            echo "::error::V21 validation failed: expected 'isYouTubeLikePending' in composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/SharedViewModel.kt"
+            exit 1
+          fi
+          if ! grep -q 'USAGE_STATISTICS_KEY' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/SettingsViewModel.kt; then
+            echo "::error::V21 validation failed: expected 'USAGE_STATISTICS_KEY' in composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/SettingsViewModel.kt"
+            exit 1
+          fi
+          if ! grep -q 'Telemetry.sink = SentryTelemetrySink' crashlytics/src/main/java/org/simpmusic/crashlytics/Crashlytics.kt; then
+            echo "::error::V21 validation failed: expected 'Telemetry.sink = SentryTelemetrySink' in crashlytics/src/main/java/org/simpmusic/crashlytics/Crashlytics.kt"
+            exit 1
+          fi
+          if ! grep -q 'analytics_calendar_streak_summary' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/analytics/AnalyticsScreen.kt; then
+            echo "::error::V21 validation failed: expected 'analytics_calendar_streak_summary' in composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/analytics/AnalyticsScreen.kt"
+            exit 1
+          fi
+          if ! grep -q 'analyticsCsv(uiState, accountName)' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/analytics/AnalyticsScreen.kt; then
+            echo "::error::V21 validation failed: expected 'analyticsCsv(uiState, accountName)' in composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/analytics/AnalyticsScreen.kt"
+            exit 1
+          fi
+          if ! grep -q 'mimeType = "text/csv"' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/analytics/AnalyticsScreen.kt; then
+            echo "::error::V21 validation failed: expected 'mimeType = "text/csv"' in composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/analytics/AnalyticsScreen.kt"
+            exit 1
+          fi
+          if ! grep -q 'SleepTimerChoice.EndOfQueue' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/NowPlayingBottomSheetViewModel.kt; then
+            echo "::error::V21 validation failed: expected 'SleepTimerChoice.EndOfQueue' in composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/NowPlayingBottomSheetViewModel.kt"
+            exit 1
+          fi
+          if ! grep -q 'sleepTimerState.songsLeft' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt; then
+            echo "::error::V21 validation failed: expected 'sleepTimerState.songsLeft' in composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt"
+            exit 1
+          fi
+          if ! grep -q 'sleepAfterSongs' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/NowPlayingBottomSheetViewModel.kt; then
+            echo "::error::V21 validation failed: expected 'sleepAfterSongs' in composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/NowPlayingBottomSheetViewModel.kt"
+            exit 1
+          fi
+          if ! grep -q 'setPauseWhenMuted' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/SettingsViewModel.kt; then
+            echo "::error::V21 validation failed: expected 'setPauseWhenMuted' in composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/SettingsViewModel.kt"
+            exit 1
+          fi
+          if ! grep -q 'setResumeLongTracks' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/SettingsViewModel.kt; then
+            echo "::error::V21 validation failed: expected 'setResumeLongTracks' in composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/SettingsViewModel.kt"
+            exit 1
+          fi
+          if ! grep -q 'setSkipDislikedSongs' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/SettingsViewModel.kt; then
+            echo "::error::V21 validation failed: expected 'setSkipDislikedSongs' in composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/SettingsViewModel.kt"
+            exit 1
+          fi
+          if ! grep -q 'onSongDisliked(videoId)' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/SharedViewModel.kt; then
+            echo "::error::V21 validation failed: expected 'onSongDisliked(videoId)' in composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/SharedViewModel.kt"
+            exit 1
+          fi
           # Legacy SimpCloud patches add blank lines at EOF; retain all other whitespace checks.
           python3 v21-overlay/check_whitespace.py .
 
