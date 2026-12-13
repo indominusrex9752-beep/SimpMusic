@@ -45,6 +45,7 @@ jobs:
           git show origin/Version-Upgrade-2.8:v21-overlay/apply_v21_youtube_liked_feedback.py > v21-overlay/apply_v21_youtube_liked_feedback.py
           git show origin/Version-Upgrade-2.8:v21-overlay/YouTubeLikedGlyph.kt > v21-overlay/YouTubeLikedGlyph.kt
           git show origin/Version-Upgrade-2.8:v21-overlay/apply_v21_telemetry_privacy.py > v21-overlay/apply_v21_telemetry_privacy.py
+          git show origin/Version-Upgrade-2.8:v21-overlay/Crashlytics.telemetry.kt > v21-overlay/Crashlytics.telemetry.kt
 
       - name: Pin the V19 custom SimpCloud core
         run: |
@@ -437,7 +438,7 @@ jobs:
       - name: Verify V17 source and core baseline
         run: |
           grep -q 'version-name = "2.8.0"' gradle/libs.versions.toml
-          test "$(git -C core rev-parse HEAD)" = "8d9358b3c0f6cb436cbb78be5e7d5c0ab4d97928"
+          test "$(git -C core rev-parse HEAD)" = "82e998a87008bcdcf0c2f7f74b8812e0f84fb5e2"
           git -C core merge-base --is-ancestor 36db877b583bd262f70d716bb5db81366c9dd256 HEAD
 
       - name: Align Android compile SDK with SimpMusic 2.7 dependencies
