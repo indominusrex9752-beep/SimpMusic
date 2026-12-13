@@ -450,6 +450,9 @@ jobs:
         run: |
           grep -q 'version-name = "2.8.0"' gradle/libs.versions.toml
           test "$(git -C core rev-parse HEAD)" = "82e998a87008bcdcf0c2f7f74b8812e0f84fb5e2"
+          git -C core diff --quiet e88b5393e4541f1ffc25555f9c2a1f1974d43c05 82e998a87008bcdcf0c2f7f74b8812e0f84fb5e2 -- data/src/commonMain/kotlin/com/maxrave/data/librarysync data/src/iosMain/kotlin/com/maxrave/data/librarysync service/loginSync
+          test ! -e core/service/listenbrainz/build.gradle.kts
+          test ! -e core/data/src/commonMain/kotlin/com/maxrave/data/radio/AiArtistFilter.kt
           git -C core merge-base --is-ancestor 36db877b583bd262f70d716bb5db81366c9dd256 HEAD
 
       - name: Align Android compile SDK with SimpMusic 2.7 dependencies
