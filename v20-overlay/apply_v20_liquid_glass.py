@@ -225,10 +225,14 @@ cloud = Path("androidApp/src/main/java/com/maxrave/simpmusic/cloudsync/CloudSync
 if cloud.is_file():
     source = cloud.read_text()
     if '"liquid_glass_tint"' not in source:
-        anchor = '"theme_mode", "theme_color_source", "custom_theme_color", "now_playing_style", "liquid_glass",'
-        if source.count(anchor) != 1:
+        with_title = '"liquid_glass", "title_marquee",'
+        without_title = '"liquid_glass",'
+        if source.count(with_title) == 1:
+            source = source.replace(with_title, '"liquid_glass", "liquid_glass_tint", "title_marquee",', 1)
+        elif source.count(without_title) == 1:
+            source = source.replace(without_title, '"liquid_glass", "liquid_glass_tint",', 1)
+        else:
             raise SystemExit("Cannot safely add liquid_glass_tint to SimpCloud appearance settings.")
-        source = source.replace(anchor, anchor[:-1] + ', "liquid_glass_tint",', 1)
         cloud.write_text(source)
 
 print("V20 Liquid Glass look slider integrated into shared rendering, Android tab bar, Settings and SimpCloud.")
