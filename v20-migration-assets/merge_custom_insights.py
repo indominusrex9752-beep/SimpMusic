@@ -82,8 +82,8 @@ with zipfile.ZipFile(ARCHIVE) as archive, tempfile.TemporaryDirectory() as temp_
 
 merged_app = {}
 with tempfile.TemporaryDirectory() as app_temp_dir:
-        app_temp = Path(app_temp_dir)
-        for index, (target, overlay_data) in enumerate(app_files):
+    app_temp = Path(app_temp_dir)
+    for index, (target, overlay_data) in enumerate(app_files):
         if not target.exists():
             merged_app[target] = overlay_data
             continue
