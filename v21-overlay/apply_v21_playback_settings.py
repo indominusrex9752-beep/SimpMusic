@@ -89,11 +89,11 @@ replace_once(screen,
 # V20 and other overlays may reformat surrounding Settings groups.
 import re
 pattern = re.compile(
-    r"(?m)^(?P<indent>[ \\t]*)SettingItem\\(\\s*"
-    r"title\\s*=\\s*stringResource\\(Res\\.string\\.skip_silent\\),\\s*"
-    r"subtitle\\s*=\\s*stringResource\\(Res\\.string\\.skip_no_music_part\\),\\s*"
-    r"switch\\s*=\\s*\\(skipSilent\\s+to\\s+\\{\\s*viewModel\\.setSkipSilent\\(it\\)\\s*\\}\\),\\s*"
-    r"\\)",
+    r"(?m)^(?P<indent>[ \t]*)SettingItem\(\s*"
+    r"title\s*=\s*stringResource\(Res\.string\.skip_silent\),\s*"
+    r"subtitle\s*=\s*stringResource\(Res\.string\.skip_no_music_part\),\s*"
+    r"switch\s*=\s*\(skipSilent\s+to\s+\{\s*viewModel\.setSkipSilent\(it\)\s*\}\),\s*"
+    r"\)",
     re.MULTILINE,
 )
 matches = list(pattern.finditer(source))
