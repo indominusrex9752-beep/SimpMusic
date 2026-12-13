@@ -38,6 +38,7 @@ jobs:
           git show origin/Version-Upgrade-2.8:v21-overlay/apply_v21_glass_settings.py > v21-overlay/apply_v21_glass_settings.py
           git show origin/Version-Upgrade-2.8:v21-overlay/apply_v21_app_backdrop.py > v21-overlay/apply_v21_app_backdrop.py
           git show origin/Version-Upgrade-2.8:v21-overlay/apply_v21_glass_search.py > v21-overlay/apply_v21_glass_search.py
+          git show origin/Version-Upgrade-2.8:v21-overlay/apply_v21_glass_dropdowns.py > v21-overlay/apply_v21_glass_dropdowns.py
           git show origin/Version-Upgrade-2.8:v21-overlay/apply_v21_official_lyrics.py > v21-overlay/apply_v21_official_lyrics.py
           git show origin/Version-Upgrade-2.8:v21-overlay/LyricText.common.kt > v21-overlay/LyricText.common.kt
           git show origin/Version-Upgrade-2.8:v21-overlay/LyricText.android.kt > v21-overlay/LyricText.android.kt
@@ -222,6 +223,8 @@ jobs:
           python3 v21-overlay/apply_v21_glass_settings.py
           python3 -m py_compile v21-overlay/apply_v21_glass_search.py
           python3 v21-overlay/apply_v21_glass_search.py
+          python3 -m py_compile v21-overlay/apply_v21_glass_dropdowns.py
+          python3 v21-overlay/apply_v21_glass_dropdowns.py
           python3 -m py_compile v21-overlay/apply_v21_official_lyrics.py
           python3 v21-overlay/apply_v21_official_lyrics.py
           python3 -m py_compile v21-overlay/apply_v21_youtube_liked_feedback.py
@@ -249,6 +252,8 @@ jobs:
           grep -q 'LocalAppBackdrop provides backdrop' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/App.kt
           grep -q 'LiquidGlassDialogSurface' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt
           grep -q 'liquidGlass' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/SearchScreen.kt
+          grep -q 'dropdownBackdrop' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/DropdownButton.kt
+          grep -q 'containerColor = if (useGlass)' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/DropdownButton.kt
           grep -q 'rememberWordBidi' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/LyricsView.kt
           grep -q 'YouTubeLikedGlyph' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/player/content/NowPlayingContentSpotify.kt
           grep -q 'isYouTubeLikePending' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/SharedViewModel.kt
