@@ -41,8 +41,10 @@ vm = replace_once(vm, "    private fun getPeriodStats(",
         if (_analyticsUIState.value.listeningYear.data?.year == year) return
         listeningYearJob?.cancel()
         listeningYearJob = viewModelScope.launch {
-            val loaded = analyticsRepository.getListeningYear(year)
-            _analyticsUIState.update { it.copy(listeningYear = LocalResource.Success(loaded)) }
+            runCatching { analyticsRepository.getListeningYear(year) }
+                .onSuccess { loaded ->
+                    _analyticsUIState.update { it.copy(listeningYear = LocalResource.Success(loaded)) }
+                }
         }
     }
 
