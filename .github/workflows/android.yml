@@ -11,28 +11,19 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout V19-compatible SimpMusic foundation
+      - name: Checkout the proven V19 application source
         uses: actions/checkout@v6
         with:
-          ref: Cloud-Sync
+          ref: Feature-Upgrade
           fetch-depth: 0
           submodules: recursive
 
-      - name: Fetch V19 and V20 integration overlays
+      - name: Fetch V20 overlays and pin the V20 SimpCloud core
         run: |
-          git fetch origin '+refs/heads/Cloud-Sync:refs/remotes/origin/Cloud-Sync' '+refs/heads/Version-Upgrade-2.7:refs/remotes/origin/Version-Upgrade-2.7' '+refs/heads/Ultimate-Refinement:refs/remotes/origin/Ultimate-Refinement' '+refs/heads/Feature-Upgrade:refs/remotes/origin/Feature-Upgrade' '+refs/heads/Version-Upgrade-2.8:refs/remotes/origin/Version-Upgrade-2.8'
-          mkdir -p v17-overlay
-          git show origin/Ultimate-Refinement:v17-overlay/merge_custom_insights.py > v17-overlay/merge_custom_insights.py
-          git show origin/Ultimate-Refinement:v17-overlay/apply_selected_2_7_features.py > v17-overlay/apply_selected_2_7_features.py
-          git show origin/Ultimate-Refinement:v17-overlay/complete_requested_features.py > v17-overlay/complete_requested_features.py
-          git show origin/Ultimate-Refinement:SimpMusic-Cloud-Sync-V17-History-Upsert.patch > SimpMusic-Cloud-Sync-V17-History-Upsert.patch
-          sed -i 's#UPGRADE = "origin/Version-Upgrade"#UPGRADE = "origin/Version-Upgrade-2.7"#' v17-overlay/apply_selected_2_7_features.py v17-overlay/complete_requested_features.py
+          git fetch origin '+refs/heads/Version-Upgrade-2.8:refs/remotes/origin/Version-Upgrade-2.8'
           mkdir -p v20-overlay
           git show origin/Version-Upgrade-2.8:v20-overlay/apply_v20_system_font.py > v20-overlay/apply_v20_system_font.py
           git show origin/Version-Upgrade-2.8:v20-overlay/apply_v20_liquid_glass.py > v20-overlay/apply_v20_liquid_glass.py
-
-      - name: Pin the V19 custom SimpCloud core
-        run: |
           git submodule set-url core https://github.com/indominusrex9752-beep/core.git
           CORE_SHA="e1dae8b1bb7005474d800dff996fa48294efb6d8"
           git -C core fetch origin refs/heads/Version-Upgrade-2.8
@@ -42,12 +33,35 @@ jobs:
           fi
           git -C core checkout --detach "$CORE_SHA"
           test "$(git -C core rev-parse HEAD)" = "$CORE_SHA"
-          git -C core merge-base --is-ancestor 36db877b583bd262f70d716bb5db81366c9dd256 HEAD
+          git -C core merge-base --is-ancestor a15f198eff80f7aa64391255bd580b7d5f2d955d HEAD
+          grep -q '"16GB"' core/common/src/commonMain/kotlin/com/maxrave/common/Config.kt
+          grep -q '"32GB"' core/common/src/commonMain/kotlin/com/maxrave/common/Config.kt
+          grep -q 'moveYouTubePlaylistItem' core/domain/src/commonMain/kotlin/com/maxrave/domain/repository/PlaylistRepository.kt
+          grep -q 'moveYouTubePlaylistItem' core/data/src/commonMain/kotlin/com/maxrave/data/repository/PlaylistRepositoryImpl.kt
+          git -C core diff --check
 
-      - name: Apply custom Insights and merge its core overlay safely
+      - name: Set V20 version metadata
         run: |
-          python3 -m py_compile v17-overlay/merge_custom_insights.py
-          python3 v17-overlay/merge_custom_insights.py
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("gradle/libs.versions.toml")
+          source = path.read_text()
+          source = source.replace('version-name = "2.7.0"', 'version-name = "2.8.0"')
+          source = source.replace('version-code = "64"', 'version-code = "65"')
+          if 'version-name = "2.8.0"' not in source or 'version-code = "65"' not in source:
+              raise SystemExit("V20 version metadata could not be set safely.")
+          path.write_text(source)
+          PY
+
+      - name: Integrate V20 system-font preference
+        run: |
+          python3 -m py_compile v20-overlay/apply_v20_system_font.py
+          python3 v20-overlay/apply_v20_system_font.py
+
+      - name: Integrate V20 Liquid Glass look slider
+        run: |
+          python3 -m py_compile v20-overlay/apply_v20_liquid_glass.py
+          python3 v20-overlay/apply_v20_liquid_glass.py
 
       - name: Set up Java 21
         uses: actions/setup-java@v4
@@ -86,102 +100,6 @@ jobs:
           grep -q '"supabasePublishableKey"' composeApp/build.gradle.kts
           grep -q 'properties.getProperty("SUPABASE_URL")' composeApp/build.gradle.kts
           grep -q 'properties.getProperty("SUPABASE_PUBLISHABLE_KEY")' composeApp/build.gradle.kts
-
-      - name: Apply SimpCloud Google OAuth foundation
-        run: |
-          git apply --check SimpMusic-Cloud-Sync-Auth-Stage1.patch
-          git apply SimpMusic-Cloud-Sync-Auth-Stage1.patch
-
-      - name: Apply SimpCloud settings entry point
-        run: |
-          git apply --check SimpMusic-Cloud-Sync-Stage2-UI.patch
-          git apply SimpMusic-Cloud-Sync-Stage2-UI.patch
-
-      - name: Apply SimpCloud playback sync
-        run: |
-          git apply --check SimpMusic-Cloud-Sync-V13-Playback.patch
-          git apply SimpMusic-Cloud-Sync-V13-Playback.patch
-
-      - name: Apply SimpCloud V14 automatic sync
-        run: |
-          git apply --check SimpMusic-Cloud-Sync-V14-AutoSync.patch
-          git apply SimpMusic-Cloud-Sync-V14-AutoSync.patch
-
-      - name: Apply SimpCloud V14 realtime and manual sync
-        run: |
-          git apply --check SimpMusic-Cloud-Sync-V14-Realtime.patch
-          git apply SimpMusic-Cloud-Sync-V14-Realtime.patch
-
-      - name: Apply SimpCloud V15 immediate manual sync
-        run: |
-          git apply --check SimpMusic-Cloud-Sync-V15-ManualSync.patch
-          git apply SimpMusic-Cloud-Sync-V15-ManualSync.patch
-
-      - name: Apply SimpCloud V16 full settings sync
-        run: |
-          git apply --check SimpMusic-Cloud-Sync-V16-FullSettings.patch
-          git apply SimpMusic-Cloud-Sync-V16-FullSettings.patch
-
-      - name: Add idempotent synced playback history operations
-        run: |
-          git -C core apply --recount --check ../SimpMusic-Cloud-Sync-V17-History-Upsert.patch
-          git -C core apply --recount ../SimpMusic-Cloud-Sync-V17-History-Upsert.patch
-          git -C core diff --check
-
-      - name: Port selected 2.7 features onto the custom app
-        run: |
-          python3 -m py_compile v17-overlay/apply_selected_2_7_features.py
-          python3 v17-overlay/apply_selected_2_7_features.py
-          python3 -m py_compile v17-overlay/complete_requested_features.py
-          python3 v17-overlay/complete_requested_features.py
-
-      - name: Set V20 version metadata after the V19 feature overlays
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          path = Path("gradle/libs.versions.toml")
-          source = path.read_text()
-          source = source.replace('version-name = "2.7.0"', 'version-name = "2.8.0"')
-          source = source.replace('version-code = "64"', 'version-code = "65"')
-          if 'version-name = "2.8.0"' not in source or 'version-code = "65"' not in source:
-              raise SystemExit("V20 version metadata could not be set safely.")
-          path.write_text(source)
-          PY
-
-      - name: Overlay complete V19 playlist files from the V18-derived branch
-        run: |
-          # Feature-Upgrade descends from Ultimate-Refinement, so these are complete
-          # V18-era files with the V19 playlist edits already integrated. Copying
-          # whole files avoids patch-context conflicts with the reconstructed V18
-          # and selected SimpMusic 2.7 overlays above.
-          git show origin/Version-Upgrade-2.8:composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/PlaylistScreen.kt > composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/PlaylistScreen.kt
-          git show origin/Version-Upgrade-2.8:composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/RememberDragDropState.kt > composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/RememberDragDropState.kt
-          git show origin/Version-Upgrade-2.8:composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt > composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt
-          git show origin/Version-Upgrade-2.8:composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/NowPlayingBottomSheetViewModel.kt > composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/NowPlayingBottomSheetViewModel.kt
-          grep -q 'awaitEachGesture' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/PlaylistScreen.kt
-          grep -q 'longPressTimeoutMillis' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/PlaylistScreen.kt
-          grep -q 'PointerEventPass.Initial' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/PlaylistScreen.kt
-          grep -q "endOffset > item.offset + item.size / 2" composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/RememberDragDropState.kt
-          grep -q 'getYouTubePlaylistDisplayOrderedTracksWithSetVideoId' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt
-          grep -q 'successorSetVideoId' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt
-          grep -q 'moveYouTubePlaylistItem' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt
-          grep -q 'getYouTubePlaylistDisplayOrderedTracksWithSetVideoId' core/domain/src/commonMain/kotlin/com/maxrave/domain/repository/PlaylistRepository.kt
-          grep -q 'moveYouTubePlaylistItem' core/data/src/commonMain/kotlin/com/maxrave/data/repository/PlaylistRepositoryImpl.kt
-          grep -q '"16GB"' core/common/src/commonMain/kotlin/com/maxrave/common/Config.kt
-          grep -q '"32GB"' core/common/src/commonMain/kotlin/com/maxrave/common/Config.kt
-          grep -q 'couldn.t move it to the top' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/NowPlayingBottomSheetViewModel.kt
-          grep -q 'previousFirstEntryId' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/NowPlayingBottomSheetViewModel.kt
-          git diff --check
-
-      - name: Integrate V20 system-font feature into the reconstructed V19 source
-        run: |
-          python3 -m py_compile v20-overlay/apply_v20_system_font.py
-          python3 v20-overlay/apply_v20_system_font.py
-
-      - name: Integrate V20 Liquid Glass look slider
-        run: |
-          python3 -m py_compile v20-overlay/apply_v20_liquid_glass.py
-          python3 v20-overlay/apply_v20_liquid_glass.py
 
       - name: Validate selected 2.7 features and preserved custom systems
         run: |
