@@ -277,6 +277,7 @@ jobs:
           grep -q 'setPauseWhenMuted' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/SettingsViewModel.kt
           grep -q 'setResumeLongTracks' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/SettingsViewModel.kt
           grep -q 'setSkipDislikedSongs' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/SettingsViewModel.kt
+          grep -q 'onSongDisliked(videoId)' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/SharedViewModel.kt
           git diff --check
 
       - name: Validate selected 2.7 features and preserved custom systems
