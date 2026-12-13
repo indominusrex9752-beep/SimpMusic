@@ -33,5 +33,15 @@ replace_once(
     "            colors = SearchBarDefaults.colors(containerColor = Color.Transparent),\n",
     "SearchBar glass surface",
 )
+old_recognition = """                        } else if (getPlatform() == Platform.Android) {
+                            // An empty field offers song recognition instead (Android only).
+"""
+new_recognition = """                        } else if (getPlatform() == Platform.Android || getPlatform() == Platform.iOS) {
+                            // An empty field offers song recognition instead (Android and iOS).
+"""
+if source.count(old_recognition) != 1:
+    raise SystemExit("Official song recognition platform condition was not unique")
+source = source.replace(old_recognition, new_recognition, 1)
+
 path.write_text(source)
 print("SearchBar now uses the app backdrop when Liquid Glass is enabled.")
