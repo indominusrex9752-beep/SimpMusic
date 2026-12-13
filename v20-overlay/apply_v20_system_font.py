@@ -92,19 +92,18 @@ def settings_vm(source):
         source = once(source, "    val titleMarquee: StateFlow<Boolean> = _titleMarquee\n",
             "    val titleMarquee: StateFlow<Boolean> = _titleMarquee\n\n    private val _systemFont = MutableStateFlow(false)\n    val systemFont: StateFlow<Boolean> = _systemFont\n",
             "system-font preference state")
-    collector = "            dataStoreManager.getString(TITLE_MARQUEE_KEY).collect { _titleMarquee.value = it != DataStoreManager.FALSE }\n"
+    collector = '        viewModelScope.launch { dataStoreManager.getString("title_marquee").collect { _titleMarquee.value = it != DataStoreManager.FALSE } }\n'
     if "getString(SYSTEM_FONT_KEY)" not in source:
-        source = once(source, collector, collector + "            dataStoreManager.getString(SYSTEM_FONT_KEY).collect { _systemFont.value = it == DataStoreManager.TRUE }\n",
+        source = once(source, collector, collector + '        viewModelScope.launch { dataStoreManager.getString(SYSTEM_FONT_KEY).collect { _systemFont.value = it == DataStoreManager.TRUE } }\n',
                       "system-font preference collector")
-    setter = "    fun setTitleMarquee(enabled: Boolean) {\n        viewModelScope.launch {\n            dataStoreManager.putString(TITLE_MARQUEE_KEY, if (enabled) DataStoreManager.TRUE else DataStoreManager.FALSE)\n        }\n    }\n"
+    setter = '    fun setTitleMarquee(enabled: Boolean) {\n        viewModelScope.launch { dataStoreManager.putString("title_marquee", if (enabled) DataStoreManager.TRUE else DataStoreManager.FALSE) }\n    }\n'
     if "fun setSystemFont(" not in source:
-        source = once(source, setter, setter + "\n    fun setSystemFont(enabled: Boolean) {\n        viewModelScope.launch {\n            dataStoreManager.putString(SYSTEM_FONT_KEY, if (enabled) DataStoreManager.TRUE else DataStoreManager.FALSE)\n        }\n    }\n",
+        source = once(source, setter, setter + "\n    fun setSystemFont(enabled: Boolean) {\n        viewModelScope.launch { dataStoreManager.putString(SYSTEM_FONT_KEY, if (enabled) DataStoreManager.TRUE else DataStoreManager.FALSE) }\n    }\n",
                       "system-font preference setter")
-    return source
 
 def shared_vm(source):
     if "fun getSystemFont(): Flow<Boolean>" not in source:
-        anchor = "    fun getTitleMarquee(): Flow<Boolean> = dataStoreManager.getString(TITLE_MARQUEE_KEY).map { it != DataStoreManager.FALSE }\n"
+        anchor = '    fun getTitleMarquee(): Flow<Boolean> = dataStoreManager.getString("title_marquee").map { it != FALSE }\n'
         source = once(source, anchor, anchor + "    fun getSystemFont(): Flow<Boolean> = dataStoreManager.getString(SYSTEM_FONT_KEY).map { it == DataStoreManager.TRUE }\n",
                       "system-font shared getter")
     return source
@@ -130,8 +129,19 @@ def settings_screen(source):
         source = once(source, anchor, anchor + "    val useSystemFont by viewModel.systemFont.collectAsStateWithLifecycle()\n",
                       "system-font settings state")
     if "viewModel.setSystemFont(it)" not in source:
-        anchor = "                        SettingItem(\n                            title = stringResource(Res.string.scroll_long_text),\n                            subtitle = stringResource(Res.string.scroll_long_text_description),\n                            smallSubtitle = true,\n                            switch = (scrollLongText to { viewModel.setTitleMarquee(it) }),\n                        )\n"
-        new = anchor + "                        SettingItem(\n                            title = stringResource(Res.string.use_system_font),\n                            subtitle = stringResource(Res.string.use_system_font_description),\n                            smallSubtitle = true,\n                            switch = (useSystemFont to { viewModel.setSystemFont(it) }),\n                        )\n"
+        anchor = """                    SettingItem(
+                        title = stringResource(Res.string.scroll_long_text),
+                        subtitle = stringResource(Res.string.scroll_long_text_description),
+                        smallSubtitle = true,
+                        switch = (scrollLongText to { viewModel.setTitleMarquee(it) }),
+                    )"""
+        new = anchor + """
+                    SettingItem(
+                        title = stringResource(Res.string.use_system_font),
+                        subtitle = stringResource(Res.string.use_system_font_description),
+                        smallSubtitle = true,
+                        switch = (useSystemFont to { viewModel.setSystemFont(it) }),
+                    )"""
         source = once(source, anchor, new, "system-font settings row")
     return source
 
