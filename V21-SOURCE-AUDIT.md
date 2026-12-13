@@ -103,7 +103,7 @@ The official 2.7-to-2.8 comparison shows relevant changes in `LyricsView.kt`, `L
 ## Additional V21 source integrations
 
 - Home playlist shelf: loads the signed-in user's YouTube Music library and places it before recommendation shelves. Playlist navigation marks these as the user's own playlists; no playlist order mutation is performed.
-- Liquid Glass: added a shared glass alert-dialog surface for Home, Settings and music sheets; converted the full-screen Queue sheet to the adaptive sheet surface; added glass to the Home account dropdown and SearchBar. Existing bottom navigation, mini-player, detail-screen surfaces, Clear/Tinted slider and SimpCloud tint setting are retained. Coverage is improved but not yet complete across every eligible component.
+- Liquid Glass: added a shared glass alert-dialog surface for Home, Settings and music sheets; converted the full-screen Info and Queue sheets to the adaptive sheet surface; added glass to every Settings group, the Home account dropdown and SearchBar. Existing bottom navigation, mini-player, detail-screen surfaces, Clear/Tinted slider and SimpCloud tint setting are retained. Coverage is improved but not yet complete across every eligible component.
 - Lyrics: ported official 2.8 common expect plus Android, Desktop and iOS actual bidi direction helpers, replacing Java Bidi usage from commonMain while preserving the custom lyric rendering.
 - Playback: ported official YouTube Liked pending-state handling and animated feedback to Spotify and M3 player styles. Requests are tracked by video id to prevent a pending indicator leaking across track changes.
 - Insights: added current and longest listening streak summaries to the listening-year calendar alongside the calendar and milestone cards.
