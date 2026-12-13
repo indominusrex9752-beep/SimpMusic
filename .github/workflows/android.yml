@@ -232,11 +232,20 @@ jobs:
           # above rather than requiring an implementation detail that is absent.
 
           settings_sync = read("androidApp/src/main/java/com/maxrave/simpmusic/cloudsync/CloudSyncSettingsSync.kt")
-          for key in ('"title_marquee"', '"animated_lyrics_background"', '"lyrics_background_pulse"'):
+          for key in ('"title_marquee"', '"animated_lyrics_background"', '"lyrics_background_pulse"', '"system_font"'):
               if key not in settings_sync:
                   raise SystemExit(f"New non-AI setting is not included in cloud sync: {key}")
           if '"ai_provider"' in settings_sync or '"custom_model_id"' in settings_sync:
               raise SystemExit("AI-provider settings were incorrectly added to cloud sync.")
+          theme = read("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/theme/Theme.kt")
+          typo = read("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/theme/Typo.kt")
+          settings_ui = read("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/SettingScreen.kt")
+          if "CompositionLocalProvider(LocalSystemFont provides systemFont)" not in theme:
+              raise SystemExit("System-font provider must wrap MaterialExpressiveTheme.")
+          if "LocalSystemFont.current" not in typo or "poppinsFontFamily()" not in typo:
+              raise SystemExit("System-font typography selection is incomplete.")
+          if "viewModel.setSystemFont(it)" not in settings_ui:
+              raise SystemExit("System-font setting is not exposed in Settings.")
 
           settings_vm = read("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/SettingsViewModel.kt")
           for marker in ("val titleMarquee: StateFlow<Boolean>", "val animatedLyricsBackground: StateFlow<Boolean>", "val lyricsBackgroundPulse: StateFlow<Boolean>", "fun setTitleMarquee(", "fun setAnimatedLyricsBackground(", "fun setLyricsBackgroundPulse(", "ANIMATED_LYRICS_BACKGROUND_KEY", "LYRICS_BACKGROUND_PULSE_KEY"):
