@@ -119,8 +119,8 @@ strings.write_text(xml)
 shared_vm = "composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/SharedViewModel.kt"
 replace_once(
     shared_vm,
-    "import com.maxrave.domain.utils.toTrack\n",
-    "import com.maxrave.domain.utils.toTrack\nimport com.maxrave.domain.utils.Telemetry\n",
+    "import com.maxrave.simpmusic.viewModel.LibraryViewModel\n",
+    "import com.maxrave.simpmusic.viewModel.LibraryViewModel\nimport com.maxrave.domain.utils.Telemetry\n",
     "Telemetry import",
 )
 replace_once(
