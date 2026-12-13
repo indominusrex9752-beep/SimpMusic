@@ -48,7 +48,7 @@ jobs:
       - name: Pin the V19 custom SimpCloud core
         run: |
           git submodule set-url core https://github.com/indominusrex9752-beep/core.git
-          CORE_SHA="e88b5393e4541f1ffc25555f9c2a1f1974d43c05"
+          CORE_SHA="82e998a87008bcdcf0c2f7f74b8812e0f84fb5e2"
           git -C core fetch origin refs/heads/Version-Upgrade-2.8
           git -C core fetch origin "$CORE_SHA"
           if [ "$(git -C core rev-parse --is-shallow-repository)" = "true" ]; then
