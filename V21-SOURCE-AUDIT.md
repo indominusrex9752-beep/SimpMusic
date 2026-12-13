@@ -7,7 +7,7 @@
 - Release name: `SimpMusic Debug Apk V21 (Ultimate SimpMusic 2.8)`
 - Official reference: `maxrave-dev/SimpMusic`, release tag `v2.8.0`
 - Official comparison baseline: `v2.7.0...v2.8.0` (65 commits)
-- Custom core pinned by the current V20 workflow: `e1dae8b1bb7005474d800dff996fa48294efb6d8`
+- Custom core pinned by the current V21 workflow: `e88b5393e4541f1ffc25555f9c2a1f1974d43c05`
 
 ## Confirmed V21 decisions
 
@@ -35,7 +35,7 @@ This is a confirmed missing feature and a selected V21 integration. It must be m
 
 ### Telemetry and privacy controls
 
-The pinned custom core does not contain the official `UsageStatisticsRepository` interface/implementation. The V20 foundation also lacks the official `USAGE_STATISTICS_KEY`, `usageStatistics` state and `setUsageStatistics` setting flow. Official 2.8 adds a user-controlled usage-statistics switch, gated by telemetry availability. Integrate the opt-out control without changing crash-report behaviour or enabling any new collection by default beyond the official product semantics. Keep the control honest about what data is and is not sent.
+The custom core now contains the official telemetry sink abstraction, and the Android Sentry integration has a separate metrics sink. V21 adds a Settings switch for usage statistics and keeps crash reporting independent of that switch. Default PII transmission is disabled in the Android Sentry setup. The current event set is deliberately small (Home screen use and YouTube Liked feature use); the full official settings-reporting repository and broad usage taxonomy are not yet ported.
 
 ## Liquid Glass
 
@@ -99,6 +99,27 @@ The official 2.7-to-2.8 comparison shows relevant changes in `LyricsView.kt`, `L
 - The app repository contains the official 2.8 `ListeningCalendar.kt` component and a V21 overlay that adds calendar state/loading and portrait/landscape Insights sections after the custom Insights archive is applied.
 - The V21 workflow pins the core commit containing these additions and runs Python syntax validation for the overlay before applying it.
 - This integration has not yet been compiled or runtime-tested. It is source work only; no V21 build has been triggered.
+
+## Additional V21 source integrations
+
+- Home playlist shelf: loads the signed-in user's YouTube Music library and places it before recommendation shelves. Playlist navigation marks these as the user's own playlists; no playlist order mutation is performed.
+- Liquid Glass: added a shared glass alert-dialog surface for Home, Settings and music sheets; converted the full-screen Queue sheet to the adaptive sheet surface; added glass to the Home account dropdown and SearchBar. Existing bottom navigation, mini-player, detail-screen surfaces, Clear/Tinted slider and SimpCloud tint setting are retained. Coverage is improved but not yet complete across every eligible component.
+- Lyrics: ported official 2.8 common expect plus Android, Desktop and iOS actual bidi direction helpers, replacing Java Bidi usage from commonMain while preserving the custom lyric rendering.
+- Playback: ported official YouTube Liked pending-state handling and animated feedback to Spotify and M3 player styles. Requests are tracked by video id to prevent a pending indicator leaking across track changes.
+- Insights: added current and longest listening streak summaries to the listening-year calendar alongside the calendar and milestone cards.
+- Telemetry: added a user-facing usage-statistics switch. It controls metrics only; crash reports remain separate. The Android metrics sink disables Sentry default PII.
+
+These are source integrations only. They have not yet been compiled or runtime-tested.
+
+## Remaining selected work
+
+- Complete Liquid Glass coverage for every appropriate surface, including any remaining Settings, context-menu, sheet and dialog cases.
+- Finish official playback and queue refinements beyond YouTube Liked feedback and Queue glass.
+- Insights export, additional charts and richer artist/album breakdowns.
+- Audit and fix the V19 hybrid playlist editing path from Home, including large-playlist reliability.
+- Pause-on-mute, song-count timer, long-track resume and disliked-song filtering.
+- Performance, loading/error/empty-state, accessibility, battery, app-icon and Android 9/15 refinements.
+- SimpCloud remains unchanged unless a small, low-risk improvement is demonstrated.
 
 ## Build policy
 
