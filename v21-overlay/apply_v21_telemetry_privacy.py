@@ -75,7 +75,7 @@ replace_once(
 replace_once(
     settings_screen,
     "import simpmusic.composeapp.generated.resources.theme_mode_light\n",
-    "import simpmusic.composeapp.generated.resources.update_channel\n"
+    "import simpmusic.composeapp.generated.resources.theme_mode_light\n"
     "import simpmusic.composeapp.generated.resources.usage_statistics\n"
     "import simpmusic.composeapp.generated.resources.usage_statistics_description\n"
     "import com.maxrave.domain.utils.Telemetry\n",
