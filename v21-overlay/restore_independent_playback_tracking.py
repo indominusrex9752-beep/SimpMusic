@@ -34,6 +34,8 @@ old_percent_gate = """            if (percent < 0.2f) {
 if source.count(old_percent_gate) != 1:
     raise SystemExit(f"Expected exactly one 20-percent play gate, found {source.count(old_percent_gate)}")
 source = source.replace(old_percent_gate, "", 1)
+if "if (listenedSeconds < 30)" not in source:
+    raise SystemExit("The 30-second play threshold is missing from the playback recorder.")
 if "if (percent < 0.2f)" in source:
     raise SystemExit("The old 20-percent listening threshold remains in the playback recorder.")
 if "if (!trackingEnabled)" in source:
