@@ -107,6 +107,7 @@ import com.kmpalette.rememberDominantColorState
 import com.maxrave.common.CHART_SUPPORTED_COUNTRY
 import com.maxrave.common.Config
 import com.maxrave.domain.data.model.browse.album.Track
+import com.maxrave.domain.data.entities.PlaylistEntity
 import com.maxrave.domain.data.model.home.HomeItem
 import com.maxrave.domain.data.model.searchResult.playlists.PlaylistsResult
 import com.maxrave.domain.data.model.home.chart.Chart
@@ -306,6 +307,12 @@ fun HomeScreen(
             onDismiss = { homePlaylistMenu = null },
             playlistId = selectedPlaylist.browseId,
             playlistName = selectedPlaylist.title,
+            saveAs = PlaylistEntity(
+                id = selectedPlaylist.browseId,
+                title = selectedPlaylist.title,
+                author = selectedPlaylist.author,
+                thumbnails = selectedPlaylist.thumbnails.lastOrNull()?.url ?: "",
+            ),
             isPinnedOnHome = selectedPlaylist.browseId in pinnedYouTubePlaylistIds,
             onTogglePinOnHome = {
                 sharedViewModel.setYouTubePlaylistPinned(
