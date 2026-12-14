@@ -103,9 +103,6 @@ private fun analyticsCsv(
     state.topAlbums.data.orEmpty().forEachIndexed { index, (plays, album) ->
         row("album", index + 1, album.title, album.artistName?.joinToString(" & "), album.browseId, plays.playCount)
     }
-    state.listeningYear.data?.playsByDay?.toSortedMap()?.forEach { (day, plays) ->
-        row("daily", "", day, "", "", plays)
-    }
 }
 
 @Composable
@@ -113,4 +110,4 @@ private fun SectionHeader(""",
     "Insights CSV serializer",
 )
 path.write_text(source)
-print("Insights can now export the selected period, summary, top tracks/artists/albums and listening-year daily counts as CSV.")
+print("Insights can now export the selected period, summary, top tracks, artists and albums as CSV.")
