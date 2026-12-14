@@ -165,4 +165,8 @@ if continuation_new not in parser_source:
 parser_path.write_text(parser_source)
 
 path.write_text(source)
-print("Home playlist overlay applied (idempotently); non-playlist/video cards are filtered at the parser.")
+if "contentPadding = PaddingValues(top = with(LocalDensity.current) { topAppBarHeightPx.toDp() })" not in source:
+    raise SystemExit("Home playlist shelf is not inset beneath the overlay header.")
+if "import androidx.compose.foundation.layout.PaddingValues" not in source:
+    raise SystemExit("Home playlist top-inset import is missing.")
+print("Home playlist overlay applied and verified; top inset and non-playlist filtering are active.")
