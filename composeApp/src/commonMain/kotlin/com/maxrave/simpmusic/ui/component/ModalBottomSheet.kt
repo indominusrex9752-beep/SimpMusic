@@ -1411,9 +1411,9 @@ fun NowPlayingBottomSheet(
     youTubeDislike: YouTubeDislikeState? = null,
     /** Called with the videoId of the track this sheet shows. */
     onYouTubeDislike: (videoId: String) -> Unit = {},
+    dataStoreManager: DataStoreManager = koinInject<DataStoreManager>(),
     /** Home-only action: dismiss this recommendation without deleting it from the library. */
     onNotInterested: ((videoId: String, title: String) -> Unit)? = null,
-    dataStoreManager: DataStoreManager = koinInject<DataStoreManager>(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val coroutineScope = rememberCoroutineScope()
@@ -3121,11 +3121,11 @@ fun PlaylistBottomSheet(
     // Opened from outside the playlist page (a Home card, a list row): the row to show and save.
     // Null on the page itself, which has its own header and heart.
     saveAs: PlaylistEntity? = null,
+    localPlaylistRepository: LocalPlaylistRepository = koinInject(),
+    playlistRepository: PlaylistRepository = koinInject(),
     /** Optional Home-library pin action, kept in this existing glass playlist sheet. */
     isPinnedOnHome: Boolean = false,
     onTogglePinOnHome: (() -> Unit)? = null,
-    localPlaylistRepository: LocalPlaylistRepository = koinInject(),
-    playlistRepository: PlaylistRepository = koinInject(),
 ) {
     val coroutineScope = rememberCoroutineScope()
     var isSavedToLocal by remember { mutableStateOf(false) }
