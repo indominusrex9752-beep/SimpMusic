@@ -23,6 +23,19 @@ if count != 1:
     raise SystemExit(f"Expected exactly one V21 playback tracking gate, found {count}; refusing an unsafe edit.")
 
 source = source.replace(old, new, 1)
+
+# V21 Insights and SimpCloud count a play after 30 seconds, not after 20% of track
+# duration. The latter made long tracks require far more than the agreed threshold.
+old_percent_gate = """            if (percent < 0.2f) {
+                Logger.d(TAG, "Not enough listening time for ${song.title}, skipping tracking")
+                return@launch
+            }
+"""
+if source.count(old_percent_gate) != 1:
+    raise SystemExit(f"Expected exactly one 20-percent play gate, found {source.count(old_percent_gate)}")
+source = source.replace(old_percent_gate, "", 1)
+if "if (percent < 0.2f)" in source:
+    raise SystemExit("The old 20-percent listening threshold remains in the playback recorder.")
 if "if (!trackingEnabled)" in source:
     raise SystemExit("A localTrackingEnabled early-return gate remains in the playback recorder.")
 if "Recording playback event for local Insights/SimpCloud" not in source:
