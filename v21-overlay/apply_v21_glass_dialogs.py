@@ -106,4 +106,4 @@ for path, import_anchor in targets:
     if path.name == "ModalBottomSheet.kt":
         source = source.replace("LiquidGlassDialogSurface(", "Surface(")
     path.write_text(source)
-print("Dialogs use standard Material surfaces; no dialog or update alert receives Liquid Glass.")
+print("Settings dialogs retain standard Material styling; unrelated dialogs remain unchanged.")
