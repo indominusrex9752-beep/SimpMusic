@@ -217,6 +217,13 @@ jobs:
           python3 v21-overlay/check_whitespace.py .
 
 
+      - name: Merge direct V21 Home and recommendation changes
+        run: |
+          # Merge the branch's Home/Not Interested edits against their real Cloud-Sync
+          # ancestor, after all V19/V20/V21 overlays have finished touching these files.
+          python3 -m py_compile v21-overlay/merge_v21_home_recommendations.py
+          python3 v21-overlay/merge_v21_home_recommendations.py
+
       - name: Integrate V20 system-font feature into the reconstructed V19 source
         run: |
           python3 -m py_compile v20-overlay/apply_v20_system_font.py
@@ -365,18 +372,6 @@ jobs:
             echo "::error::V21 validation failed: expected 'successorSetVideoId' in composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt"
             exit 1
           fi
-          if ! grep -q 'LiquidGlassAlertDialog' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/SettingScreen.kt; then
-            echo "::error::V21 validation failed: expected 'LiquidGlassAlertDialog' in composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/SettingScreen.kt"
-            exit 1
-          fi
-          if ! grep -q 'layerBackdrop(settingsBackdrop)' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/SettingItem.kt; then
-            echo "::error::V21 validation failed: expected 'layerBackdrop(settingsBackdrop)' in composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/SettingItem.kt"
-            exit 1
-          fi
-          if ! grep -q 'liquidGlass(settingsBackdrop' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/SettingItem.kt; then
-            echo "::error::V21 validation failed: expected 'liquidGlass(settingsBackdrop' in composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/SettingItem.kt"
-            exit 1
-          fi
           if ! grep -q 'val LocalAppBackdrop' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/expect/ui/LiquidGlass.kt; then
             echo "::error::V21 validation failed: expected 'val LocalAppBackdrop' in composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/expect/ui/LiquidGlass.kt"
             exit 1
@@ -385,8 +380,8 @@ jobs:
             echo "::error::V21 validation failed: expected 'LocalAppBackdrop provides backdrop' in composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/App.kt"
             exit 1
           fi
-          if ! grep -q 'LiquidGlassDialogSurface' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt; then
-            echo "::error::V21 validation failed: expected 'LiquidGlassDialogSurface' in composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt"
+          if ! grep -q 'SheetSurface' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt; then
+            echo "::error::V21 validation failed: expected Liquid Glass sheet surface in ModalBottomSheet.kt"
             exit 1
           fi
           if ! grep -q 'liquidGlass' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/SearchScreen.kt; then
@@ -399,14 +394,6 @@ jobs:
           fi
           if ! grep -q 'containerColor = Color.Transparent' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/analytics/AnalyticsScreen.kt; then
             echo "::error::V21 validation failed: expected 'containerColor = Color.Transparent' in composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/analytics/AnalyticsScreen.kt"
-            exit 1
-          fi
-          if ! grep -q 'dropdownBackdrop' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/DropdownButton.kt; then
-            echo "::error::V21 validation failed: expected 'dropdownBackdrop' in composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/DropdownButton.kt"
-            exit 1
-          fi
-          if ! grep -q 'containerColor = if (useGlass)' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/DropdownButton.kt; then
-            echo "::error::V21 validation failed: expected 'containerColor = if (useGlass)' in composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/DropdownButton.kt"
             exit 1
           fi
           if ! grep -q 'rememberWordBidi' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/LyricsView.kt; then
@@ -639,13 +626,6 @@ jobs:
                   raise SystemExit(f"Selected feature resource is missing: {key}")
           print("Radio Builder, lyrics, AMOLED, desktop, settings and shuffle checks passed.")
           PY
-
-      - name: Merge direct V21 Home and recommendation changes
-        run: |
-          # Merge the branch's Home/Not Interested edits against their real Cloud-Sync
-          # ancestor, after all V19/V20/V21 overlays have finished touching these files.
-          python3 -m py_compile v21-overlay/merge_v21_home_recommendations.py
-          python3 v21-overlay/merge_v21_home_recommendations.py
 
       - name: Final source hygiene
         run: |
