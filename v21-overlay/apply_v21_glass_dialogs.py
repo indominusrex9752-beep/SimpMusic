@@ -117,7 +117,7 @@ for path, import_anchor in targets:
     source = source.replace("import androidx.compose.material3.AlertDialog\n", "")
     if import_anchor is not None and "import com.maxrave.simpmusic.ui.component.LiquidGlassAlertDialog\n" not in source:
         source = source.replace(import_anchor, import_anchor + "import com.maxrave.simpmusic.ui.component.LiquidGlassAlertDialog\n", 1)
-    source = re.sub(r"(?<![A-Za-z0-9_])AlertDialog\\(", "LiquidGlassAlertDialog(", source)
+    source = re.sub(r"(?<![A-Za-z0-9_])AlertDialog\(", "LiquidGlassAlertDialog(", source)
     if path.name == "SettingScreen.kt":
         source = source.replace("import com.maxrave.simpmusic.ui.component.LiquidGlassDialogSurface\n", "")
         source = source.replace("LiquidGlassDialogSurface(", "Surface(")
