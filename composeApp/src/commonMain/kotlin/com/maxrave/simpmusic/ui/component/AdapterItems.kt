@@ -148,9 +148,9 @@ import simpmusic.composeapp.generated.resources.you
 @Composable
 fun HomeItem(
     homeViewModel: HomeViewModel = koinViewModel(),
-    sharedViewModel: SharedViewModel = koinInject(),
     navController: NavController,
     data: HomeItem,
+    sharedViewModel: SharedViewModel = koinInject(),
 ) {
     val notInterestedItems by sharedViewModel.getNotInterestedItems().collectAsState(initial = emptyList())
     val excludedRecommendationIds = remember(notInterestedItems) { notInterestedItems.map { it.id }.toSet() }
