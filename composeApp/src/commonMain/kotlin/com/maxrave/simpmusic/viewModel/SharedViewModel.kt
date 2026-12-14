@@ -139,6 +139,7 @@ data class NotInterestedItem(
 )
 
 private const val NOT_INTERESTED_ITEMS_KEY = "v21_not_interested_items"
+private const val PINNED_YOUTUBE_PLAYLISTS_KEY = "v21_pinned_youtube_playlists"
 
 // DataStore key for the kotlin-footguns star prompt. Cleared on every version bump,
 // so the ask comes back after an update - same policy as OPEN_APP_TIME.
@@ -776,6 +777,20 @@ class SharedViewModel(
                 NOT_INTERESTED_ITEMS_KEY,
                 updated.joinToString("\n") { "${it.id}\t${it.kind}\t${it.title}" },
             )
+        }
+    }
+
+    fun getPinnedYouTubePlaylistIds(): Flow<List<String>> =
+        dataStoreManager.getString(PINNED_YOUTUBE_PLAYLISTS_KEY)
+            .map { stored -> stored.lineSequence().filter { it.isNotBlank() }.distinct().toList() }
+            .distinctUntilChanged()
+
+    fun setYouTubePlaylistPinned(id: String, pinned: Boolean) {
+        if (id.isBlank()) return
+        viewModelScope.launch {
+            val current = getPinnedYouTubePlaylistIds().first()
+            val updated = if (pinned) current.filterNot { it == id } + id else current.filterNot { it == id }
+            dataStoreManager.putString(PINNED_YOUTUBE_PLAYLISTS_KEY, updated.joinToString("\n"))
         }
     }
 
