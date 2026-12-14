@@ -172,6 +172,7 @@ fun HomeItem(
         }
     }
     var bottomSheetShow by remember { mutableStateOf(false) }
+    var longPressedSongRecommendation by remember { mutableStateOf(true) }
 
     val lazyListState = rememberLazyListState()
     val snapperFlingBehavior = rememberSnapFlingBehavior(SnapLayoutInfoProvider(lazyListState = lazyListState))
@@ -183,8 +184,10 @@ fun HomeItem(
             onDismiss = { bottomSheetShow = false },
             song = track?.toSongEntity(),
             navController = navController,
-            onNotInterested = { videoId, title ->
-                sharedViewModel.addNotInterestedItem(videoId, title, "song")
+            onNotInterested = if (longPressedSongRecommendation) {
+                { videoId, title -> sharedViewModel.addNotInterestedItem(videoId, title, "song") }
+            } else {
+                null
             },
         )
     }
@@ -203,6 +206,8 @@ fun HomeItem(
                         navController = navController,
                         viewModel = homeViewModel,
                         onLongClick = {
+                            longPressedSongRecommendation =
+                                it.thumbnails.firstOrNull()?.width == it.thumbnails.firstOrNull()?.height
                             track = it.toTrack()
                             bottomSheetShow = true
                         },
