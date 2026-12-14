@@ -289,13 +289,22 @@ jobs:
               elif count != 0 or source.count(new_annotation) != 1:
                   raise SystemExit(f"Could not safely apply Material3 Expressive opt-in to {function}.")
 
+          file_opt_in = "@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class, androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)\\n"
+          package_line = "package com.maxrave.simpmusic.ui.component"
+          if source.count(package_line) != 1:
+              raise SystemExit("Could not uniquely locate the ModalBottomSheet package declaration.")
+          if not source.startswith(file_opt_in):
+              source = source.replace(package_line, file_opt_in + package_line, 1)
+
           path.write_text(source)
           verified = path.read_text()
           if verified.count("@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)") != 2:
-              raise SystemExit("Material3 Expressive opt-in verification failed.")
+              raise SystemExit("Material3 Expressive function opt-in verification failed.")
           if import_line not in verified:
               raise SystemExit("Material3 Expressive opt-in import is missing.")
-          print("Sleep-timer overload and Material3 Expressive opt-ins applied after all source overlays.")
+          if not verified.startswith(file_opt_in):
+              raise SystemExit("File-level Material3 opt-in verification failed.")
+          print("Sleep-timer overload and file-level Material3 opt-ins applied after all source overlays.")
           PY
           grep -q 'moveNewYouTubePlaylistEntriesFirst' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt
           grep -q 'previousTracks.size < loadedSnapshot.trackCount' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt
