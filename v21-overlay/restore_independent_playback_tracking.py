@@ -49,4 +49,20 @@ if "Recording playback event for local Insights/SimpCloud" not in source:
     raise SystemExit("Independent SimpCloud playback tracking marker is missing.")
 
 path.write_text(source)
-print("Restored V20-independent playback-event recording for Insights and SimpCloud.")
+
+# Keep the latest persisted-playback signal available to the Android upload observer.
+# The launch sync already performs a catch-up, and replay=1 closes the small race where
+# a playback event is committed just before the application collector starts observing.
+signal_path = Path("core/data/src/commonMain/kotlin/com/maxrave/data/librarysync/PlaybackSyncSignal.kt")
+signal_source = signal_path.read_text()
+old_signal = "private val mutableEvents = MutableSharedFlow<Unit>(extraBufferCapacity = 1)"
+new_signal = "private val mutableEvents = MutableSharedFlow<Unit>(replay = 1, extraBufferCapacity = 1)"
+if new_signal not in signal_source:
+    if signal_source.count(old_signal) != 1:
+        raise SystemExit("Could not uniquely locate PlaybackSyncSignal buffer declaration.")
+    signal_source = signal_source.replace(old_signal, new_signal, 1)
+signal_path.write_text(signal_source)
+if new_signal not in signal_path.read_text():
+    raise SystemExit("PlaybackSyncSignal replay buffer verification failed.")
+
+print("Restored V20-independent playback-event recording and reliable SimpCloud upload signaling.")
