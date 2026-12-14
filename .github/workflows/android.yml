@@ -54,6 +54,7 @@ jobs:
           git show origin/Version-Upgrade-2.8:v21-overlay/apply_v21_playback_settings.py > v21-overlay/apply_v21_playback_settings.py
           git show origin/Version-Upgrade-2.8:v21-overlay/Crashlytics.telemetry.kt > v21-overlay/Crashlytics.telemetry.kt
           git show origin/Version-Upgrade-2.8:v21-overlay/check_whitespace.py > v21-overlay/check_whitespace.py
+          git show origin/Version-Upgrade-2.8:v21-overlay/restore_independent_playback_tracking.py > v21-overlay/restore_independent_playback_tracking.py
 
       - name: Pin the V19 custom SimpCloud core
         run: |
