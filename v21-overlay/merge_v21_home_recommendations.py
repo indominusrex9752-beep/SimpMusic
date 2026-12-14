@@ -37,7 +37,7 @@ for relative in FILES:
 # file creates broad conflicts. Port only the small Not Interested settings section.
 settings = Path(FILES[1])
 source = settings.read_text()
-state_anchor = "    val coroutineScope = rememberCoroutineScope()\n"
+state_anchor = "    val uriHandler = LocalUriHandler.current\n    val coroutineScope = rememberCoroutineScope()\n"
 state_line = "    val notInterestedItems by sharedViewModel.getNotInterestedItems().collectAsStateWithLifecycle(initialValue = emptyList())\n"
 if state_line not in source:
     if source.count(state_anchor) != 1:
