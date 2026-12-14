@@ -163,7 +163,8 @@ fun HomeItem(
                     } else {
                         content.videoId !in excludedRecommendationIds
                     }
-                !content.browseId.isNullOrBlank() &&
+                content.playlistId.isNullOrBlank() &&
+                    !content.browseId.isNullOrBlank() &&
                     !content.browseId.startsWith("UC") &&
                     !content.browseId.startsWith("MPSP") ->
                     content.browseId !in excludedRecommendationIds
