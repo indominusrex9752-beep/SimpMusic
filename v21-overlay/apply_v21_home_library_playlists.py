@@ -28,24 +28,27 @@ replace_once(
     "import com.maxrave.simpmusic.viewModel.HomeViewModel\n" + home_extra_imports,
     "HomeScreen LibraryViewModel import",
 )
-replace_once(
-    "import simpmusic.composeapp.generated.resources.top_artists\n",
-    "import simpmusic.composeapp.generated.resources.top_artists\n"
-    "import simpmusic.composeapp.generated.resources.your_youtube_playlists\n",
-    "HomeScreen playlist title resource",
-)
-replace_once(
-    "    val coroutineScope = rememberCoroutineScope()\n",
-    "    val coroutineScope = rememberCoroutineScope()\n"
-    "    val libraryViewModel: LibraryViewModel = koinViewModel()\n"
-    "    val youTubeLibraryPlaylists by libraryViewModel.youTubePlaylist.collectAsStateWithLifecycle()\n"
-    "    LaunchedEffect(libraryViewModel) { libraryViewModel.getYouTubePlaylist() }\n",
-    "HomeScreen YouTube library state",
-)
-replace_once(
-    "                    ) {\n"
-    "                        itemsIndexed(homeShelves, key = { _, item ->\n",
-    """                    ) {
+if "import simpmusic.composeapp.generated.resources.your_youtube_playlists" not in source:
+    replace_once(
+        "import simpmusic.composeapp.generated.resources.top_artists\\n",
+        "import simpmusic.composeapp.generated.resources.top_artists\\n"
+        "import simpmusic.composeapp.generated.resources.your_youtube_playlists\\n",
+        "HomeScreen playlist title resource",
+    )
+if "val libraryViewModel: LibraryViewModel" not in source:
+    replace_once(
+        "    val coroutineScope = rememberCoroutineScope()\\n",
+        "    val coroutineScope = rememberCoroutineScope()\\n"
+        "    val libraryViewModel: LibraryViewModel = koinViewModel()\\n"
+        "    val youTubeLibraryPlaylists by libraryViewModel.youTubePlaylist.collectAsStateWithLifecycle()\\n"
+        "    LaunchedEffect(libraryViewModel) { libraryViewModel.getYouTubePlaylist() }\\n",
+        "HomeScreen YouTube library state",
+    )
+if 'item(key = "youtube_library_playlists")' not in source:
+    replace_once(
+        "                    ) {\\n"
+        "                        itemsIndexed(homeShelves, key = { _, item ->\\n",
+        \"\"\"                    ) {
                         if (!youTubeLibraryPlaylists.data.isNullOrEmpty()) {
                             item(key = "youtube_library_playlists") {
                                 Column(modifier = Modifier.fillMaxWidth()) {
@@ -81,9 +84,9 @@ replace_once(
                             }
                         }
                         itemsIndexed(homeShelves, key = { _, item ->
-""",
-    "HomeScreen first YouTube playlist shelf",
-)
+\"\"\",
+        "HomeScreen first YouTube playlist shelf",
+    )
 
 replace_once(
     "private fun HomeAccountButton(\n    accountName: String?,\n    thumbnailUrl: String?,\n    navController: NavController,\n) {\n    var menuOpen by remember { mutableStateOf(false) }\n",
