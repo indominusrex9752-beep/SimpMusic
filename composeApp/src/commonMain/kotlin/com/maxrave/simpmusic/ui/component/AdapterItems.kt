@@ -39,6 +39,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
@@ -49,6 +50,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -124,9 +126,11 @@ import com.maxrave.simpmusic.ui.theme.ArtworkShape
 import com.maxrave.simpmusic.ui.theme.LocalForceDarkText
 import com.maxrave.simpmusic.ui.theme.typo
 import com.maxrave.simpmusic.viewModel.HomeViewModel
+import com.maxrave.simpmusic.viewModel.SharedViewModel
 import com.maxrave.simpmusic.viewModel.base.BaseViewModel
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import simpmusic.composeapp.generated.resources.Res
 import simpmusic.composeapp.generated.resources.album
@@ -144,9 +148,24 @@ import simpmusic.composeapp.generated.resources.you
 @Composable
 fun HomeItem(
     homeViewModel: HomeViewModel = koinViewModel(),
+    sharedViewModel: SharedViewModel = koinInject(),
     navController: NavController,
     data: HomeItem,
 ) {
+    val notInterestedItems by sharedViewModel.getNotInterestedItems().collectAsState(initial = emptyList())
+    val excludedRecommendationIds = remember(notInterestedItems) { notInterestedItems.map { it.id }.toSet() }
+    val visibleContents = remember(data.contents, excludedRecommendationIds) {
+        data.contents.filter { content ->
+            content == null || when {
+                !content.videoId.isNullOrBlank() -> content.videoId !in excludedRecommendationIds
+                !content.browseId.isNullOrBlank() &&
+                    !content.browseId.startsWith("UC") &&
+                    !content.browseId.startsWith("MPSP") ->
+                    content.browseId !in excludedRecommendationIds
+                else -> true
+            }
+        }
+    }
     var bottomSheetShow by remember { mutableStateOf(false) }
 
     val lazyListState = rememberLazyListState()
@@ -159,6 +178,9 @@ fun HomeItem(
             onDismiss = { bottomSheetShow = false },
             song = track?.toSongEntity(),
             navController = navController,
+            onNotInterested = { videoId, title ->
+                sharedViewModel.addNotInterestedItem(videoId, title, "song")
+            },
         )
     }
 
@@ -169,7 +191,7 @@ fun HomeItem(
             state = lazyListState,
             flingBehavior = snapperFlingBehavior,
         ) {
-            items(data.contents) { temp ->
+            items(visibleContents) { temp ->
                 if (temp != null) {
                     HomeContentCard(
                         temp = temp,
@@ -178,6 +200,9 @@ fun HomeItem(
                         onLongClick = {
                             track = it.toTrack()
                             bottomSheetShow = true
+                        },
+                        onNotInterested = { id, title, kind ->
+                            sharedViewModel.addNotInterestedItem(id, title, kind)
                         },
                     )
                 }
@@ -329,6 +354,7 @@ fun HomeContentCard(
     navController: NavController,
     viewModel: BaseViewModel,
     onLongClick: (Content) -> Unit,
+    onNotInterested: (id: String, title: String, kind: String) -> Unit = { _, _, _ -> },
     // Every card fills its grid cell, as on the "More" page; Home's rows keep the fixed sizes.
     fillMaxWidth: Boolean = false,
 ) {
@@ -396,13 +422,38 @@ fun HomeContentCard(
                 )
             }, data = temp, fillMaxWidth = fillMaxWidth, onPlay = temp.hoverPlay(viewModel))
         } else {
-            HomeItemContentPlaylist(onClick = {
-                navController.navigate(
-                    AlbumDestination(
-                        browseId = browseId,
-                    ),
+            var showAlbumMenu by remember { mutableStateOf(false) }
+            HomeItemContentPlaylist(
+                onClick = {
+                    navController.navigate(
+                        AlbumDestination(
+                            browseId = browseId,
+                        ),
+                    )
+                },
+                onLongClick = { showAlbumMenu = true },
+                data = temp,
+                fillMaxWidth = fillMaxWidth,
+                onPlay = temp.hoverPlay(viewModel),
+            )
+            if (showAlbumMenu) {
+                AlertDialog(
+                    onDismissRequest = { showAlbumMenu = false },
+                    title = { Text("Album options") },
+                    text = { Text("Hide this album from Home recommendations? It will remain in your library.") },
+                    confirmButton = {
+                        TextButton(
+                            onClick = {
+                                showAlbumMenu = false
+                                onNotInterested(browseId, temp.title, "album")
+                            },
+                        ) { Text("Not interested") }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { showAlbumMenu = false }) { Text("Cancel") }
+                    },
                 )
-            }, data = temp, fillMaxWidth = fillMaxWidth, onPlay = temp.hoverPlay(viewModel))
+            }
         }
     } else if (temp.thumbnails.firstOrNull()?.width != temp.thumbnails.firstOrNull()?.height) {
         HomeItemVideo(
