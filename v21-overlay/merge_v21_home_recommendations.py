@@ -16,7 +16,7 @@ def git_show(ref, path):
     return subprocess.run(["git", "show", f"{ref}:{path}"], check=True, text=True, capture_output=True).stdout
 
 for relative in FILES:
-    if relative.endswith("/SettingScreen.kt"):
+    if relative.endswith("/SettingScreen.kt") or relative.endswith("/ModalBottomSheet.kt"):
         continue
     target = Path(relative)
     current = target.read_text()
@@ -69,6 +69,79 @@ if 'item(key = "not_interested")' not in source:
         raise SystemExit("Could not uniquely locate the listening-history settings section.")
     source = source.replace(section_anchor, section + section_anchor, 1)
 settings.write_text(source)
+
+# ModalBottomSheet also contains unrelated V20 glass and playback changes. Port
+# only the Home playlist pin and Not Interested callbacks into the reconstructed file.
+sheet = Path(FILES[3])
+source = sheet.read_text()
+def replace_once(old, new, description):
+    global source
+    count = source.count(old)
+    if count == 1:
+        source = source.replace(old, new, 1)
+    elif count != 0:
+        raise SystemExit(f"Expected one {description} anchor, found {count}.")
+
+playlist_import = "import com.maxrave.domain.data.entities.PlaylistEntity\\n"
+entity_anchor = "import com.maxrave.domain.data.entities.LocalPlaylistEntity\\n"
+if playlist_import not in source:
+    replace_once(entity_anchor, entity_anchor + playlist_import, "PlaylistEntity import")
+
+playlist_signature = """    onAddToQueue: (() -> Unit)? = null,
+    localPlaylistRepository: LocalPlaylistRepository = koinInject(),
+) {"""
+playlist_signature_new = """    onAddToQueue: (() -> Unit)? = null,
+    saveAs: PlaylistEntity? = null,
+    localPlaylistRepository: LocalPlaylistRepository = koinInject(),
+    isPinnedOnHome: Boolean = false,
+    onTogglePinOnHome: (() -> Unit)? = null,
+) {"""
+if "onTogglePinOnHome" not in source:
+    replace_once(playlist_signature, playlist_signature_new, "PlaylistBottomSheet parameter")
+pin_anchor = """                if (isYourYouTubePlaylist) {
+                    ActionButton(icon = SimpIcons.Edit, text = Res.string.edit_title) {"""
+pin_block = """                if (onTogglePinOnHome != null) {
+                    ActionButton(
+                        icon = SimpIcons.PushPin,
+                        text = null,
+                        textString = if (isPinnedOnHome) "Unpin from Home" else "Pin to Home",
+                    ) {
+                        onTogglePinOnHome.invoke()
+                        hideModalBottomSheet()
+                    }
+                }
+"""
+if "textString = if (isPinnedOnHome)" not in source:
+    replace_once(pin_anchor, pin_block + pin_anchor, "playlist pin action")
+
+now_signature = """    onYouTubeDislike: (videoId: String) -> Unit = {},
+    dataStoreManager: DataStoreManager = koinInject<DataStoreManager>(),
+) {"""
+now_signature_new = """    onYouTubeDislike: (videoId: String) -> Unit = {},
+    dataStoreManager: DataStoreManager = koinInject<DataStoreManager>(),
+    onNotInterested: ((videoId: String, title: String) -> Unit)? = null,
+) {"""
+if "onNotInterested:" not in source:
+    replace_once(now_signature, now_signature_new, "NowPlayingBottomSheet parameter")
+not_interested_anchor = """                    CheckBoxActionButton(
+                        defaultChecked = uiState.songUIState.liked,"""
+not_interested_block = """                    if (onNotInterested != null) {
+                        ActionButton(
+                            icon = SimpIcons.ThumbDownOutline,
+                            text = null,
+                            textString = "Not interested",
+                        ) {
+                            val videoId = uiState.songUIState.videoId
+                            if (videoId.isNotBlank()) {
+                                hideModalBottomSheet()
+                                onNotInterested.invoke(videoId, uiState.songUIState.title)
+                            }
+                        }
+                    }
+"""
+if "textString = \"Not interested\"" not in source:
+    replace_once(not_interested_anchor, not_interested_block + not_interested_anchor, "Not Interested action")
+sheet.write_text(source)
 
 checks = {
     FILES[0]: ("setYouTubePlaylistPinned",),
