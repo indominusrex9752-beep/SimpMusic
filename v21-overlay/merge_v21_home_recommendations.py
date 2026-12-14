@@ -43,7 +43,7 @@ if state_line not in source:
     if source.count(state_anchor) != 1:
         raise SystemExit("Could not uniquely locate SettingScreen state insertion point.")
     source = source.replace(state_anchor, state_anchor + state_line, 1)
-expanded_state = "    var showNotInterestedItems by rememberSaveable { mutableStateOf(false) }\\n"
+expanded_state = "    var showNotInterestedItems by rememberSaveable { mutableStateOf(false) }\n"
 if expanded_state not in source:
     if source.count(state_line) != 1:
         raise SystemExit("Could not uniquely locate Not Interested expansion state insertion point.")
