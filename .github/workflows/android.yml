@@ -262,8 +262,8 @@ jobs:
           source = path.read_text()
           # Avoid Kotlin/Native JVM name collisions from local Preset data classes
           # surviving the sleep-timer function replacement. Use standard Pair values.
-          source = re.sub(r"(?m)^\\s*data class Preset\\(\\s*val label: String,\\s*val minutes: Int,?\\s*\\)\\s*\\n", "", source)
-          source = re.sub(r"(?m)^\\s*data class Preset\\(val label: String, val minutes: Int\\)\\s*\\n", "", source)
+          source = re.sub(r"(?m)^\s*data class Preset\(\s*val label: String,\s*val minutes: Int,?\s*\)\s*\n", "", source)
+          source = re.sub(r"(?m)^\s*data class Preset\(\s*val label: String,\s*val minutes: Int,?\s*\)\s*\n", "", source)
           source = re.sub(r'Preset\("([^"]+)",\s*(\d+)\)', r'"\1" to \2', source)
           source = source.replace("preset.minutes", "preset.second").replace("preset.label", "preset.first")
           if "data class Preset" in source or "Preset(" in source:
