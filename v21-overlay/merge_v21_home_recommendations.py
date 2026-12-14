@@ -102,13 +102,13 @@ if function_start < 0 or signature_end < 0:
 signature = source[function_start:signature_end]
 missing_parameters = []
 if "isPinnedOnHome:" not in signature:
-    missing_parameters.append("    isPinnedOnHome: Boolean = false,\\n")
+    missing_parameters.append("    isPinnedOnHome: Boolean = false,\n")
 if "onTogglePinOnHome:" not in signature:
-    missing_parameters.append("    onTogglePinOnHome: (() -> Unit)? = null,\\n")
+    missing_parameters.append("    onTogglePinOnHome: (() -> Unit)? = null,\n")
 if "saveAs:" not in signature and "saveAs =" in Path(FILES[0]).read_text():
-    missing_parameters.append("    saveAs: PlaylistEntity? = null,\\n")
+    missing_parameters.append("    saveAs: PlaylistEntity? = null,\n")
 if missing_parameters:
-    source = source[:signature_end] + "\\n" + "".join(missing_parameters) + source[signature_end:]
+    source = source[:signature_end] + "\n" + "".join(missing_parameters) + source[signature_end:]
 signature_end = source.find(") {", function_start)
 signature = source[function_start:signature_end]
 for required in ("isPinnedOnHome:", "onTogglePinOnHome:"):
@@ -163,8 +163,8 @@ sheet.write_text(source)
 # prefix checks, so Kotlin can smart-cast it safely.
 adapter = Path(FILES[2])
 source = adapter.read_text()
-filter_anchor = "        data.contents.filter { content ->\\n            content == null || when {"
-filter_replacement = "        data.contents.filter { content ->\\n            val stableBrowseId = content?.browseId\\n            content == null || when {"
+filter_anchor = "        data.contents.filter { content ->\n            content == null || when {"
+filter_replacement = "        data.contents.filter { content ->\n            val stableBrowseId = content?.browseId\n            content == null || when {"
 if filter_anchor in source:
     source = source.replace(filter_anchor, filter_replacement, 1)
 old_filter = '''!content.browseId.isNullOrBlank() &&
