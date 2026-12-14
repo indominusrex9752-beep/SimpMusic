@@ -127,5 +127,22 @@ if "Modifier.liquidGlass(homeBackdrop" not in source:
         "Home account dropdown glass",
     )
 
+# The library endpoint is a grid of MusicTwoRowItemRenderer cards. Keep only actual
+# music-playlist cards here; this excludes video cards, albums, artists and podcasts before
+# they ever reach Home's playlist shelf.
+parser_path = Path("core/data/src/commonMain/kotlin/com/maxrave/data/parser/LibraryPlaylistParser.kt")
+parser_source = parser_path.read_text()
+parser_old = "if (it.navigationEndpoint?.browseEndpoint?.browseId != null) {"
+parser_new = "if (it.isPlaylist && it.navigationEndpoint?.browseEndpoint?.browseId != null) {"
+if parser_source.count(parser_old) != 1:
+    raise SystemExit(f"Library playlist parser first-page anchor count: {parser_source.count(parser_old)}")
+parser_source = parser_source.replace(parser_old, parser_new, 1)
+continuation_old = "internal fun parseNextLibraryPlaylist(input: List<MusicTwoRowItemRenderer>): List<PlaylistsResult> =\n    input.map {"
+continuation_new = "internal fun parseNextLibraryPlaylist(input: List<MusicTwoRowItemRenderer>): List<PlaylistsResult> =\n    input.filter { it.isPlaylist }.map {"
+if parser_source.count(continuation_old) != 1:
+    raise SystemExit(f"Library playlist parser continuation anchor count: {parser_source.count(continuation_old)}")
+parser_source = parser_source.replace(continuation_old, continuation_new, 1)
+parser_path.write_text(parser_source)
+
 path.write_text(source)
-print("Home playlist overlay applied (idempotently).")
+print("Home playlist overlay applied (idempotently); non-playlist/video cards are filtered at the parser.")
