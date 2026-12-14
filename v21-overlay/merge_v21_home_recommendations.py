@@ -83,9 +83,15 @@ def replace_once(old, new, description):
         raise SystemExit(f"Expected one {description} anchor, found {count}.")
 
 playlist_import = "import com.maxrave.domain.data.entities.PlaylistEntity\n"
+pin_import = "import com.maxrave.simpmusic.ui.icon.PushPin\n"
 entity_anchor = "import com.maxrave.domain.data.entities.LocalPlaylistEntity\n"
 if playlist_import not in source:
     replace_once(entity_anchor, entity_anchor + playlist_import, "PlaylistEntity import")
+if pin_import not in source:
+    icon_anchor = next((line for line in source.splitlines(True) if line.startswith("import com.maxrave.simpmusic.ui.icon.")), None)
+    if icon_anchor is None:
+        raise SystemExit("Could not locate icon imports for playlist pin action.")
+    replace_once(icon_anchor, icon_anchor + pin_import, "PushPin icon import")
 
 playlist_signature = """    isYourYouTubePlaylist: Boolean,
     onEditTitle: (newTitle: String) -> Unit = {},
@@ -149,6 +155,25 @@ if "textString = \"Not interested\"" not in source:
     replace_once(not_interested_anchor, not_interested_block + not_interested_anchor, "Not Interested action")
 sheet.write_text(source)
 
+# Keep nullable browseId from another module in a stable local value before
+# prefix checks, so Kotlin can smart-cast it safely.
+adapter = Path(FILES[2])
+source = adapter.read_text()
+filter_anchor = "        data.contents.filter { content ->\\n            content == null || when {"
+filter_replacement = "        data.contents.filter { content ->\\n            val stableBrowseId = content?.browseId\\n            content == null || when {"
+if filter_anchor in source:
+    source = source.replace(filter_anchor, filter_replacement, 1)
+old_filter = '''!content.browseId.isNullOrBlank() &&
+                    !content.browseId.startsWith("UC") &&
+                    !content.browseId.startsWith("MPSP") ->
+                    content.browseId !in excludedRecommendationIds'''
+new_filter = '''!stableBrowseId.isNullOrBlank() &&
+                    !stableBrowseId.startsWith("UC") &&
+                    !stableBrowseId.startsWith("MPSP") ->
+                    stableBrowseId !in excludedRecommendationIds'''
+if old_filter in source:
+    source = source.replace(old_filter, new_filter, 1)
+adapter.write_text(source)
 
 # SharedViewModel has substantial V20/V21 divergence. Port only the three
 # isolated V21 state blocks rather than merging the entire view-model file.
