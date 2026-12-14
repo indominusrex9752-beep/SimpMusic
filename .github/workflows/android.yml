@@ -271,7 +271,31 @@ jobs:
               raise SystemExit("Expected post-overlay SleepTimerChoice callback was not found.")
           if new not in path.read_text():
               raise SystemExit("Sleep-timer overload disambiguation did not persist.")
-          print("Sleep-timer callback explicitly targets SleepTimerChoice after all source overlays.")
+
+          source = path.read_text()
+          import_line = "import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi"
+          if import_line not in source:
+              import_anchor = "import androidx.compose.material3.ExperimentalMaterial3Api\\n"
+              if source.count(import_anchor) != 1:
+                  raise SystemExit("Could not uniquely locate the Material3 experimental API imports.")
+              source = source.replace(import_anchor, import_anchor + import_line + "\\n", 1)
+
+          for function in ("SleepTimerBottomSheet", "AddToPlaylistModalBottomSheet"):
+              old_annotation = "@OptIn(ExperimentalMaterial3Api::class)\\n@Composable\\nfun " + function + "("
+              new_annotation = "@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)\\n@Composable\\nfun " + function + "("
+              count = source.count(old_annotation)
+              if count == 1:
+                  source = source.replace(old_annotation, new_annotation, 1)
+              elif count != 0 or source.count(new_annotation) != 1:
+                  raise SystemExit(f"Could not safely apply Material3 Expressive opt-in to {function}.")
+
+          path.write_text(source)
+          verified = path.read_text()
+          if verified.count("@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)") != 2:
+              raise SystemExit("Material3 Expressive opt-in verification failed.")
+          if import_line not in verified:
+              raise SystemExit("Material3 Expressive opt-in import is missing.")
+          print("Sleep-timer overload and Material3 Expressive opt-ins applied after all source overlays.")
           PY
           grep -q 'moveNewYouTubePlaylistEntriesFirst' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt
           grep -q 'previousTracks.size < loadedSnapshot.trackCount' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/PlaylistViewModel.kt
