@@ -82,13 +82,6 @@ jobs:
           python3 -m py_compile v17-overlay/merge_custom_insights.py
           python3 v17-overlay/merge_custom_insights.py
 
-      - name: Restore the V21 listening calendar in Insights
-        run: |
-          python3 -m py_compile v21-overlay/apply_v21_listening_calendar.py
-          python3 v21-overlay/apply_v21_listening_calendar.py
-          test -f composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/analytics/ListeningCalendar.kt
-          grep -q 'ListeningCalendarSection(uiState' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/analytics/AnalyticsScreen.kt
-
       - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
@@ -265,6 +258,13 @@ jobs:
           python3 v21-overlay/apply_v21_playback_ui.py
           python3 -m py_compile v21-overlay/apply_v21_playback_settings.py
           python3 v21-overlay/apply_v21_playback_settings.py
+
+      - name: Restore the V21 listening calendar in Insights
+        run: |
+          python3 -m py_compile v21-overlay/apply_v21_listening_calendar.py
+          python3 v21-overlay/apply_v21_listening_calendar.py
+          test -f composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/analytics/ListeningCalendar.kt
+          grep -q 'ListeningCalendarSection(uiState' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/analytics/AnalyticsScreen.kt
 
       - name: Resolve the V21 sleep-timer callback overload after playback overlays
         run: |
