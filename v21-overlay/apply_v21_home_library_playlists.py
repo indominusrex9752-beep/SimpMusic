@@ -23,32 +23,36 @@ for import_line in (
 ):
     if import_line.strip() not in source:
         home_extra_imports += import_line
-replace_once(
-    "import com.maxrave.simpmusic.viewModel.HomeViewModel\n",
-    "import com.maxrave.simpmusic.viewModel.HomeViewModel\n" + home_extra_imports,
-    "HomeScreen LibraryViewModel import",
-)
+if home_extra_imports:
+    replace_once(
+        "import com.maxrave.simpmusic.viewModel.HomeViewModel\n",
+        "import com.maxrave.simpmusic.viewModel.HomeViewModel\n" + home_extra_imports,
+        "HomeScreen LibraryViewModel import",
+    )
+
 if "import simpmusic.composeapp.generated.resources.your_youtube_playlists" not in source:
     replace_once(
-        "import simpmusic.composeapp.generated.resources.top_artists\\n",
-        "import simpmusic.composeapp.generated.resources.top_artists\\n"
-        "import simpmusic.composeapp.generated.resources.your_youtube_playlists\\n",
+        "import simpmusic.composeapp.generated.resources.top_artists\n",
+        "import simpmusic.composeapp.generated.resources.top_artists\n"
+        "import simpmusic.composeapp.generated.resources.your_youtube_playlists\n",
         "HomeScreen playlist title resource",
     )
+
 if "val libraryViewModel: LibraryViewModel" not in source:
     replace_once(
-        "    val coroutineScope = rememberCoroutineScope()\\n",
-        "    val coroutineScope = rememberCoroutineScope()\\n"
-        "    val libraryViewModel: LibraryViewModel = koinViewModel()\\n"
-        "    val youTubeLibraryPlaylists by libraryViewModel.youTubePlaylist.collectAsStateWithLifecycle()\\n"
-        "    LaunchedEffect(libraryViewModel) { libraryViewModel.getYouTubePlaylist() }\\n",
+        "    val coroutineScope = rememberCoroutineScope()\n",
+        "    val coroutineScope = rememberCoroutineScope()\n"
+        "    val libraryViewModel: LibraryViewModel = koinViewModel()\n"
+        "    val youTubeLibraryPlaylists by libraryViewModel.youTubePlaylist.collectAsStateWithLifecycle()\n"
+        "    LaunchedEffect(libraryViewModel) { libraryViewModel.getYouTubePlaylist() }\n",
         "HomeScreen YouTube library state",
     )
+
 if 'item(key = "youtube_library_playlists")' not in source:
     replace_once(
-        "                    ) {\\n"
-        "                        itemsIndexed(homeShelves, key = { _, item ->\\n",
-        \"\"\"                    ) {
+        "                    ) {\n"
+        "                        itemsIndexed(homeShelves, key = { _, item ->\n",
+        """                    ) {
                         if (!youTubeLibraryPlaylists.data.isNullOrEmpty()) {
                             item(key = "youtube_library_playlists") {
                                 Column(modifier = Modifier.fillMaxWidth()) {
@@ -84,19 +88,44 @@ if 'item(key = "youtube_library_playlists")' not in source:
                             }
                         }
                         itemsIndexed(homeShelves, key = { _, item ->
-\"\"\",
+""",
         "HomeScreen first YouTube playlist shelf",
     )
 
-replace_once(
-    "private fun HomeAccountButton(\n    accountName: String?,\n    thumbnailUrl: String?,\n    navController: NavController,\n) {\n    var menuOpen by remember { mutableStateOf(false) }\n",
-    "private fun HomeAccountButton(\n    accountName: String?,\n    thumbnailUrl: String?,\n    navController: NavController,\n) {\n    var menuOpen by remember { mutableStateOf(false) }\n    val homeBackdrop = LocalAppBackdrop.current\n",
-    "Home account backdrop",
-)
-replace_once(
-    "            modifier =\n                Modifier\n                    .widthIn(max = 280.dp)\n                    .fillMaxWidth(),\n            shape = RoundedCornerShape(16.dp),\n",
-    "            modifier =\n                Modifier\n                    .widthIn(max = 280.dp)\n                    .fillMaxWidth()\n                    .then(if (LocalLiquidGlassEnabled.current && homeBackdrop != null) Modifier.liquidGlass(homeBackdrop, RoundedCornerShape(16.dp), interactive = false) else Modifier),\n            shape = RoundedCornerShape(16.dp),\n            containerColor = Color.Transparent,\n",
-    "Home account dropdown glass",
-)
+if "val homeBackdrop = LocalAppBackdrop.current" not in source:
+    replace_once(
+        "private fun HomeAccountButton(\n"
+        "    accountName: String?,\n"
+        "    thumbnailUrl: String?,\n"
+        "    navController: NavController,\n"
+        ") {\n"
+        "    var menuOpen by remember { mutableStateOf(false) }\n",
+        "private fun HomeAccountButton(\n"
+        "    accountName: String?,\n"
+        "    thumbnailUrl: String?,\n"
+        "    navController: NavController,\n"
+        ") {\n"
+        "    var menuOpen by remember { mutableStateOf(false) }\n"
+        "    val homeBackdrop = LocalAppBackdrop.current\n",
+        "Home account backdrop",
+    )
+
+if "Modifier.liquidGlass(homeBackdrop" not in source:
+    replace_once(
+        "            modifier =\n"
+        "                Modifier\n"
+        "                    .widthIn(max = 280.dp)\n"
+        "                    .fillMaxWidth(),\n"
+        "            shape = RoundedCornerShape(16.dp),\n",
+        "            modifier =\n"
+        "                Modifier\n"
+        "                    .widthIn(max = 280.dp)\n"
+        "                    .fillMaxWidth()\n"
+        "                    .then(if (LocalLiquidGlassEnabled.current && homeBackdrop != null) Modifier.liquidGlass(homeBackdrop, RoundedCornerShape(16.dp), interactive = false) else Modifier),\n"
+        "            shape = RoundedCornerShape(16.dp),\n"
+        "            containerColor = Color.Transparent,\n",
+        "Home account dropdown glass",
+    )
+
 path.write_text(source)
-print("Home now renders the signed-in user's YouTube library playlists before recommendation shelves.")
+print("Home playlist overlay applied (idempotently).")
