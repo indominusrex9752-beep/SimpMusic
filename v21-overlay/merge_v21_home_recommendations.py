@@ -43,22 +43,34 @@ if state_line not in source:
     if source.count(state_anchor) != 1:
         raise SystemExit("Could not uniquely locate SettingScreen state insertion point.")
     source = source.replace(state_anchor, state_anchor + state_line, 1)
+expanded_state = "    var showNotInterestedItems by rememberSaveable { mutableStateOf(false) }\\n"
+if expanded_state not in source:
+    if source.count(state_line) != 1:
+        raise SystemExit("Could not uniquely locate Not Interested expansion state insertion point.")
+    source = source.replace(state_line, state_line + expanded_state, 1)
 
 section_anchor = '        item(key = "listening_history") {'
 section = """        item(key = "not_interested") {
             SettingGroup(title = "Not Interested") {
-                if (notInterestedItems.isEmpty()) {
-                    SettingItem(
-                        title = "No hidden recommendations",
-                        subtitle = "Songs and albums you hide from Home will appear here.",
-                    )
-                } else {
-                    notInterestedItems.forEach { excluded ->
+                SettingItem(
+                    title = if (showNotInterestedItems) "Hide excluded recommendations" else "Manage excluded recommendations",
+                    subtitle = if (showNotInterestedItems) "Tap an item below to restore it to Home." else "View or restore songs and albums hidden from Home.",
+                    onClick = { showNotInterestedItems = !showNotInterestedItems },
+                )
+                if (showNotInterestedItems) {
+                    if (notInterestedItems.isEmpty()) {
                         SettingItem(
-                            title = excluded.title.ifBlank { excluded.id },
-                            subtitle = "${excluded.kind.replaceFirstChar { it.uppercase() }} · Tap to restore to recommendations",
-                            onClick = { sharedViewModel.restoreNotInterestedItem(excluded.id) },
+                            title = "No hidden recommendations",
+                            subtitle = "Songs and albums you hide from Home will appear here.",
                         )
+                    } else {
+                        notInterestedItems.forEach { excluded ->
+                            SettingItem(
+                                title = excluded.title.ifBlank { excluded.id },
+                                subtitle = "${excluded.kind.replaceFirstChar { it.uppercase() }} · Tap to restore to recommendations",
+                                onClick = { sharedViewModel.restoreNotInterestedItem(excluded.id) },
+                            )
+                        }
                     }
                 }
             }
@@ -177,6 +189,50 @@ new_filter = '''!stableBrowseId.isNullOrBlank() &&
                     stableBrowseId !in excludedRecommendationIds'''
 if old_filter in source:
     source = source.replace(old_filter, new_filter, 1)
+# Song recommendations get their own explicit Not Interested action on long press,
+# matching the album-card behavior instead of opening the generic playback sheet.
+song_anchor = """    } else {
+        HomeItemSong(
+            onClick = { temp.playRadio(viewModel) },
+            onLongClick = { onLongClick(temp) },
+            data = temp,
+            fillMaxWidth = fillMaxWidth,
+            onPlay = temp.hoverPlay(viewModel),
+        )
+    }
+}"""
+song_replacement = """    } else {
+        var showSongMenu by remember { mutableStateOf(false) }
+        HomeItemSong(
+            onClick = { temp.playRadio(viewModel) },
+            onLongClick = { if (onNotInterested != null) showSongMenu = true else onLongClick(temp) },
+            data = temp,
+            fillMaxWidth = fillMaxWidth,
+            onPlay = temp.hoverPlay(viewModel),
+        )
+        if (showSongMenu && onNotInterested != null) {
+            AlertDialog(
+                onDismissRequest = { showSongMenu = false },
+                title = { Text("Song options") },
+                text = { Text("Hide this song from Home recommendations? It will remain in your library.") },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            showSongMenu = false
+                            temp.videoId?.takeIf { it.isNotBlank() }?.let { onNotInterested.invoke(it, temp.title, "song") }
+                        },
+                    ) { Text("Not interested") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showSongMenu = false }) { Text("Cancel") }
+                },
+            )
+        }
+    }
+}"""
+if source.count(song_anchor) != 1:
+    raise SystemExit(f"Expected one Home song-card long-press block, found {source.count(song_anchor)}")
+source = source.replace(song_anchor, song_replacement, 1)
 adapter.write_text(source)
 
 # SharedViewModel has substantial V20/V21 divergence. Port only the three
