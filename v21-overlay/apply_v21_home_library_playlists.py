@@ -16,6 +16,7 @@ def replace_once(old: str, new: str, label: str) -> None:
 
 home_extra_imports = ""
 for import_line in (
+    "import androidx.compose.foundation.layout.PaddingValues\\n",
     "import com.maxrave.simpmusic.viewModel.LibraryViewModel\n",
     "import com.maxrave.simpmusic.expect.ui.LocalAppBackdrop\n",
     "import com.maxrave.simpmusic.ui.theme.LocalLiquidGlassEnabled\n",
