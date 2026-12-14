@@ -16,7 +16,7 @@ def git_show(ref, path):
     return subprocess.run(["git", "show", f"{ref}:{path}"], check=True, text=True, capture_output=True).stdout
 
 for relative in FILES:
-    if relative.endswith("/SettingScreen.kt") or relative.endswith("/ModalBottomSheet.kt"):
+    if relative.endswith("/SettingScreen.kt") or relative.endswith("/ModalBottomSheet.kt") or relative.endswith("/SharedViewModel.kt"):
         continue
     target = Path(relative)
     current = target.read_text()
@@ -148,6 +148,58 @@ not_interested_block = """                    if (onNotInterested != null) {
 if "textString = \"Not interested\"" not in source:
     replace_once(not_interested_anchor, not_interested_block + not_interested_anchor, "Not Interested action")
 sheet.write_text(source)
+
+
+# SharedViewModel has substantial V20/V21 divergence. Port only the three
+# isolated V21 state blocks rather than merging the entire view-model file.
+view_model = Path(FILES[4])
+source = view_model.read_text()
+updated_view_model = git_show("origin/Version-Upgrade-2.8", FILES[4])
+
+def extract_block(text, start_marker, end_marker, description):
+    start = text.find(start_marker)
+    end = text.find(end_marker, start + len(start_marker))
+    if start < 0 or end < 0:
+        raise SystemExit(f"Could not extract {description} from V21 SharedViewModel.")
+    return text[start:end]
+
+model_block = extract_block(
+    updated_view_model,
+    "data class NotInterestedItem(",
+    "// DataStore key for the kotlin-footguns star prompt.",
+    "Home exclusion model and keys",
+)
+model_anchor = "// DataStore key for the kotlin-footguns star prompt."
+if "data class NotInterestedItem(" not in source:
+    if source.count(model_anchor) != 1:
+        raise SystemExit("Could not uniquely locate SharedViewModel model insertion point.")
+    source = source.replace(model_anchor, model_block + model_anchor, 1)
+
+flow_block = extract_block(
+    updated_view_model,
+    "    private val notInterestedItemsFlow:",
+    "    private val _isCheckingUpdate",
+    "Home exclusion DataStore flows",
+)
+flow_anchor = "    private val appIdentity: AppIdentity by inject()\\n"
+if "private val notInterestedItemsFlow:" not in source:
+    if source.count(flow_anchor) != 1:
+        raise SystemExit("Could not uniquely locate SharedViewModel flow insertion point.")
+    source = source.replace(flow_anchor, flow_anchor + flow_block, 1)
+
+methods_block = extract_block(
+    updated_view_model,
+    "    /** Persist Home recommendation exclusions independently",
+    "    fun getString(key: String)",
+    "Home exclusion and playlist pin methods",
+)
+methods_anchor = "    fun getString(key: String)"
+if "fun addNotInterestedItem(" not in source:
+    if source.count(methods_anchor) != 1:
+        raise SystemExit("Could not uniquely locate SharedViewModel method insertion point.")
+    source = source.replace(methods_anchor, methods_block + methods_anchor, 1)
+
+view_model.write_text(source)
 
 checks = {
     FILES[0]: ("setYouTubePlaylistPinned",),
