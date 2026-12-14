@@ -90,30 +90,12 @@ fun LiquidGlassAlertDialog(
 """)
 
 targets = [
-    (Path("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/HomeScreen.kt"), "import com.maxrave.simpmusic.ui.component.HomeItemContentPlaylist\n"),
-    (Path("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/SettingScreen.kt"), "import com.maxrave.simpmusic.ui.component.LiquidGlassLook\n"),
-    (Path("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt"), None),
+    (Path("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/SettingScreen.kt"), "import com.maxrave.simpmusic.ui.component.LiquidGlassLook\\n"),
 ]
+
 import re
 for path, import_anchor in targets:
     source = path.read_text()
-    if path.name == "ModalBottomSheet.kt":
-        old = """            Card(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .fillMaxHeight(),
-                shape = RectangleShape,
-                colors = CardDefaults.cardColors().copy(containerColor = rememberSurfaceDarkColors().container),
-            ) {
-"""
-        new = """            Card(
-                modifier = Modifier.fillMaxWidth().fillMaxHeight(),
-                shape = RectangleShape,
-                colors = CardDefaults.cardColors().copy(containerColor = rememberSurfaceDarkColors().container),
-            ) {
-"""
-        source = source.replace(old, new)
     source = source.replace("import androidx.compose.material3.AlertDialog\n", "")
     if import_anchor is not None and "import com.maxrave.simpmusic.ui.component.LiquidGlassAlertDialog\n" not in source:
         source = source.replace(import_anchor, import_anchor + "import com.maxrave.simpmusic.ui.component.LiquidGlassAlertDialog\n", 1)
