@@ -87,10 +87,16 @@ entity_anchor = "import com.maxrave.domain.data.entities.LocalPlaylistEntity\n"
 if playlist_import not in source:
     replace_once(entity_anchor, entity_anchor + playlist_import, "PlaylistEntity import")
 
-playlist_signature = """    onAddToQueue: (() -> Unit)? = null,
+playlist_signature = """    isYourYouTubePlaylist: Boolean,
+    onEditTitle: (newTitle: String) -> Unit = {},
+    onSaveToLocal: () -> Unit,
+    onAddToQueue: (() -> Unit)? = null,
     localPlaylistRepository: LocalPlaylistRepository = koinInject(),
 ) {"""
-playlist_signature_new = """    onAddToQueue: (() -> Unit)? = null,
+playlist_signature_new = """    isYourYouTubePlaylist: Boolean = false,
+    onEditTitle: (newTitle: String) -> Unit = {},
+    onSaveToLocal: () -> Unit = {},
+    onAddToQueue: (() -> Unit)? = null,
     saveAs: PlaylistEntity? = null,
     localPlaylistRepository: LocalPlaylistRepository = koinInject(),
     isPinnedOnHome: Boolean = false,
