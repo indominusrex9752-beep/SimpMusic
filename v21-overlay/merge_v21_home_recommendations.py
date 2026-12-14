@@ -16,6 +16,8 @@ def git_show(ref, path):
     return subprocess.run(["git", "show", f"{ref}:{path}"], check=True, text=True, capture_output=True).stdout
 
 for relative in FILES:
+    if relative.endswith("/SettingScreen.kt"):
+        continue
     target = Path(relative)
     current = target.read_text()
     base = git_show("origin/Cloud-Sync", relative)
@@ -30,6 +32,43 @@ for relative in FILES:
         if result.returncode != 0:
             raise SystemExit(f"V21 three-way merge conflict in {relative}; source left unchanged.")
         target.write_text(result.stdout)
+
+# SettingScreen has accumulated independent V20/V21 edits, so merging the entire
+# file creates broad conflicts. Port only the small Not Interested settings section.
+settings = Path(FILES[1])
+source = settings.read_text()
+state_anchor = "    val coroutineScope = rememberCoroutineScope()\\n"
+state_line = "    val notInterestedItems by sharedViewModel.getNotInterestedItems().collectAsStateWithLifecycle(initialValue = emptyList())\\n"
+if state_line not in source:
+    if source.count(state_anchor) != 1:
+        raise SystemExit("Could not uniquely locate SettingScreen state insertion point.")
+    source = source.replace(state_anchor, state_anchor + state_line, 1)
+
+section_anchor = '        item(key = "listening_history") {'
+section = """        item(key = "not_interested") {
+            SettingGroup(title = "Not Interested") {
+                if (notInterestedItems.isEmpty()) {
+                    SettingItem(
+                        title = "No hidden recommendations",
+                        subtitle = "Songs and albums you hide from Home will appear here.",
+                    )
+                } else {
+                    notInterestedItems.forEach { excluded ->
+                        SettingItem(
+                            title = excluded.title.ifBlank { excluded.id },
+                            subtitle = "${excluded.kind.replaceFirstChar { it.uppercase() }} · Tap to restore to recommendations",
+                            onClick = { sharedViewModel.restoreNotInterestedItem(excluded.id) },
+                        )
+                    }
+                }
+            }
+        }
+"""
+if 'item(key = "not_interested")' not in source:
+    if source.count(section_anchor) != 1:
+        raise SystemExit("Could not uniquely locate the listening-history settings section.")
+    source = source.replace(section_anchor, section + section_anchor, 1)
+settings.write_text(source)
 
 checks = {
     FILES[0]: ("setYouTubePlaylistPinned",),
