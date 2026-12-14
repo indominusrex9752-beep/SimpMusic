@@ -132,6 +132,14 @@ import kotlin.reflect.KClass
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 
+data class NotInterestedItem(
+    val id: String,
+    val title: String,
+    val kind: String,
+)
+
+private const val NOT_INTERESTED_ITEMS_KEY = "v21_not_interested_items"
+
 // DataStore key for the kotlin-footguns star prompt. Cleared on every version bump,
 // so the ask comes back after an update - same policy as OPEN_APP_TIME.
 const val FOOTGUNS_STAR_KEY = "footguns_starred"
@@ -743,6 +751,44 @@ class SharedViewModel(
     }
 
     fun getString(key: String): String? = runBlocking { dataStoreManager.getString(key).first() }
+    /** Persist Home recommendation exclusions independently of Local tracking and Room history. */
+    fun getNotInterestedItems(): Flow<List<NotInterestedItem>> =
+        dataStoreManager.getString(NOT_INTERESTED_ITEMS_KEY).map { stored ->
+            stored.lineSequence().mapNotNull { line ->
+                val fields = line.split('\t', limit = 3)
+                if (fields.size == 3 && fields[0].isNotBlank()) {
+                    NotInterestedItem(fields[0], fields[2], fields[1])
+                } else {
+                    null
+                }
+            }.distinctBy { it.id }
+                .toList()
+        }.distinctUntilChanged()
+
+    fun addNotInterestedItem(id: String, title: String, kind: String) {
+        if (id.isBlank()) return
+        viewModelScope.launch {
+            val current = getNotInterestedItems().first().filterNot { it.id == id }
+            val safeTitle = title.replace('\t', ' ').replace('\n', ' ').replace('\r', ' ')
+            val safeKind = kind.replace('\t', ' ').replace('\n', ' ')
+            val updated = current + NotInterestedItem(id, safeTitle, safeKind)
+            dataStoreManager.putString(
+                NOT_INTERESTED_ITEMS_KEY,
+                updated.joinToString("\n") { "${it.id}\t${it.kind}\t${it.title}" },
+            )
+        }
+    }
+
+    fun restoreNotInterestedItem(id: String) {
+        viewModelScope.launch {
+            val updated = getNotInterestedItems().first().filterNot { it.id == id }
+            dataStoreManager.putString(
+                NOT_INTERESTED_ITEMS_KEY,
+                updated.joinToString("\n") { "${it.id}\t${it.kind}\t${it.title}" },
+            )
+        }
+    }
+
 
     /**
      * The `promos` block the last config fetch saved, as it changes. Every DataStore write re-emits
