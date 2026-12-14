@@ -3120,6 +3120,9 @@ fun PlaylistBottomSheet(
     // Opened from outside the playlist page (a Home card, a list row): the row to show and save.
     // Null on the page itself, which has its own header and heart.
     saveAs: PlaylistEntity? = null,
+    /** Optional Home-library pin action, kept in this existing glass playlist sheet. */
+    isPinnedOnHome: Boolean = false,
+    onTogglePinOnHome: (() -> Unit)? = null,
     localPlaylistRepository: LocalPlaylistRepository = koinInject(),
     playlistRepository: PlaylistRepository = koinInject(),
 ) {
@@ -3245,6 +3248,16 @@ fun PlaylistBottomSheet(
                         enable = addToQueueBlock == null,
                     ) {
                         onAddToQueue()
+                        hideModalBottomSheet()
+                    }
+                }
+                if (onTogglePinOnHome != null) {
+                    ActionButton(
+                        icon = SimpIcons.PlaylistAdd,
+                        text = null,
+                        textString = if (isPinnedOnHome) "Unpin from Home" else "Pin to Home",
+                    ) {
+                        onTogglePinOnHome.invoke()
                         hideModalBottomSheet()
                     }
                 }
