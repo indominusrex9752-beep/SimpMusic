@@ -157,7 +157,12 @@ fun HomeItem(
     val visibleContents = remember(data.contents, excludedRecommendationIds) {
         data.contents.filter { content ->
             content == null || when {
-                !content.videoId.isNullOrBlank() -> content.videoId !in excludedRecommendationIds
+                !content.videoId.isNullOrBlank() ->
+                    if (content.thumbnails.firstOrNull()?.width != content.thumbnails.firstOrNull()?.height) {
+                        true // Keep video recommendations out of the song-exclusion filter.
+                    } else {
+                        content.videoId !in excludedRecommendationIds
+                    }
                 !content.browseId.isNullOrBlank() &&
                     !content.browseId.startsWith("UC") &&
                     !content.browseId.startsWith("MPSP") ->
