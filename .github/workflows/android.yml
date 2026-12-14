@@ -556,9 +556,12 @@ jobs:
           adapter_items = read("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/AdapterItems.kt")
           settings_screen = read("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/SettingScreen.kt")
           library_parser = read("core/data/src/commonMain/kotlin/com/maxrave/data/parser/LibraryPlaylistParser.kt")
-          for marker in ("youtube_library_playlists", "contentPadding = PaddingValues(top = with(LocalDensity.current) { topAppBarHeightPx.toDp() })", "youTubeLibraryPlaylists"):
+          for marker in ("youtube_library_playlists", "contentPadding = PaddingValues(top = with(LocalDensity.current) { topAppBarHeightPx.toDp() })", "youTubeLibraryPlaylists", "homeYouTubePlaylists,"):
               if marker not in home:
                   raise SystemExit(f"Home YouTube playlist shelf/layout fix is missing: {marker}")
+          for marker in ('playlist.browseId == "LM"', 'playlist.title.equals("Liked Music"', 'sortedByDescending { it.browseId in pinnedYouTubePlaylistIds }'):
+              if marker not in home:
+                  raise SystemExit(f"Home playlist filtering/pinned ordering is missing: {marker}")
           if "it.isPlaylist" not in library_parser:
               raise SystemExit("Home YouTube library parser is not filtering to music playlists.")
           for marker in ("Song options", "Hide this song from Home recommendations?", "onNotInterested.invoke(it, temp.title, \"song\")"):
