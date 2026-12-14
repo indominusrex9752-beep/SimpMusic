@@ -537,6 +537,7 @@ fun SettingScreen(
     val localDensity = LocalDensity.current
     val uriHandler = LocalUriHandler.current
     val coroutineScope = rememberCoroutineScope()
+    val notInterestedItems by sharedViewModel.getNotInterestedItems().collectAsStateWithLifecycle(initialValue = emptyList())
 
     var width by rememberSaveable { mutableIntStateOf(0) }
 
@@ -1904,6 +1905,24 @@ fun SettingScreen(
             // Deliberately not part of "storage" further down, which is Android-only: tracking and the
             // rows it leaves behind exist on Desktop just the same. The switch that produces the history
             // and the button that erases it belong together.
+            item(key = "not_interested") {
+                SettingGroup(title = "Not Interested") {
+                    if (notInterestedItems.isEmpty()) {
+                        SettingItem(
+                            title = "No hidden recommendations",
+                            subtitle = "Songs and albums you hide from Home will appear here.",
+                        )
+                    } else {
+                        notInterestedItems.forEach { excluded ->
+                            SettingItem(
+                                title = excluded.title.ifBlank { excluded.id },
+                                subtitle = "${excluded.kind.replaceFirstChar { it.uppercase() }} · Tap to restore to recommendations",
+                                onClick = { sharedViewModel.restoreNotInterestedItem(excluded.id) },
+                            )
+                        }
+                    }
+                }
+            }
             item(key = "listening_history") {
                 SettingGroup(title = stringResource(Res.string.listening_history)) {
                     SettingItem(
