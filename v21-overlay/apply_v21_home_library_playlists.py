@@ -167,7 +167,7 @@ parser_path.write_text(parser_source)
 path.write_text(source)
 if "contentPadding = PaddingValues(top = with(LocalDensity.current) { topAppBarHeightPx.toDp() })" not in source:
     raise SystemExit("Home playlist shelf is not inset beneath the overlay header.")
-if "items(\\n                                            homeYouTubePlaylists," not in source:
+if "items(\n                                            homeYouTubePlaylists," not in source:
     raise SystemExit("Home playlist shelf is not using the pinned, filtered playlist order.")
 if "import androidx.compose.foundation.layout.PaddingValues" not in source:
     raise SystemExit("Home playlist top-inset import is missing.")
