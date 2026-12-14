@@ -1410,6 +1410,8 @@ fun NowPlayingBottomSheet(
     youTubeDislike: YouTubeDislikeState? = null,
     /** Called with the videoId of the track this sheet shows. */
     onYouTubeDislike: (videoId: String) -> Unit = {},
+    /** Home-only action: dismiss this recommendation without deleting it from the library. */
+    onNotInterested: ((videoId: String, title: String) -> Unit)? = null,
     dataStoreManager: DataStoreManager = koinInject<DataStoreManager>(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -1732,6 +1734,19 @@ fun NowPlayingBottomSheet(
                         ) {
                             hideModalBottomSheet()
                             onRemoveFromCache()
+                        }
+                    }
+                    if (onNotInterested != null) {
+                        ActionButton(
+                            icon = SimpIcons.ThumbDownOutline,
+                            text = null,
+                            textString = "Not interested",
+                        ) {
+                            val videoId = uiState.songUIState.videoId
+                            if (videoId.isNotBlank()) {
+                                hideModalBottomSheet()
+                                onNotInterested.invoke(videoId, uiState.songUIState.title)
+                            }
                         }
                     }
                     CheckBoxActionButton(
