@@ -365,7 +365,7 @@ fun HomeContentCard(
     navController: NavController,
     viewModel: BaseViewModel,
     onLongClick: (Content) -> Unit,
-    onNotInterested: (id: String, title: String, kind: String) -> Unit = { _, _, _ -> },
+    onNotInterested: ((id: String, title: String, kind: String) -> Unit)? = null,
     // Every card fills its grid cell, as on the "More" page; Home's rows keep the fixed sizes.
     fillMaxWidth: Boolean = false,
 ) {
@@ -442,12 +442,12 @@ fun HomeContentCard(
                         ),
                     )
                 },
-                onLongClick = { showAlbumMenu = true },
+                onLongClick = { if (onNotInterested != null) showAlbumMenu = true },
                 data = temp,
                 fillMaxWidth = fillMaxWidth,
                 onPlay = temp.hoverPlay(viewModel),
             )
-            if (showAlbumMenu) {
+            if (showAlbumMenu && onNotInterested != null) {
                 AlertDialog(
                     onDismissRequest = { showAlbumMenu = false },
                     title = { Text("Album options") },
@@ -456,7 +456,7 @@ fun HomeContentCard(
                         TextButton(
                             onClick = {
                                 showAlbumMenu = false
-                                onNotInterested(browseId, temp.title, "album")
+                                onNotInterested?.invoke(browseId, temp.title, "album")
                             },
                         ) { Text("Not interested") }
                     },
