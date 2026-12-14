@@ -214,6 +214,30 @@ jobs:
           # Ignore only legacy patch-created blank-at-EOF lines; keep other whitespace checks strict.
           python3 v21-overlay/check_whitespace.py .
 
+      - name: Apply direct V21 Home and recommendation changes
+        run: |
+          # These five files contain the direct V21 additions (playlist pinning and
+          # Not Interested persistence/UI). The build starts from Cloud-Sync, so
+          # carry only their branch delta into the reconstructed V19 source.
+          git diff --binary origin/Cloud-Sync origin/Version-Upgrade-2.8 -- \\
+            composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/HomeScreen.kt \\
+            composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/SettingScreen.kt \\
+            composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/AdapterItems.kt \\
+            composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt \\
+            composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/SharedViewModel.kt \\
+            > /tmp/v21-direct-home.patch
+          if [ -s /tmp/v21-direct-home.patch ]; then
+            git apply --3way --check /tmp/v21-direct-home.patch
+            git apply --3way /tmp/v21-direct-home.patch
+          else
+            echo "::error::Expected V21 Home/recommendation source delta was empty."
+            exit 1
+          fi
+          grep -q 'setYouTubePlaylistPinned' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/HomeScreen.kt
+          grep -q 'addNotInterestedItem' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/SharedViewModel.kt
+          grep -q 'onNotInterested' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/AdapterItems.kt
+          grep -q 'restoreNotInterestedItem' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/SettingScreen.kt
+
       - name: Integrate V20 system-font feature into the reconstructed V19 source
         run: |
           python3 -m py_compile v20-overlay/apply_v20_system_font.py
