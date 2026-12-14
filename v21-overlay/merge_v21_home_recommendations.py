@@ -153,7 +153,7 @@ checks = {
     FILES[0]: ("setYouTubePlaylistPinned",),
     FILES[1]: ("restoreNotInterestedItem",),
     FILES[2]: ("onNotInterested",),
-    FILES[3]: ("onNotInterested", "onTogglePinOnHome", "textString = if (isPinnedOnHome)"),
+    FILES[3]: ("onNotInterested", "onTogglePinOnHome", "textString = if (isPinnedOnHome)", "saveAs: PlaylistEntity?"),
     FILES[4]: ("addNotInterestedItem", "PINNED_YOUTUBE_PLAYLISTS_KEY"),
 }
 for relative, markers in checks.items():
