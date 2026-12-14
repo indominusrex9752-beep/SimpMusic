@@ -31,9 +31,14 @@ old_percent_gate = """            if (percent < 0.2f) {
                 return@launch
             }
 """
-if source.count(old_percent_gate) != 1:
-    raise SystemExit(f"Expected exactly one 20-percent play gate, found {source.count(old_percent_gate)}")
-source = source.replace(old_percent_gate, "", 1)
+percent_gate_count = source.count(old_percent_gate)
+if percent_gate_count > 1:
+    raise SystemExit(f"Expected at most one legacy 20-percent play gate, found {percent_gate_count}")
+if percent_gate_count == 1:
+    source = source.replace(old_percent_gate, "", 1)
+# Some V17 history-upsert patch revisions already removed the legacy percentage
+# gate. In that case there is nothing to remove; the 30-second threshold below
+# remains the single authoritative play-count threshold.
 if "if (listenedSeconds < 30)" not in source:
     raise SystemExit("The 30-second play threshold is missing from the playback recorder.")
 if "if (percent < 0.2f)" in source:
