@@ -228,7 +228,7 @@ jobs:
             composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/SharedViewModel.kt \
             > /tmp/v21-direct-home.patch
           if [ -s /tmp/v21-direct-home.patch ]; then
-            git apply --3way /tmp/v21-direct-home.patch
+            git apply --recount /tmp/v21-direct-home.patch
           else
             echo "::error::Expected V21 Home/recommendation source delta was empty."
             exit 1
