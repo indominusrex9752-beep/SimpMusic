@@ -755,7 +755,7 @@ class SharedViewModel(
     /** Persist Home recommendation exclusions independently of Local tracking and Room history. */
     fun getNotInterestedItems(): Flow<List<NotInterestedItem>> =
         dataStoreManager.getString(NOT_INTERESTED_ITEMS_KEY).map { stored ->
-            stored.lineSequence().mapNotNull { line ->
+            stored.orEmpty().lineSequence().mapNotNull { line ->
                 val fields = line.split('\t', limit = 3)
                 if (fields.size == 3 && fields[0].isNotBlank()) {
                     NotInterestedItem(fields[0], fields[2], fields[1])
@@ -782,7 +782,7 @@ class SharedViewModel(
 
     fun getPinnedYouTubePlaylistIds(): Flow<List<String>> =
         dataStoreManager.getString(PINNED_YOUTUBE_PLAYLISTS_KEY)
-            .map { stored -> stored.lineSequence().filter { it.isNotBlank() }.distinct().toList() }
+            .map { stored -> stored.orEmpty().lineSequence().filter { it.isNotBlank() }.distinct().toList() }
             .distinctUntilChanged()
 
     fun setYouTubePlaylistPinned(id: String, pinned: Boolean) {
