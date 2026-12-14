@@ -289,7 +289,7 @@ view_model.write_text(source)
 checks = {
     FILES[0]: ("setYouTubePlaylistPinned",),
     FILES[1]: ("restoreNotInterestedItem", "showNotInterestedItems", "Manage excluded recommendations"),
-    FILES[2]: ("onNotInterested", "Song options", "Hide this song from Home recommendations?"),
+    FILES[2]: ("onNotInterested", "Song options", "Hide this song from Home recommendations?", "stableBrowseId !in excludedRecommendationIds", "content.videoId !in excludedRecommendationIds"),
     FILES[3]: ("onNotInterested", "onTogglePinOnHome", "textString = if (isPinnedOnHome)", "saveAs: PlaylistEntity?"),
     FILES[4]: ("addNotInterestedItem", "PINNED_YOUTUBE_PLAYLISTS_KEY"),
 }
