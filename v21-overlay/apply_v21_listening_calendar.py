@@ -88,14 +88,14 @@ screen = replace_once(screen, state_anchor,
                       "AnalyticsScreen listening-year visibility")
 portrait_anchor = "                item { QuickFactsSection(uiState, CONTENT_INSET, 2) }"
 screen = replace_once(screen, portrait_anchor, portrait_anchor + """
+                item { ListeningCalendarSection(uiState, CONTENT_INSET) }
                 if (hasListeningYear) {
-                    item { ListeningCalendarSection(uiState, CONTENT_INSET) }
                     item { MilestonesSection(uiState, CONTENT_INSET) }
                 }""", "AnalyticsScreen portrait calendar placement")
 landscape_anchor = "                            MusicRatioSection(uiState, CONTENT_INSET)"
 screen = replace_once(screen, landscape_anchor, landscape_anchor + """
+                            ListeningCalendarSection(uiState, CONTENT_INSET)
                             if (hasListeningYear) {
-                                ListeningCalendarSection(uiState, CONTENT_INSET)
                                 MilestonesSection(uiState, CONTENT_INSET)
                             }""", "AnalyticsScreen landscape calendar placement")
 
@@ -130,7 +130,24 @@ private fun ListeningCalendarSection(
     uiState: AnalyticsUiState,
     gutter: Dp,
 ) {
-    val year = uiState.listeningYear.data ?: return
+    val year = uiState.listeningYear.data
+    if (year == null) {
+        Column {
+            Text(
+                text = stringResource(Res.string.analytics_listening_calendar),
+                style = typo().labelMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = gutter),
+            )
+            Text(
+                text = "Loading listening activity…",
+                style = typo().bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = gutter, vertical = 8.dp),
+            )
+        }
+        return
+    }
     val today = remember { now().date }
     val currentStreak = currentListeningStreak(year.playsByDay, today)
     val longestStreak = longestListeningStreak(year.playsByDay)
