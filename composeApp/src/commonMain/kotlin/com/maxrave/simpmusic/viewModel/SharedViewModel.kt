@@ -165,6 +165,23 @@ class SharedViewModel(
 
     private val appIdentity: AppIdentity by inject()
 
+    private val notInterestedItemsFlow: Flow<List<NotInterestedItem>> =
+        dataStoreManager.getString(NOT_INTERESTED_ITEMS_KEY).map { stored ->
+            stored.orEmpty().lineSequence().mapNotNull { line ->
+                val fields = line.split('\t', limit = 3)
+                if (fields.size == 3 && fields[0].isNotBlank()) {
+                    NotInterestedItem(fields[0], fields[2], fields[1])
+                } else {
+                    null
+                }
+            }.distinctBy { it.id }.toList()
+        }.distinctUntilChanged()
+
+    private val pinnedYouTubePlaylistIdsFlow: Flow<List<String>> =
+        dataStoreManager.getString(PINNED_YOUTUBE_PLAYLISTS_KEY)
+            .map { stored -> stored.orEmpty().lineSequence().filter { it.isNotBlank() }.distinct().toList() }
+            .distinctUntilChanged()
+
     private val _isCheckingUpdate = MutableStateFlow(false)
     val isCheckingUpdate: StateFlow<Boolean> = _isCheckingUpdate
 
@@ -753,18 +770,7 @@ class SharedViewModel(
 
     fun getString(key: String): String? = runBlocking { dataStoreManager.getString(key).first() }
     /** Persist Home recommendation exclusions independently of Local tracking and Room history. */
-    fun getNotInterestedItems(): Flow<List<NotInterestedItem>> =
-        dataStoreManager.getString(NOT_INTERESTED_ITEMS_KEY).map { stored ->
-            stored.orEmpty().lineSequence().mapNotNull { line ->
-                val fields = line.split('\t', limit = 3)
-                if (fields.size == 3 && fields[0].isNotBlank()) {
-                    NotInterestedItem(fields[0], fields[2], fields[1])
-                } else {
-                    null
-                }
-            }.distinctBy { it.id }
-                .toList()
-        }.distinctUntilChanged()
+    fun getNotInterestedItems(): Flow<List<NotInterestedItem>> = notInterestedItemsFlow
 
     fun addNotInterestedItem(id: String, title: String, kind: String) {
         if (id.isBlank()) return
@@ -780,10 +786,7 @@ class SharedViewModel(
         }
     }
 
-    fun getPinnedYouTubePlaylistIds(): Flow<List<String>> =
-        dataStoreManager.getString(PINNED_YOUTUBE_PLAYLISTS_KEY)
-            .map { stored -> stored.orEmpty().lineSequence().filter { it.isNotBlank() }.distinct().toList() }
-            .distinctUntilChanged()
+    fun getPinnedYouTubePlaylistIds(): Flow<List<String>> = pinnedYouTubePlaylistIdsFlow
 
     fun setYouTubePlaylistPinned(id: String, pinned: Boolean) {
         if (id.isBlank()) return
