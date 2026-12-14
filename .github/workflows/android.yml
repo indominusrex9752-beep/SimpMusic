@@ -381,12 +381,10 @@ jobs:
             echo "::error::V21 validation failed: expected 'liquidGlass' in composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/SearchScreen.kt"
             exit 1
           fi
-          if ! grep -q 'modifier = Modifier.liquidGlass(backdrop, RoundedCornerShape(16.dp), interactive = false)' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/analytics/AnalyticsScreen.kt; then
-            echo "::error::V21 validation failed: expected 'modifier = Modifier.liquidGlass(backdrop, RoundedCornerShape(16.dp), interactive = false)' in composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/analytics/AnalyticsScreen.kt"
-            exit 1
-          fi
-          if ! grep -q 'containerColor = Color.Transparent' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/analytics/AnalyticsScreen.kt; then
-            echo "::error::V21 validation failed: expected 'containerColor = Color.Transparent' in composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/analytics/AnalyticsScreen.kt"
+          # The Insights date-range trigger remains a glass pill; its dropdown menu
+          # intentionally stays standard Material, per the V21 UI scope.
+          if ! grep -q '.liquidGlass(backdrop, RoundedCornerShape(24.dp)' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/analytics/AnalyticsScreen.kt; then
+            echo "::error::V21 validation failed: expected the Insights date-range glass pill in AnalyticsScreen.kt"
             exit 1
           fi
           if ! grep -q 'rememberWordBidi' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/LyricsView.kt; then
