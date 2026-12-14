@@ -82,8 +82,8 @@ def replace_once(old, new, description):
     elif count != 0:
         raise SystemExit(f"Expected one {description} anchor, found {count}.")
 
-playlist_import = "import com.maxrave.domain.data.entities.PlaylistEntity\\n"
-entity_anchor = "import com.maxrave.domain.data.entities.LocalPlaylistEntity\\n"
+playlist_import = "import com.maxrave.domain.data.entities.PlaylistEntity\n"
+entity_anchor = "import com.maxrave.domain.data.entities.LocalPlaylistEntity\n"
 if playlist_import not in source:
     replace_once(entity_anchor, entity_anchor + playlist_import, "PlaylistEntity import")
 
