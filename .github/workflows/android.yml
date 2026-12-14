@@ -553,6 +553,40 @@ jobs:
           if "observePlaybackChanges" not in application or "scheduleRealtimeSync()" not in application:
               raise SystemExit("SimpCloud realtime playback listener is not connected to the app lifecycle.")
           home = read("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/HomeScreen.kt")
+          adapter_items = read("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/AdapterItems.kt")
+          settings_screen = read("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/SettingScreen.kt")
+          library_parser = read("core/data/src/commonMain/kotlin/com/maxrave/data/parser/LibraryPlaylistParser.kt")
+          for marker in ("youtube_library_playlists", "contentPadding = PaddingValues(top = with(LocalDensity.current) { topAppBarHeightPx.toDp() })", "youTubeLibraryPlaylists"):
+              if marker not in home:
+                  raise SystemExit(f"Home YouTube playlist shelf/layout fix is missing: {marker}")
+          if "it.isPlaylist" not in library_parser:
+              raise SystemExit("Home YouTube library parser is not filtering to music playlists.")
+          for marker in ("Song options", "Hide this song from Home recommendations?", "onNotInterested.invoke(it, temp.title, \"song\")"):
+              if marker not in adapter_items:
+                  raise SystemExit(f"Home song Not Interested action is missing: {marker}")
+          for marker in ("showNotInterestedItems", "Manage excluded recommendations", "if (showNotInterestedItems)"):
+              if marker not in settings_screen:
+                  raise SystemExit(f"Collapsed Not Interested Settings manager is missing: {marker}")
+          insights_calendar = read("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/analytics/AnalyticsScreen.kt")
+          insights_vm = read("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/AnalyticsViewModel.kt")
+          for marker in ("ListeningCalendarSection(uiState", "Loading listening activity"):
+              if marker not in insights_calendar:
+                  raise SystemExit(f"Listening calendar UI integration is missing: {marker}")
+          if "getListeningYear(end.date.year)" not in insights_vm:
+              raise SystemExit("Listening calendar data is not requested when the Insights period loads.")
+          recorder = read("core/data/src/androidMain/kotlin/com/maxrave/data/mediaservice/MediaServiceHandlerImpl.kt")
+          signal = read("core/data/src/commonMain/kotlin/com/maxrave/data/librarysync/PlaybackSyncSignal.kt")
+          datasource = read("core/data/src/commonMain/kotlin/com/maxrave/data/db/datasource/AnalyticsDatasource.kt")
+          for marker in ("if (listenedSeconds < 30)", "Recording playback event for local Insights/SimpCloud"):
+              if marker not in recorder:
+                  raise SystemExit(f"Independent playback-event recording is missing: {marker}")
+          if "if (!trackingEnabled)" in recorder or "if (percent < 0.2f)" in recorder:
+              raise SystemExit("Local tracking or the legacy 20-percent gate still suppresses playback events.")
+          if "MutableSharedFlow<Unit>(replay = 1, extraBufferCapacity = 1)" not in signal:
+              raise SystemExit("Playback upload signal is not resilient to collector startup.")
+          for marker in ("syncRecorder.play(syncId)", "PlaybackSyncSignal.notifyNewPlayback()"):
+              if marker not in datasource:
+                  raise SystemExit(f"Playback insertion is not connected to SimpCloud upload signaling: {marker}")
           manual_sync = read("composeApp/src/androidMain/kotlin/com/maxrave/simpmusic/expect/CloudSyncManualSync.android.kt")
           if "ManualCloudSyncButton()" not in home or "syncManual" not in manual_sync:
               raise SystemExit("The Home-screen manual SimpCloud sync action is missing.")
