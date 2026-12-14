@@ -48,6 +48,23 @@ if "val libraryViewModel: LibraryViewModel" not in source:
         "HomeScreen YouTube library state",
     )
 
+# The Home header is an overlay measured in topAppBarHeightPx. Reserve that
+# exact space in the scrolling content so the first playlist heading cannot render
+# underneath the status bar/avatar/chip row on initial composition.
+if "contentPadding = PaddingValues(top = with(LocalDensity.current) { topAppBarHeightPx.toDp() })" not in source:
+    replace_once(
+        "                    LazyColumn(\\n"
+        "                        state = scrollState,\\n"
+        "                        verticalArrangement = Arrangement.spacedBy(8.dp),\\n"
+        "                    ) {",
+        "                    LazyColumn(\\n"
+        "                        state = scrollState,\\n"
+        "                        contentPadding = PaddingValues(top = with(LocalDensity.current) { topAppBarHeightPx.toDp() }),\\n"
+        "                        verticalArrangement = Arrangement.spacedBy(8.dp),\\n"
+        "                    ) {",
+        "Home playlist content top inset",
+    )
+
 if 'item(key = "youtube_library_playlists")' not in source:
     replace_once(
         "                    ) {\n"
