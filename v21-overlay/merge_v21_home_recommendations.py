@@ -181,7 +181,7 @@ flow_block = extract_block(
     "    private val _isCheckingUpdate",
     "Home exclusion DataStore flows",
 )
-flow_anchor = "    private val appIdentity: AppIdentity by inject()\\n"
+flow_anchor = "    private val appIdentity: AppIdentity by inject()\n"
 if "private val notInterestedItemsFlow:" not in source:
     if source.count(flow_anchor) != 1:
         raise SystemExit("Could not uniquely locate SharedViewModel flow insertion point.")
