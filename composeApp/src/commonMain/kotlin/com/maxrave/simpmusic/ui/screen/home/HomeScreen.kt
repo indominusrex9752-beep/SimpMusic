@@ -108,6 +108,7 @@ import com.maxrave.common.CHART_SUPPORTED_COUNTRY
 import com.maxrave.common.Config
 import com.maxrave.domain.data.model.browse.album.Track
 import com.maxrave.domain.data.model.home.HomeItem
+import com.maxrave.domain.data.model.searchResult.playlists.PlaylistsResult
 import com.maxrave.domain.data.model.home.chart.Chart
 import com.maxrave.domain.data.model.intent.GenericIntent
 import com.maxrave.domain.data.model.mood.Mood
@@ -144,6 +145,7 @@ import com.maxrave.simpmusic.ui.component.FootgunsStarDialog
 import com.maxrave.simpmusic.ui.component.HomeDiscoverSection
 import com.maxrave.simpmusic.ui.component.HomeItem
 import com.maxrave.simpmusic.ui.component.HomeItemContentPlaylist
+import com.maxrave.simpmusic.ui.component.PlaylistBottomSheet
 import com.maxrave.simpmusic.ui.component.HomeShimmer
 import com.maxrave.simpmusic.ui.component.ItemArtistChart
 import com.maxrave.simpmusic.ui.component.LocalAppDialogOpen
@@ -285,6 +287,34 @@ fun HomeScreen(
     val coroutineScope = rememberCoroutineScope()
     val libraryViewModel: LibraryViewModel = koinViewModel()
     val youTubeLibraryPlaylists by libraryViewModel.youTubePlaylist.collectAsStateWithLifecycle()
+    val pinnedYouTubePlaylistIds by sharedViewModel.getPinnedYouTubePlaylistIds().collectAsStateWithLifecycle(initialValue = emptyList())
+    val homeYouTubePlaylists = remember(youTubeLibraryPlaylists.data, pinnedYouTubePlaylistIds) {
+        youTubeLibraryPlaylists.data.orEmpty()
+            .filterNot { playlist ->
+                playlist.browseId == "LM" ||
+                    playlist.title.equals("Liked Music", ignoreCase = true) ||
+                    playlist.resultType.equals("Video", ignoreCase = true) ||
+                    playlist.category.equals("Video", ignoreCase = true) ||
+                    playlist.category.equals("Videos", ignoreCase = true)
+            }
+            .sortedByDescending { it.browseId in pinnedYouTubePlaylistIds }
+    }
+    var homePlaylistMenu by remember { mutableStateOf<PlaylistsResult?>(null) }
+    if (homePlaylistMenu != null) {
+        val selectedPlaylist = homePlaylistMenu!!
+        PlaylistBottomSheet(
+            onDismiss = { homePlaylistMenu = null },
+            playlistId = selectedPlaylist.browseId,
+            playlistName = selectedPlaylist.title,
+            isPinnedOnHome = selectedPlaylist.browseId in pinnedYouTubePlaylistIds,
+            onTogglePinOnHome = {
+                sharedViewModel.setYouTubePlaylistPinned(
+                    selectedPlaylist.browseId,
+                    selectedPlaylist.browseId !in pinnedYouTubePlaylistIds,
+                )
+            },
+        )
+    }
     LaunchedEffect(libraryViewModel) { libraryViewModel.getYouTubePlaylist() }
     val scrollState = rememberLazyListState()
     val isScrollingUp by scrollState.isScrollingUp()
@@ -791,7 +821,7 @@ fun HomeScreen(
                         state = scrollState,
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        if (!youTubeLibraryPlaylists.data.isNullOrEmpty()) {
+                        if (homeYouTubePlaylists.isNotEmpty()) {
                             item(key = "youtube_library_playlists") {
                                 Column(modifier = Modifier.fillMaxWidth()) {
                                     Text(
@@ -806,7 +836,7 @@ fun HomeScreen(
                                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                                     ) {
                                         items(
-                                            youTubeLibraryPlaylists.data.orEmpty(),
+                                            homeYouTubePlaylists,
                                             key = { playlist -> playlist.browseId },
                                         ) { playlist ->
                                             HomeItemContentPlaylist(
@@ -818,6 +848,7 @@ fun HomeScreen(
                                                         ),
                                                     )
                                                 },
+                                                onLongClick = { homePlaylistMenu = playlist },
                                                 data = playlist,
                                             )
                                         }
