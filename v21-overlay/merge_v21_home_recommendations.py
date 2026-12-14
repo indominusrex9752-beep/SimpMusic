@@ -93,23 +93,27 @@ if pin_import not in source:
         raise SystemExit("Could not locate icon imports for playlist pin action.")
     replace_once(icon_anchor, icon_anchor + pin_import, "PushPin icon import")
 
-playlist_signature = """    isYourYouTubePlaylist: Boolean,
-    onEditTitle: (newTitle: String) -> Unit = {},
-    onSaveToLocal: () -> Unit,
-    onAddToQueue: (() -> Unit)? = null,
-    localPlaylistRepository: LocalPlaylistRepository = koinInject(),
-) {"""
-playlist_signature_new = """    isYourYouTubePlaylist: Boolean = false,
-    onEditTitle: (newTitle: String) -> Unit = {},
-    onSaveToLocal: () -> Unit = {},
-    onAddToQueue: (() -> Unit)? = null,
-    saveAs: PlaylistEntity? = null,
-    localPlaylistRepository: LocalPlaylistRepository = koinInject(),
-    isPinnedOnHome: Boolean = false,
-    onTogglePinOnHome: (() -> Unit)? = null,
-) {"""
-if "onTogglePinOnHome" not in source:
-    replace_once(playlist_signature, playlist_signature_new, "PlaylistBottomSheet parameter")
+# Add only the parameters required by the V21 Home call. Preserve every
+# parameter already present in the reconstructed V20/Cloud-Sync signature.
+function_start = source.find("fun PlaylistBottomSheet(")
+signature_end = source.find(") {", function_start)
+if function_start < 0 or signature_end < 0:
+    raise SystemExit("Could not locate PlaylistBottomSheet function signature.")
+signature = source[function_start:signature_end]
+missing_parameters = []
+if "isPinnedOnHome:" not in signature:
+    missing_parameters.append("    isPinnedOnHome: Boolean = false,\\n")
+if "onTogglePinOnHome:" not in signature:
+    missing_parameters.append("    onTogglePinOnHome: (() -> Unit)? = null,\\n")
+if "saveAs:" not in signature and "saveAs =" in Path(FILES[0]).read_text():
+    missing_parameters.append("    saveAs: PlaylistEntity? = null,\\n")
+if missing_parameters:
+    source = source[:signature_end] + "\\n" + "".join(missing_parameters) + source[signature_end:]
+signature_end = source.find(") {", function_start)
+signature = source[function_start:signature_end]
+for required in ("isPinnedOnHome:", "onTogglePinOnHome:"):
+    if required not in signature:
+        raise SystemExit(f"PlaylistBottomSheet signature missing {required}")
 pin_anchor = """                if (isYourYouTubePlaylist) {
                     ActionButton(icon = SimpIcons.Edit, text = Res.string.edit_title) {"""
 pin_block = """                if (onTogglePinOnHome != null) {
