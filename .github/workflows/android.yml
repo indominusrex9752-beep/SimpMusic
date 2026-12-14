@@ -54,6 +54,8 @@ jobs:
           git show origin/Version-Upgrade-2.8:v21-overlay/check_whitespace.py > v21-overlay/check_whitespace.py
           git show origin/Version-Upgrade-2.8:v21-overlay/merge_v21_home_recommendations.py > v21-overlay/merge_v21_home_recommendations.py
           git show origin/Version-Upgrade-2.8:v21-overlay/restore_independent_playback_tracking.py > v21-overlay/restore_independent_playback_tracking.py
+          git show origin/Version-Upgrade-2.8:v21-overlay/apply_v21_listening_calendar.py > v21-overlay/apply_v21_listening_calendar.py
+          git show origin/Version-Upgrade-2.8:v21-overlay/ListeningCalendar.kt > v21-overlay/ListeningCalendar.kt
 
       - name: Pin the V19 custom SimpCloud core
         run: |
@@ -79,6 +81,13 @@ jobs:
         run: |
           python3 -m py_compile v17-overlay/merge_custom_insights.py
           python3 v17-overlay/merge_custom_insights.py
+
+      - name: Restore the V21 listening calendar in Insights
+        run: |
+          python3 -m py_compile v21-overlay/apply_v21_listening_calendar.py
+          python3 v21-overlay/apply_v21_listening_calendar.py
+          test -f composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/analytics/ListeningCalendar.kt
+          grep -q 'ListeningCalendarSection(uiState' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/analytics/AnalyticsScreen.kt
 
       - name: Set up Java 21
         uses: actions/setup-java@v4
