@@ -159,6 +159,8 @@ jobs:
         run: |
           git -C core apply --recount --check ../SimpMusic-Cloud-Sync-V17-History-Upsert.patch
           git -C core apply --recount ../SimpMusic-Cloud-Sync-V17-History-Upsert.patch
+          python3 -m py_compile v21-overlay/restore_independent_playback_tracking.py
+          python3 v21-overlay/restore_independent_playback_tracking.py
           python3 v21-overlay/check_whitespace.py core
 
       - name: Port selected 2.7 features onto the custom app
