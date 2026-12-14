@@ -90,7 +90,7 @@ fun LiquidGlassAlertDialog(
 """)
 
 targets = [
-    (Path("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/SettingScreen.kt"), "import com.maxrave.simpmusic.ui.component.LiquidGlassLook\\n"),
+    (Path("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/SettingScreen.kt"), "import com.maxrave.simpmusic.ui.component.LiquidGlassLook\n"),
 ]
 
 import re
