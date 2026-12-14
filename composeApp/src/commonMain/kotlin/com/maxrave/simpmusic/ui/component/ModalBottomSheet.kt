@@ -1743,7 +1743,7 @@ fun NowPlayingBottomSheet(
                             textString = "Not interested",
                         ) {
                             val videoId = uiState.songUIState.videoId
-                            if (videoId.isNotBlank() && !uiState.songUIState.isVideo) {
+                            if (videoId.isNotBlank()) {
                                 hideModalBottomSheet()
                                 onNotInterested.invoke(videoId, uiState.songUIState.title)
                             }
