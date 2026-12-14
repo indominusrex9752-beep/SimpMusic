@@ -184,6 +184,7 @@ import com.maxrave.simpmusic.ui.icon.Lyrics
 import com.maxrave.simpmusic.ui.icon.PeopleAlt
 import com.maxrave.simpmusic.ui.icon.PlayCircle
 import com.maxrave.simpmusic.ui.icon.PlaylistAdd
+import com.maxrave.simpmusic.ui.icon.PushPin
 import com.maxrave.simpmusic.ui.icon.QueueMusic
 import com.maxrave.simpmusic.ui.icon.Remove
 import com.maxrave.simpmusic.ui.icon.Search
@@ -3253,7 +3254,7 @@ fun PlaylistBottomSheet(
                 }
                 if (onTogglePinOnHome != null) {
                     ActionButton(
-                        icon = SimpIcons.PlaylistAdd,
+                        icon = SimpIcons.PushPin,
                         text = null,
                         textString = if (isPinnedOnHome) "Unpin from Home" else "Pin to Home",
                     ) {
