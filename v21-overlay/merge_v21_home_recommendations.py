@@ -190,7 +190,7 @@ if "private val notInterestedItemsFlow:" not in source:
 methods_block = extract_block(
     updated_view_model,
     "    /** Persist Home recommendation exclusions independently",
-    "    fun getString(key: String)",
+    "    fun cachedPromos(): Flow<List<Promo>> =",
     "Home exclusion and playlist pin methods",
 )
 methods_anchor = "    fun getString(key: String)"
