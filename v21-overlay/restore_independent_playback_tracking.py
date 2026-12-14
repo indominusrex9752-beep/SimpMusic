@@ -12,6 +12,11 @@ new = """            // Playback events are the canonical local record used by b
             // Local tracking is a separate preference and must not suppress cloud history uploads.
             val trackingEnabled = dataStoreManager.localTrackingEnabled.first() == TRUE
             Logger.d(TAG, "Recording playback event for local Insights/SimpCloud (localTrackingEnabled=$trackingEnabled)")
+            val listenedSeconds = currentPositionMillis / 1000
+            if (listenedSeconds < 30) {
+                Logger.d(TAG, "Not enough listening time for ${song.title}; 30-second threshold not reached")
+                return@launch
+            }
 """
 count = source.count(old)
 if count != 1:
