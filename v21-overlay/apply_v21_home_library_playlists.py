@@ -16,7 +16,7 @@ def replace_once(old: str, new: str, label: str) -> None:
 
 home_extra_imports = ""
 for import_line in (
-    "import androidx.compose.foundation.layout.PaddingValues\\n",
+    "import androidx.compose.foundation.layout.PaddingValues\n",
     "import com.maxrave.simpmusic.viewModel.LibraryViewModel\n",
     "import com.maxrave.simpmusic.expect.ui.LocalAppBackdrop\n",
     "import com.maxrave.simpmusic.ui.theme.LocalLiquidGlassEnabled\n",
@@ -54,14 +54,14 @@ if "val libraryViewModel: LibraryViewModel" not in source:
 # underneath the status bar/avatar/chip row on initial composition.
 if "contentPadding = PaddingValues(top = with(LocalDensity.current) { topAppBarHeightPx.toDp() })" not in source:
     replace_once(
-        "                    LazyColumn(\\n"
-        "                        state = scrollState,\\n"
-        "                        verticalArrangement = Arrangement.spacedBy(8.dp),\\n"
+        "                    LazyColumn(\n"
+        "                        state = scrollState,\n"
+        "                        verticalArrangement = Arrangement.spacedBy(8.dp),\n"
         "                    ) {",
-        "                    LazyColumn(\\n"
-        "                        state = scrollState,\\n"
-        "                        contentPadding = PaddingValues(top = with(LocalDensity.current) { topAppBarHeightPx.toDp() }),\\n"
-        "                        verticalArrangement = Arrangement.spacedBy(8.dp),\\n"
+        "                    LazyColumn(\n"
+        "                        state = scrollState,\n"
+        "                        contentPadding = PaddingValues(top = with(LocalDensity.current) { topAppBarHeightPx.toDp() }),\n"
+        "                        verticalArrangement = Arrangement.spacedBy(8.dp),\n"
         "                    ) {",
         "Home playlist content top inset",
     )
