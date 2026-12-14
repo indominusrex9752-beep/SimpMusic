@@ -220,12 +220,12 @@ jobs:
           # These five files contain the direct V21 additions (playlist pinning and
           # Not Interested persistence/UI). The build starts from Cloud-Sync, so
           # carry only their branch delta into the reconstructed V19 source.
-          git diff --binary origin/Cloud-Sync origin/Version-Upgrade-2.8 -- \\
-            composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/HomeScreen.kt \\
-            composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/SettingScreen.kt \\
-            composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/AdapterItems.kt \\
-            composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt \\
-            composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/SharedViewModel.kt \\
+          git diff --binary origin/Cloud-Sync origin/Version-Upgrade-2.8 -- \
+            composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/HomeScreen.kt \
+            composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/SettingScreen.kt \
+            composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/AdapterItems.kt \
+            composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt \
+            composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/SharedViewModel.kt \
             > /tmp/v21-direct-home.patch
           if [ -s /tmp/v21-direct-home.patch ]; then
             git apply --3way /tmp/v21-direct-home.patch
