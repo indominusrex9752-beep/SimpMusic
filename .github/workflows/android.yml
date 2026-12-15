@@ -576,7 +576,27 @@ jobs:
                   raise SystemExit(f"Home playlist filtering/pinned ordering is missing: {marker}")
           if "it.isPlaylist" not in library_parser:
               raise SystemExit("Home YouTube library parser is not filtering to music playlists.")
-          for marker in ("Song options", "Hide this song from Home recommendations?", "onNotInterested.invoke(it, temp.title, \"song\")", "content.videoId !in excludedRecommendationIds", "stableBrowseId !in excludedRecommendationIds"):
+          for marker in (
+              "index == 0 && homeYouTubePlaylists.isEmpty()",
+              ".background(pageBackground)",
+              "getPlatform() == Platform.Desktop",
+              "verticalArrangement = Arrangement.spacedBy(4.dp)",
+          ):
+              if marker not in home:
+                  raise SystemExit(f"AMOLED Home layout/spacing fix is missing: {marker}")
+          for marker in (
+              "Song options",
+              "Hide this song from Home recommendations?",
+              "onNotInterested.invoke(it, temp.title, \"song\")",
+              "content.videoId !in excludedRecommendationIds",
+              "content.playlistId !in excludedRecommendationIds",
+              "content.browseId?.takeIf { it.startsWith(\"UC\") }.orEmpty()",
+              "stableBrowseId !in excludedRecommendationIds",
+              "Hide this video from Home recommendations?",
+              "Hide this artist from Home recommendations?",
+              "Hide this album from Home recommendations?",
+              "Hide this playlist from Home recommendations?",
+          ):
               if marker not in adapter_items:
                   raise SystemExit(f"Home song/album Not Interested behavior is missing: {marker}")
           for marker in ("showNotInterestedItems", "Manage excluded recommendations", "if (showNotInterestedItems)"):
