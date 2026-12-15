@@ -135,6 +135,8 @@ fun HomeContentCard(
                     onDismiss = { showMenu = false },
                     playlistId = playlistId,
                     playlistName = temp.title,
+                    isYourYouTubePlaylist = false,
+                    onSaveToLocal = {},
                     saveAs = PlaylistEntity(
                         id = playlistId,
                         title = temp.title,
