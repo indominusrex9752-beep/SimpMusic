@@ -56,6 +56,39 @@ artist_block = replace_once(
 )
 source = source[:artist_start] + artist_block + source[artist_end:]
 
+# Playlist and album cards use HomeItemContentPlaylist. Give that shared card
+# an optional long-press callback while preserving its normal tap behavior.
+source = replace_once(
+    source,
+    """fun HomeItemContentPlaylist(
+    onClick: () -> Unit,
+    data: HomeContentType,""",
+    """fun HomeItemContentPlaylist(
+    onClick: () -> Unit,
+    data: HomeContentType,
+    onLongClick: (() -> Unit)? = null,""",
+    "playlist/album card signature",
+)
+playlist_card_start = source.find("@Composable\nfun HomeItemContentPlaylist(")
+playlist_card_end = source.find("@Composable\nfun HomeItemArtist(", playlist_card_start)
+if playlist_card_start < 0 or playlist_card_end < 0:
+    raise SystemExit("Could not isolate HomeItemContentPlaylist.")
+playlist_card_block = source[playlist_card_start:playlist_card_end]
+playlist_card_block = replace_once(
+    playlist_card_block,
+    """.clip(RoundedCornerShape(8.dp))
+            .clickable {
+                onClick()
+            },""",
+    """.clip(RoundedCornerShape(8.dp))
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = { onLongClick?.invoke() },
+            ),""",
+    "playlist/album card long-press handling",
+)
+source = source[:playlist_card_start] + playlist_card_block + source[playlist_card_end:]
+
 start = source.find("@Composable\nfun HomeContentCard(")
 end = source.find("/**\n * The card's hover play button", start)
 if start < 0 or end < 0:
