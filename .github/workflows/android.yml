@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - 'Version-Upgrade-2.8'
+      -'Version-Upgrade-2.8'
 
 jobs:
   build:
