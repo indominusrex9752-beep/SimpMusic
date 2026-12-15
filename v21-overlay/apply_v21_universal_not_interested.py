@@ -263,18 +263,18 @@ video_new = """                !content.videoId.isNullOrBlank() ->
                     content.videoId !in excludedRecommendationIds"""
 source = replace_once(source, video_old, video_new, "video recommendation filter")
 artist_anchor = """                content.playlistId.isNullOrBlank() &&
-                    !content.browseId.isNullOrBlank() &&
-                    !content.browseId.startsWith("UC") &&
-                    !content.browseId.startsWith("MPSP") ->"""
-artist_new = """                (!content.playlistId.isNullOrBlank() && content.playlistId.startsWith("UC")) ||
-                    (!content.browseId.isNullOrBlank() && content.browseId.startsWith("UC")) ->
-                    (content.playlistId?.takeIf { it.startsWith("UC") } ?: content.browseId?.takeIf { it.startsWith("UC") }.orEmpty()) !in excludedRecommendationIds
-                !content.playlistId.isNullOrBlank() && !content.playlistId.startsWith("UC") ->
+                    !stableBrowseId.isNullOrBlank() &&
+                    !stableBrowseId.startsWith("UC") &&
+                    !stableBrowseId.startsWith("MPSP") ->"""
+artist_new = """                (content.playlistId?.startsWith("UC") == true) ||
+                    (stableBrowseId?.startsWith("UC") == true) ->
+                    (content.playlistId?.takeIf { it.startsWith("UC") } ?: stableBrowseId?.takeIf { it.startsWith("UC") }.orEmpty()) !in excludedRecommendationIds
+                !content.playlistId.isNullOrBlank() ->
                     content.playlistId !in excludedRecommendationIds
                 content.playlistId.isNullOrBlank() &&
-                    !content.browseId.isNullOrBlank() &&
-                    !content.browseId.startsWith("UC") &&
-                    !content.browseId.startsWith("MPSP") ->"""
+                    !stableBrowseId.isNullOrBlank() &&
+                    !stableBrowseId.startsWith("UC") &&
+                    !stableBrowseId.startsWith("MPSP") ->"""
 source = replace_once(source, artist_anchor, artist_new, "artist recommendation filter")
 adapter.write_text(source)
 
