@@ -48,6 +48,20 @@ if "if (!trackingEnabled)" in source:
 if "Recording playback event for local Insights/SimpCloud" not in source:
     raise SystemExit("Independent SimpCloud playback tracking marker is missing.")
 
+# Restoring/rebuilding the saved queue emits PLAYLIST_CHANGED transitions even though
+# the previous paused item was not actually listened to again. Do not treat those
+# structural player updates as completed listening sessions.
+old_transition = """        if (currentState is SimpleMediaState.Progress &&
+            lastPlayed != null &&"""
+new_transition = """        if (reason != PlayerConstants.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED &&
+            currentState is SimpleMediaState.Progress &&
+            lastPlayed != null &&"""
+if source.count(old_transition) != 1:
+    raise SystemExit("Could not uniquely locate the playback transition recorder guard.")
+source = source.replace(old_transition, new_transition, 1)
+if "reason != PlayerConstants.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED" not in source:
+    raise SystemExit("Playback restore transition guard verification failed.")
+
 path.write_text(source)
 
 # Keep the latest persisted-playback signal available to the Android upload observer.
