@@ -9,8 +9,8 @@ adapter = ROOT / "AdapterItems.kt"
 source = adapter.read_text()
 if "import androidx.compose.material3.AlertDialog" not in source:
     source = source.replace(
-        "import androidx.compose.material3.ButtonDefaults\\n",
-        "import androidx.compose.material3.AlertDialog\\nimport androidx.compose.material3.ButtonDefaults\\n",
+        "import androidx.compose.material3.ButtonDefaults\n",
+        "import androidx.compose.material3.AlertDialog\nimport androidx.compose.material3.ButtonDefaults\n",
         1,
     )
 
