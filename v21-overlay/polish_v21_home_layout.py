@@ -25,6 +25,12 @@ replace_once(
 # The playlist shelf is now directly followed by the first recommendation.
 # Keep a small, consistent rhythm between shelves without the old oversized gap.
 replace_once(
+    "    Box {\n        PullToRefreshBox(",
+    "    Box(modifier = Modifier.background(pageBackground)) {\n        PullToRefreshBox(",
+    "Home AMOLED base background",
+)
+
+replace_once(
     "                    LazyColumn(\n                        state = scrollState,\n                        verticalArrangement = Arrangement.spacedBy(8.dp),",
     "                    LazyColumn(\n                        state = scrollState,\n                        verticalArrangement = Arrangement.spacedBy(4.dp),",
     "Home section spacing",
