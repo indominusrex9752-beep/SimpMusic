@@ -592,10 +592,11 @@ jobs:
               "content.playlistId !in excludedRecommendationIds",
               "content.browseId?.takeIf { it.startsWith(\"UC\") }.orEmpty()",
               "stableBrowseId !in excludedRecommendationIds",
-              "Hide this video from Home recommendations?",
-              "Hide this artist from Home recommendations?",
-              "Hide this album from Home recommendations?",
-              "Hide this playlist from Home recommendations?",
+              "Triple(it, temp.title, \"video\")",
+              "Triple(playlistId, temp.title, \"artist\")",
+              "Triple(browseId, temp.title, \"artist\")",
+              "Triple(browseId, temp.title, \"album\")",
+              "onNotInterested.invoke(id, title, \"playlist\")",
           ):
               if marker not in adapter_items:
                   raise SystemExit(f"Home song/album Not Interested behavior is missing: {marker}")
