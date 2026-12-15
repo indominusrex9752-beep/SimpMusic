@@ -274,7 +274,7 @@ for marker in (
     "notInterestedTarget?.let { target ->",
     "content.videoId !in excludedRecommendationIds",
     "content.playlistId !in excludedRecommendationIds",
-    "content.browseId?.takeIf { it.startsWith(\"UC\") }.orEmpty()",
+    "stableBrowseId?.takeIf { it.startsWith(\"UC\") }.orEmpty()",
 ):
     if marker not in source:
         raise SystemExit(f"Home recommendation exclusion validation failed: {marker}")
