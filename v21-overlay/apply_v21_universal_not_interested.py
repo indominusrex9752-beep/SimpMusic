@@ -238,6 +238,7 @@ adapter.write_text(source)
 # Guard the intended behavior before allowing the workflow to continue.
 for marker in (
     "onLongClick: (() -> Unit)? = null",
+    "onLongClick?.invoke()",
     "notInterestedTarget?.let { target ->",
     "content.videoId !in excludedRecommendationIds",
     "content.playlistId !in excludedRecommendationIds",
