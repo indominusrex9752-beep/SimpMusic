@@ -217,7 +217,7 @@ s = sheet.read_text()
 s = replace_once(
     s,
     "    onTogglePinOnHome: (() -> Unit)? = null,\n",
-    "    onTogglePinOnHome: (() -> Unit)? = null,\\n    onNotInterested: ((id: String, title: String) -> Unit)? = null,\\n",
+    "    onTogglePinOnHome: (() -> Unit)? = null,\n    onNotInterested: ((id: String, title: String) -> Unit)? = null,\n",
     "playlist sheet callback",
 )
 pin_anchor = """                if (onTogglePinOnHome != null) {
