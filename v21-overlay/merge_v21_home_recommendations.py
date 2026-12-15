@@ -33,6 +33,21 @@ for relative in FILES:
             raise SystemExit(f"V21 three-way merge conflict in {relative}; source left unchanged.")
         target.write_text(result.stdout)
 
+# The user's own YouTube playlist shelf must retain its edit/manage actions.
+home_screen = Path(FILES[0])
+home_source = home_screen.read_text()
+personal_sheet_call = """            playlistName = selectedPlaylist.title,
+            saveAs = PlaylistEntity("""
+personal_sheet_call_new = """            playlistName = selectedPlaylist.title,
+            isYourYouTubePlaylist = true,
+            onSaveToLocal = {},
+            saveAs = PlaylistEntity("""
+if personal_sheet_call in home_source:
+    home_source = home_source.replace(personal_sheet_call, personal_sheet_call_new, 1)
+elif "isYourYouTubePlaylist = true" not in home_source:
+    raise SystemExit("Could not locate the personal YouTube playlist options sheet call.")
+home_screen.write_text(home_source)
+
 # SettingScreen has accumulated independent V20/V21 edits, so merging the entire
 # file creates broad conflicts. Port only the small Not Interested settings section.
 settings = Path(FILES[1])
@@ -119,6 +134,21 @@ if "onTogglePinOnHome:" not in signature:
     missing_parameters.append("    onTogglePinOnHome: (() -> Unit)? = null,\n")
 if "saveAs:" not in signature and "saveAs =" in Path(FILES[0]).read_text():
     missing_parameters.append("    saveAs: PlaylistEntity? = null,\n")
+# The reconstructed Cloud-Sync sheet predates V21's defaults. Keep callers
+# source-compatible; the personal playlist shelf explicitly opts into its
+# own-playlist actions below.
+if "isYourYouTubePlaylist: Boolean," in signature:
+    source = source.replace(
+        "    isYourYouTubePlaylist: Boolean,",
+        "    isYourYouTubePlaylist: Boolean = false,",
+        1,
+    )
+if "onSaveToLocal: () -> Unit," in signature:
+    source = source.replace(
+        "    onSaveToLocal: () -> Unit,",
+        "    onSaveToLocal: () -> Unit = {},",
+        1,
+    )
 if missing_parameters:
     source = source[:signature_end] + "\n" + "".join(missing_parameters) + source[signature_end:]
 signature_end = source.find(") {", function_start)
