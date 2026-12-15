@@ -42,6 +42,12 @@ path.write_text(source)
 # directional movement with a quick fade is cheaper and preserves the existing graph.
 graph_path = Path("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/navigation/graph/AppNavigationGraph.kt")
 graph = graph_path.read_text()
+if "import androidx.compose.animation.core.tween\n" not in graph:
+    anchor = "import androidx.compose.animation.fadeOut\n"
+    if graph.count(anchor) != 1:
+        raise SystemExit("Navigation tween import anchor was not unique.")
+    graph = graph.replace(anchor, anchor + "import androidx.compose.animation.core.tween\n", 1)
+
 old_transitions = """        enterTransition = {
             fadeIn() + slideInHorizontally { -it }
         },
@@ -72,14 +78,9 @@ new_transitions = """        enterTransition = {
                 slideOutHorizontally(animationSpec = tween(180)) { width -> width / 24 }
         },
 """
-if graph.count("import androidx.compose.animation.core.tween\n") != 1:
-    graph = replace_once(
-        graph_path, graph,
-        "import androidx.compose.animation.fadeOut\n",
-        "import androidx.compose.animation.fadeOut\nimport androidx.compose.animation.core.tween\n",
-        "navigation tween import",
-    )
-graph = replace_once(graph_path, graph, old_transitions, new_transitions, "app-wide navigation transitions")
+if graph.count(old_transitions) != 1:
+    raise SystemExit(f"App-wide navigation transitions: expected one anchor, found {graph.count(old_transitions)}.")
+graph = graph.replace(old_transitions, new_transitions, 1)
 if "slideInHorizontally(animationSpec = tween(220)) { width -> width / 16 }" not in graph:
     raise SystemExit("App-wide navigation transition verification failed.")
 graph_path.write_text(graph)
