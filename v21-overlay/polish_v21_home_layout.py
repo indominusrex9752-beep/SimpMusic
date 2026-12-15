@@ -36,4 +36,52 @@ if "verticalArrangement = Arrangement.spacedBy(4.dp)" not in source:
     raise SystemExit("Home compact section spacing was not applied.")
 
 path.write_text(source)
-print("Home AMOLED backdrop, duplicate header gap and shelf spacing updated.")
+
+# Keep app-wide destination changes polished but restrained. The previous full-width
+# slide made navigation feel heavy, especially on narrower phones. A short, subtle
+# directional movement with a quick fade is cheaper and preserves the existing graph.
+graph_path = Path("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/navigation/graph/AppNavigationGraph.kt")
+graph = graph_path.read_text()
+old_transitions = """        enterTransition = {
+            fadeIn() + slideInHorizontally { -it }
+        },
+        exitTransition = {
+            fadeOut() + slideOutHorizontally { it }
+        },
+        popEnterTransition = {
+            fadeIn() + slideInHorizontally { -it }
+        },
+        popExitTransition = {
+            fadeOut() + slideOutHorizontally { it }
+        },
+"""
+new_transitions = """        enterTransition = {
+            fadeIn(animationSpec = tween(180)) +
+                slideInHorizontally(animationSpec = tween(220)) { width -> width / 16 }
+        },
+        exitTransition = {
+            fadeOut(animationSpec = tween(160)) +
+                slideOutHorizontally(animationSpec = tween(180)) { width -> -width / 24 }
+        },
+        popEnterTransition = {
+            fadeIn(animationSpec = tween(180)) +
+                slideInHorizontally(animationSpec = tween(220)) { width -> -width / 16 }
+        },
+        popExitTransition = {
+            fadeOut(animationSpec = tween(160)) +
+                slideOutHorizontally(animationSpec = tween(180)) { width -> width / 24 }
+        },
+"""
+if graph.count("import androidx.compose.animation.core.tween\\n") != 1:
+    graph = replace_once(
+        graph_path, graph,
+        "import androidx.compose.animation.fadeOut\\n",
+        "import androidx.compose.animation.fadeOut\\nimport androidx.compose.animation.core.tween\\n",
+        "navigation tween import",
+    )
+graph = replace_once(graph_path, graph, old_transitions, new_transitions, "app-wide navigation transitions")
+if "slideInHorizontally(animationSpec = tween(220)) { width -> width / 16 }" not in graph:
+    raise SystemExit("App-wide navigation transition verification failed.")
+graph_path.write_text(graph)
+
+print("Home layout/backdrop and restrained app-wide navigation transitions updated.")
