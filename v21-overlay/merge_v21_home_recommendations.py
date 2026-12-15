@@ -149,6 +149,10 @@ if "onSaveToLocal: () -> Unit," in signature:
         "    onSaveToLocal: () -> Unit = {},",
         1,
     )
+# Recalculate after the default-value substitutions changed signature length.
+signature_end = source.find(") {", function_start)
+if signature_end < 0:
+    raise SystemExit("Could not recalculate PlaylistBottomSheet signature boundary.")
 if missing_parameters:
     source = source[:signature_end] + "\n" + "".join(missing_parameters) + source[signature_end:]
 signature_end = source.find(") {", function_start)
