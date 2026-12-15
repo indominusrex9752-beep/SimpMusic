@@ -228,11 +228,8 @@ sheet = Path("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/componen
 s = sheet.read_text()
 s = replace_once(
     s,
-    """    onTogglePinOnHome: (() -> Unit)? = null,
-) {""",
-    """    onTogglePinOnHome: (() -> Unit)? = null,
-    onNotInterested: ((id: String, title: String) -> Unit)? = null,
-) {""",
+    "    onTogglePinOnHome: (() -> Unit)? = null,\\n",
+    "    onTogglePinOnHome: (() -> Unit)? = null,\\n    onNotInterested: ((id: String, title: String) -> Unit)? = null,\\n",
     "playlist sheet callback",
 )
 pin_anchor = """                if (onTogglePinOnHome != null) {
