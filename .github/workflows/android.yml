@@ -53,6 +53,8 @@ jobs:
           git show origin/Version-Upgrade-2.8:v21-overlay/Crashlytics.telemetry.kt > v21-overlay/Crashlytics.telemetry.kt
           git show origin/Version-Upgrade-2.8:v21-overlay/check_whitespace.py > v21-overlay/check_whitespace.py
           git show origin/Version-Upgrade-2.8:v21-overlay/merge_v21_home_recommendations.py > v21-overlay/merge_v21_home_recommendations.py
+          git show origin/Version-Upgrade-2.8:v21-overlay/polish_v21_home_layout.py > v21-overlay/polish_v21_home_layout.py
+          git show origin/Version-Upgrade-2.8:v21-overlay/apply_v21_universal_not_interested.py > v21-overlay/apply_v21_universal_not_interested.py
           git show origin/Version-Upgrade-2.8:v21-overlay/restore_independent_playback_tracking.py > v21-overlay/restore_independent_playback_tracking.py
           git show origin/Version-Upgrade-2.8:v21-overlay/apply_v21_listening_calendar.py > v21-overlay/apply_v21_listening_calendar.py
           git show origin/Version-Upgrade-2.8:v21-overlay/ListeningCalendar.kt > v21-overlay/ListeningCalendar.kt
@@ -218,6 +220,16 @@ jobs:
           # ancestor before the later V20/V21 overlays refine those same UI files.
           python3 -m py_compile v21-overlay/merge_v21_home_recommendations.py
           python3 v21-overlay/merge_v21_home_recommendations.py
+
+      - name: Polish V21 Home AMOLED backdrop and section spacing
+        run: |
+          python3 -m py_compile v21-overlay/polish_v21_home_layout.py
+          python3 v21-overlay/polish_v21_home_layout.py
+
+      - name: Add universal Not Interested actions to Home recommendations
+        run: |
+          python3 -m py_compile v21-overlay/apply_v21_universal_not_interested.py
+          python3 v21-overlay/apply_v21_universal_not_interested.py
 
       - name: Integrate V20 system-font feature into the reconstructed V19 source
         run: |
