@@ -53,14 +53,14 @@ if "val libraryViewModel: LibraryViewModel" not in source:
 # exact space in the scrolling content so the first playlist heading cannot render
 # underneath the status bar/avatar/chip row on initial composition.
 if "contentPadding = PaddingValues(top = with(LocalDensity.current) { topAppBarHeightPx.toDp() })" not in source:
-    lazy_anchor = "                    LazyColumn(\\n                        state = scrollState,\\n"
+    lazy_anchor = "                    LazyColumn(\n                        state = scrollState,\n"
     spacing = next(
         (
             value
             for value in ("8.dp", "4.dp")
             if source.count(
                 lazy_anchor
-                + f"                        verticalArrangement = Arrangement.spacedBy({value}),\\n                    ) {{"
+                + f"                        verticalArrangement = Arrangement.spacedBy({value}),\n                    ) {{"
             ) == 1
         ),
         None,
@@ -69,10 +69,10 @@ if "contentPadding = PaddingValues(top = with(LocalDensity.current) { topAppBarH
         raise SystemExit("Could not locate Home LazyColumn spacing for the playlist shelf inset.")
     replace_once(
         lazy_anchor
-        + f"                        verticalArrangement = Arrangement.spacedBy({spacing}),\\n                    ) {{",
+        + f"                        verticalArrangement = Arrangement.spacedBy({spacing}),\n                    ) {{",
         lazy_anchor
-        + "                        contentPadding = PaddingValues(top = with(LocalDensity.current) { topAppBarHeightPx.toDp() }),\\n"
-        + f"                        verticalArrangement = Arrangement.spacedBy({spacing}),\\n                    ) {{",
+        + "                        contentPadding = PaddingValues(top = with(LocalDensity.current) { topAppBarHeightPx.toDp() }),\n"
+        + f"                        verticalArrangement = Arrangement.spacedBy({spacing}),\n                    ) {{",
         "Home playlist content top inset",
     )
 
