@@ -69,14 +69,14 @@ section = """        item(key = "not_interested") {
             SettingGroup(title = "Not Interested") {
                 SettingItem(
                     title = if (showNotInterestedItems) "Hide excluded recommendations" else "Manage excluded recommendations",
-                    subtitle = if (showNotInterestedItems) "Tap an item below to restore it to Home." else "View or restore songs and albums hidden from Home.",
+                    subtitle = if (showNotInterestedItems) "Tap an item below to restore it to Home." else "View or restore songs, albums, artists, videos and recommended playlists hidden from Home.",
                     onClick = { showNotInterestedItems = !showNotInterestedItems },
                 )
                 if (showNotInterestedItems) {
                     if (notInterestedItems.isEmpty()) {
                         SettingItem(
                             title = "No hidden recommendations",
-                            subtitle = "Songs and albums you hide from Home will appear here.",
+                            subtitle = "Songs, albums, artists, videos and recommended playlists you hide from Home will appear here.",
                         )
                     } else {
                         notInterestedItems.forEach { excluded ->
