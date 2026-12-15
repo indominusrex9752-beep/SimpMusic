@@ -72,11 +72,11 @@ new_transitions = """        enterTransition = {
                 slideOutHorizontally(animationSpec = tween(180)) { width -> width / 24 }
         },
 """
-if graph.count("import androidx.compose.animation.core.tween\\n") != 1:
+if graph.count("import androidx.compose.animation.core.tween\n") != 1:
     graph = replace_once(
         graph_path, graph,
-        "import androidx.compose.animation.fadeOut\\n",
-        "import androidx.compose.animation.fadeOut\\nimport androidx.compose.animation.core.tween\\n",
+        "import androidx.compose.animation.fadeOut\n",
+        "import androidx.compose.animation.fadeOut\nimport androidx.compose.animation.core.tween\n",
         "navigation tween import",
     )
 graph = replace_once(graph_path, graph, old_transitions, new_transitions, "app-wide navigation transitions")
