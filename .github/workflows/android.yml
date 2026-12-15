@@ -613,7 +613,7 @@ jobs:
           recorder = read("core/data/src/androidMain/kotlin/com/maxrave/data/mediaservice/MediaServiceHandlerImpl.kt")
           signal = read("core/data/src/commonMain/kotlin/com/maxrave/data/librarysync/PlaybackSyncSignal.kt")
           datasource = read("core/data/src/commonMain/kotlin/com/maxrave/data/db/datasource/AnalyticsDatasource.kt")
-          for marker in ("if (listenedSeconds < 30)", "Recording playback event for local Insights/SimpCloud"):
+          for marker in ("if (listenedSeconds < 30)", "Recording playback event for local Insights/SimpCloud", "reason != PlayerConstants.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED"):
               if marker not in recorder:
                   raise SystemExit(f"Independent playback-event recording is missing: {marker}")
           if "if (!trackingEnabled)" in recorder or "if (percent < 0.2f)" in recorder:
