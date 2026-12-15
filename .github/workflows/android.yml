@@ -585,21 +585,21 @@ jobs:
               if marker not in home:
                   raise SystemExit(f"AMOLED Home layout/spacing fix is missing: {marker}")
           for marker in (
-              "Song options",
-              "Hide this song from Home recommendations?",
-              "onNotInterested.invoke(it, temp.title, \"song\")",
-              "content.videoId !in excludedRecommendationIds",
-              "content.playlistId !in excludedRecommendationIds",
-              "content.browseId?.takeIf { it.startsWith(\"UC\") }.orEmpty()",
-              "stableBrowseId !in excludedRecommendationIds",
+              "Recommendation options",
+              "Hide this ${target.third} from Home recommendations?",
+              "onNotInterested?.invoke(target.first, target.second, target.third)",
+              "Triple(it, temp.title, \"song\")",
               "Triple(it, temp.title, \"video\")",
               "Triple(playlistId, temp.title, \"artist\")",
               "Triple(browseId, temp.title, \"artist\")",
               "Triple(browseId, temp.title, \"album\")",
+              "content.videoId !in excludedRecommendationIds",
+              "content.playlistId !in excludedRecommendationIds",
+              "stableBrowseId !in excludedRecommendationIds",
               "onNotInterested.invoke(id, title, \"playlist\")",
           ):
               if marker not in adapter_items:
-                  raise SystemExit(f"Home song/album Not Interested behavior is missing: {marker}")
+                  raise SystemExit(f"Home recommendation Not Interested behavior is missing: {marker}")
           for marker in ("showNotInterestedItems", "Manage excluded recommendations", "if (showNotInterestedItems)"):
               if marker not in settings_screen:
                   raise SystemExit(f"Collapsed Not Interested Settings manager is missing: {marker}")
