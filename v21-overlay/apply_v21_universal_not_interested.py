@@ -209,18 +209,6 @@ fun HomeContentCard(
 source = source[:start] + replacement + source[end:]
 adapter.write_text(source)
 
-# Guard the intended behavior before allowing the workflow to continue.
-for marker in (
-    "onLongClick: (() -> Unit)? = null",
-    "onLongClick?.invoke()",
-    "notInterestedTarget?.let { target ->",
-    "content.videoId !in excludedRecommendationIds",
-    "content.playlistId !in excludedRecommendationIds",
-    "content.browseId?.takeIf { it.startsWith(\"UC\") }.orEmpty()",
-):
-    if marker not in source:
-        raise SystemExit(f"Home recommendation exclusion validation failed: {marker}")
-
 # Add the same action to the existing playlist options sheet. Home's own
 # YouTube-playlist shelf never passes this callback, so personal playlists
 # remain excluded from Not Interested.
@@ -276,6 +264,21 @@ artist_new = """                (content.playlistId?.startsWith("UC") == true) |
                     !stableBrowseId.startsWith("UC") &&
                     !stableBrowseId.startsWith("MPSP") ->"""
 source = replace_once(source, artist_anchor, artist_new, "artist recommendation filter")
+
+# Validate only after all exclusion branches have been inserted. The previous
+# placement ran before the playlist and artist filters existed, so it always
+# failed on content.playlistId even when the later transformation was correct.
+for marker in (
+    "onLongClick: (() -> Unit)? = null",
+    "onLongClick?.invoke()",
+    "notInterestedTarget?.let { target ->",
+    "content.videoId !in excludedRecommendationIds",
+    "content.playlistId !in excludedRecommendationIds",
+    "content.browseId?.takeIf { it.startsWith(\"UC\") }.orEmpty()",
+):
+    if marker not in source:
+        raise SystemExit(f"Home recommendation exclusion validation failed: {marker}")
+
 adapter.write_text(source)
 
 print("Not Interested actions and filtering added for Home songs, videos, albums, artists and recommended playlists; personal playlist shelf remains excluded.")
