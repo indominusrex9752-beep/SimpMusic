@@ -21,23 +21,6 @@ replace_once(
     "first recommendation header clearance",
 )
 
-# Android should keep a true AMOLED canvas. Artwork-based tint and YouTube's
-# optional backdrop image belong on cards, not as a large page-wide gradient.
-replace_once(
-    ".angledGradientBackground(listOf(animatedColor, pageBackground), 25f)",
-    ".background(pageBackground)",
-    "Home backdrop gradient",
-)
-replace_once(
-    "if (headerImage != null && !headerImageFailed) {",
-    "if (headerImage != null && !headerImageFailed && getPlatform() == Platform.Desktop) {",
-    "Home artwork backdrop image",
-)
-replace_once(
-    ".background(artworkScrimBrush(pageBackground)),",
-    ".background(pageBackground),",
-    "Home artwork scrim",
-)
 
 # The playlist shelf is now directly followed by the first recommendation.
 # Keep a small, consistent rhythm between shelves without the old oversized gap.
@@ -49,10 +32,6 @@ replace_once(
 
 if source.count("index == 0 && homeYouTubePlaylists.isEmpty()") != 1:
     raise SystemExit("Home playlist-shelf header clearance was not gated exactly once.")
-if ".angledGradientBackground(listOf(animatedColor, pageBackground), 25f)" in source:
-    raise SystemExit("Home polish verification failed: old Android backdrop gradient remains.")
-if "getPlatform() == Platform.Desktop" not in source:
-    raise SystemExit("Home desktop backdrop preservation check failed.")
 if "verticalArrangement = Arrangement.spacedBy(4.dp)" not in source:
     raise SystemExit("Home compact section spacing was not applied.")
 

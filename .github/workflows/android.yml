@@ -31,6 +31,7 @@ jobs:
           git show origin/Version-Upgrade-2.8:v20-overlay/apply_v20_liquid_glass.py > v20-overlay/apply_v20_liquid_glass.py
           mkdir -p v21-overlay
           git show origin/Version-Upgrade-2.8:v21-overlay/apply_v21_home_library_playlists.py > v21-overlay/apply_v21_home_library_playlists.py
+          git show origin/Version-Upgrade-2.8:v21-overlay/apply_v21_home_fast_loading.py > v21-overlay/apply_v21_home_fast_loading.py
           git show origin/Version-Upgrade-2.8:v21-overlay/apply_v21_glass_dialogs.py > v21-overlay/apply_v21_glass_dialogs.py
           git show origin/Version-Upgrade-2.8:v21-overlay/apply_v21_glass_settings.py > v21-overlay/apply_v21_glass_settings.py
           git show origin/Version-Upgrade-2.8:v21-overlay/apply_v21_app_backdrop.py > v21-overlay/apply_v21_app_backdrop.py
@@ -244,6 +245,8 @@ jobs:
           python3 v21-overlay/apply_v21_app_backdrop.py
           python3 -m py_compile v21-overlay/apply_v21_home_library_playlists.py
           python3 v21-overlay/apply_v21_home_library_playlists.py
+          python3 -m py_compile v21-overlay/apply_v21_home_fast_loading.py
+          python3 v21-overlay/apply_v21_home_fast_loading.py
           python3 -m py_compile v21-overlay/apply_v21_glass_dialogs.py
           python3 v21-overlay/apply_v21_glass_dialogs.py
           python3 -m py_compile v21-overlay/apply_v21_glass_settings.py
