@@ -73,6 +73,7 @@ new_method = """    fun getHomeItemList(params: String? = null, force: Boolean =
                             _homeListState.value = ListState.PAGINATION_EXHAUST
                             home.message?.let { showSnackBarErrorState.emit(it) }
                         }
+                        else -> Unit
                     }
                     regionCodeChart.value = dataStoreManager.chartKey.first()
                     if (cookie.isNotEmpty()) {
@@ -94,6 +95,7 @@ new_method = """    fun getHomeItemList(params: String? = null, force: Boolean =
                     when (result) {
                         is Resource.Success -> _exploreMoodItem.value = result.data
                         is Resource.Error -> _exploreMoodItem.value = null
+                        else -> Unit
                     }
                 }
             }
@@ -106,6 +108,7 @@ new_method = """    fun getHomeItemList(params: String? = null, force: Boolean =
                     when (result) {
                         is Resource.Success -> _newRelease.value = result.data ?: emptyList()
                         is Resource.Error -> _newRelease.value = emptyList()
+                        else -> Unit
                     }
                 }
             }
