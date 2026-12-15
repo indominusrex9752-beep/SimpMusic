@@ -16,8 +16,8 @@ def replace_once(old: str, new: str, label: str) -> None:
 # playlists-first shelf is present, the old first-recommendation spacer was
 # being applied a second time after that shelf, creating a large blank gap.
 replace_once(
-    "                                if (index == 0) {\n                                    Box(",
-    "                                if (index == 0 && homeYouTubePlaylists.isEmpty()) {\n                                    Box(",
+    "                                    if (index == 0) {\n                                        // The header's own height plus 8dp, so the first section does not\n                                        // sit right under the chips.\n                                        Spacer(",
+    "                                    if (index == 0 && homeYouTubePlaylists.isEmpty()) {\n                                        // The header's own height plus 8dp, so the first section does not\n                                        // sit right under the chips.\n                                        Spacer(",
     "first recommendation header clearance",
 )
 
@@ -47,12 +47,10 @@ replace_once(
     "Home section spacing",
 )
 
-for marker in (
-    "index == 0 && homeYouTubePlaylists.isEmpty()",
-    ".angledGradientBackground(listOf(animatedColor, pageBackground), 25f)",
-):
-    if marker in source:
-        raise SystemExit(f"Home polish verification failed: old marker remains: {marker}")
+if source.count("index == 0 && homeYouTubePlaylists.isEmpty()") != 1:
+    raise SystemExit("Home playlist-shelf header clearance was not gated exactly once.")
+if ".angledGradientBackground(listOf(animatedColor, pageBackground), 25f)" in source:
+    raise SystemExit("Home polish verification failed: old Android backdrop gradient remains.")
 if "getPlatform() == Platform.Desktop" not in source:
     raise SystemExit("Home desktop backdrop preservation check failed.")
 if "verticalArrangement = Arrangement.spacedBy(4.dp)" not in source:
