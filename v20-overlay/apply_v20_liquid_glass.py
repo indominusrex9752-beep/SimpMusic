@@ -120,11 +120,55 @@ def app(source):
         anchor = "import com.maxrave.simpmusic.ui.component.LiquidGlassAppBottomNavigationBar\n"
         source = once(source, anchor, anchor + "import com.maxrave.simpmusic.ui.component.LiquidGlassLook\n",
                       "Liquid Glass app import")
+    if "import androidx.compose.runtime.SideEffect" not in source:
+        anchor = "import androidx.compose.runtime.LaunchedEffect\n"
+        source = once(source, anchor, anchor + "import androidx.compose.runtime.SideEffect\n",
+                      "Liquid Glass first-frame SideEffect import")
+    if "initialLiquidGlassEnabled: String" not in source:
+        anchor = """    onOpenDesktopNotificationSettings: (doNotShowAgain: Boolean) -> Unit = {},
+) {"""
+        addition = """    onOpenDesktopNotificationSettings: (doNotShowAgain: Boolean) -> Unit = {},
+    initialLiquidGlassEnabled: String = DataStoreManager.FALSE,
+    initialLiquidGlassTint: Float = LiquidGlassLook.DEFAULT,
+) {"""
+        source = once(source, anchor, addition, "Liquid Glass initial preference parameters")
+    source = once(
+        source,
+        "val isLiquidGlassEnabled by viewModel.getEnableLiquidGlass().collectAsStateWithLifecycle(DataStoreManager.FALSE)",
+        "val isLiquidGlassEnabled by viewModel.getEnableLiquidGlass().collectAsStateWithLifecycle(initialLiquidGlassEnabled)",
+        "Liquid Glass enabled first-frame state",
+    )
     if "val liquidGlassTint by viewModel.getLiquidGlassTint()" not in source:
         anchor = "    val titleMarquee by viewModel.getTitleMarquee().collectAsStateWithLifecycle(true)\n"
-        addition = "    val liquidGlassTint by viewModel.getLiquidGlassTint().collectAsStateWithLifecycle(LiquidGlassLook.DEFAULT)\n    LaunchedEffect(liquidGlassTint) { LiquidGlassLook.tint = liquidGlassTint }\n"
-        source = once(source, anchor, anchor + addition, "Liquid Glass app state and live rendering")
+        addition = "    val liquidGlassTint by viewModel.getLiquidGlassTint().collectAsStateWithLifecycle(initialLiquidGlassTint)\n    SideEffect { LiquidGlassLook.tint = liquidGlassTint }\n"
+        source = once(source, anchor, anchor + addition, "Liquid Glass tint first-frame state")
     return source
+
+def main_activity(source):
+    if "import com.maxrave.simpmusic.ui.component.LiquidGlassLook\n" not in source:
+        anchor = "import com.maxrave.simpmusic.viewModel.SharedViewModel\n"
+        source = once(source, anchor, anchor + "import com.maxrave.simpmusic.ui.component.LiquidGlassLook\n",
+                      "MainActivity Liquid Glass initializer import")
+    if "import kotlinx.coroutines.flow.first\n" not in source:
+        anchor = "import kotlinx.coroutines.launch\n"
+        source = once(source, anchor, anchor + "import kotlinx.coroutines.flow.first\n",
+                      "MainActivity Flow first import")
+    old = """        setContent {
+            App(viewModel)
+        }"""
+    new = """        // Resolve the persisted appearance before Compose draws its first frame. This avoids
+        // briefly rendering the flat interface while DataStore restores the Liquid Glass setting.
+        val initialLiquidGlassEnabled = runBlocking { dataStoreManager.enableLiquidGlass.first() }
+        val initialLiquidGlassTint = runBlocking { viewModel.getLiquidGlassTint().first() }
+        LiquidGlassLook.tint = initialLiquidGlassTint
+        setContent {
+            App(
+                viewModel,
+                initialLiquidGlassEnabled = initialLiquidGlassEnabled,
+                initialLiquidGlassTint = initialLiquidGlassTint,
+            )
+        }"""
+    return once(source, old, new, "MainActivity pre-composition Liquid Glass hydration")
 
 def settings_screen(source):
     if "import androidx.compose.material3.Slider" not in source:
@@ -208,6 +252,7 @@ edit("composeApp/src/androidMain/kotlin/com/maxrave/simpmusic/ui/component/Liqui
 edit("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/SettingsViewModel.kt", settings_vm)
 edit("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/SharedViewModel.kt", shared_vm)
 edit("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/App.kt", app)
+edit("androidApp/src/main/java/com/maxrave/simpmusic/MainActivity.kt", main_activity)
 edit("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/SettingScreen.kt", settings_screen)
 edit("composeApp/src/commonMain/composeResources/values/strings.xml", strings)
 

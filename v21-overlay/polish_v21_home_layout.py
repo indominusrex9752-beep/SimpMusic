@@ -23,6 +23,14 @@ replace_once(
 
 
 # The playlist shelf is now directly followed by the first recommendation.
+# Android dark Home uses true AMOLED black instead of the theme's elevated dark grey.
+replace_once(
+    "    val pageBackground =\n        if (getPlatform() == Platform.Desktop) {\n            if (isLightTheme) MaterialTheme.colorScheme.surfaceContainer else desktopPanelDark\n        } else {\n            backgroundColor\n        }",
+    "    val pageBackground =\n        if (getPlatform() == Platform.Desktop) {\n            if (isLightTheme) MaterialTheme.colorScheme.surfaceContainer else desktopPanelDark\n        } else if (getPlatform() == Platform.Android && !isLightTheme) {\n            Color.Black\n        } else {\n            backgroundColor\n        }",
+    "Android Home AMOLED background",
+)
+
+
 # Keep a small, consistent rhythm between shelves without the old oversized gap.
 replace_once(
     "    Box {\n        PullToRefreshBox(",
@@ -43,18 +51,13 @@ if "verticalArrangement = Arrangement.spacedBy(4.dp)" not in source:
 
 path.write_text(source)
 
-# Keep app-wide destination changes polished but restrained. The previous full-width
-# slide made navigation feel heavy, especially on narrower phones. A short, subtle
-# directional movement with a quick fade is cheaper and preserves the existing graph.
+# Preserve the official full-width horizontal slide and fade transitions.
+# The previous V21 override shortened the travel distance and duration, making
+# screen changes feel abrupt. The Cloud-Sync foundation already has the official
+# implementation, so validate it instead of replacing it with custom timings.
 graph_path = Path("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/navigation/graph/AppNavigationGraph.kt")
 graph = graph_path.read_text()
-if "import androidx.compose.animation.core.tween\n" not in graph:
-    anchor = "import androidx.compose.animation.fadeOut\n"
-    if graph.count(anchor) != 1:
-        raise SystemExit("Navigation tween import anchor was not unique.")
-    graph = graph.replace(anchor, anchor + "import androidx.compose.animation.core.tween\n", 1)
-
-old_transitions = """        enterTransition = {
+official_transitions = """        enterTransition = {
             fadeIn() + slideInHorizontally { -it }
         },
         exitTransition = {
@@ -67,28 +70,7 @@ old_transitions = """        enterTransition = {
             fadeOut() + slideOutHorizontally { it }
         },
 """
-new_transitions = """        enterTransition = {
-            fadeIn(animationSpec = tween(180)) +
-                slideInHorizontally(animationSpec = tween(220)) { width -> width / 16 }
-        },
-        exitTransition = {
-            fadeOut(animationSpec = tween(160)) +
-                slideOutHorizontally(animationSpec = tween(180)) { width -> -width / 24 }
-        },
-        popEnterTransition = {
-            fadeIn(animationSpec = tween(180)) +
-                slideInHorizontally(animationSpec = tween(220)) { width -> -width / 16 }
-        },
-        popExitTransition = {
-            fadeOut(animationSpec = tween(160)) +
-                slideOutHorizontally(animationSpec = tween(180)) { width -> width / 24 }
-        },
-"""
-if graph.count(old_transitions) != 1:
-    raise SystemExit(f"App-wide navigation transitions: expected one anchor, found {graph.count(old_transitions)}.")
-graph = graph.replace(old_transitions, new_transitions, 1)
-if "slideInHorizontally(animationSpec = tween(220)) { width -> width / 16 }" not in graph:
-    raise SystemExit("App-wide navigation transition verification failed.")
-graph_path.write_text(graph)
+if graph.count(official_transitions) != 1:
+    raise SystemExit("Official full-width navigation transitions were not preserved exactly once.")
 
-print("Home layout/backdrop and restrained app-wide navigation transitions updated.")
+print("Home AMOLED backdrop and official full-width navigation transitions verified.")

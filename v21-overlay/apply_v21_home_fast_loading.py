@@ -26,92 +26,96 @@ end = source.find("    /** A shelf's \"Play all\":", start)
 if start < 0 or end < 0:
     raise SystemExit("Could not locate the Home request method boundaries.")
 new_method = """    fun getHomeItemList(params: String? = null, force: Boolean = false) {
-        language =
-            runBlocking {
+        // Read DataStore asynchronously. Blocking here stalls the first Home composition and
+        // lets the location/language/cookie collectors race one another on the main thread.
+        viewModelScope.launch {
+            val selectedLanguage =
                 dataStoreManager.getString(SELECTED_LANGUAGE).first()
                     ?: SUPPORTED_LANGUAGE.codes.first()
-            }
-        regionCode = runBlocking { dataStoreManager.location.first() }
-        val cookie = runBlocking { dataStoreManager.cookie.first() }
-        val requestKey = listOf(params.orEmpty(), regionCode, language, cookie).joinToString("|")
-        if (!force && (activeHomeRequestKey == requestKey && homeJob?.isActive == true)) return
-        if (!force && successfulHomeRequestKey == requestKey && _homeListState.value != ListState.LOADING) return
+            val selectedRegion = dataStoreManager.location.first()
+            val cookie = dataStoreManager.cookie.first()
+            val requestKey = listOf(params.orEmpty(), selectedRegion, selectedLanguage, cookie).joinToString("|")
+            if (!force && (activeHomeRequestKey == requestKey && homeJob?.isActive == true)) return@launch
+            if (!force && successfulHomeRequestKey == requestKey && _homeListState.value != ListState.LOADING) return@launch
 
-        activeHomeRequestKey = requestKey
-        loading.value = true
-        _homeListState.value = ListState.LOADING
-        homeJob?.cancel()
-        moodJob?.cancel()
-        newReleaseJob?.cancel()
+            language = selectedLanguage
+            regionCode = selectedRegion
+            activeHomeRequestKey = requestKey
+            loading.value = true
+            _homeListState.value = ListState.LOADING
+            homeJob?.cancel()
+            moodJob?.cancel()
+            newReleaseJob?.cancel()
 
-        // The primary Home feed owns the initial loading state. Its first result is no longer
-        // held hostage by independent recommendations, charts or new-release requests.
-        homeJob =
-            viewModelScope.launch {
-                homeRepository.getHomeData(
-                    params,
-                    getString(Res.string.view_count),
-                    getString(Res.string.song),
-                ).collect { home ->
-                    when (home) {
-                        is Resource.Success -> {
-                            _continuation.value = home.data?.first
-                            _homeItemList.value = home.data?.second ?: emptyList()
-                            _homeBackground.value = home.data?.third
-                            successfulHomeRequestKey = requestKey
-                            _homeListState.value =
-                                if (_continuation.value.isNullOrEmpty()) {
-                                    ListState.PAGINATION_EXHAUST
-                                } else {
-                                    ListState.IDLE
-                                }
+            // The primary Home feed owns the initial loading state. Its first result is no longer
+            // held hostage by independent recommendations, charts or new-release requests.
+            homeJob =
+                viewModelScope.launch {
+                    homeRepository.getHomeData(
+                        params,
+                        getString(Res.string.view_count),
+                        getString(Res.string.song),
+                    ).collect { home ->
+                        when (home) {
+                            is Resource.Success -> {
+                                _continuation.value = home.data?.first
+                                _homeItemList.value = home.data?.second ?: emptyList()
+                                _homeBackground.value = home.data?.third
+                                successfulHomeRequestKey = requestKey
+                                _homeListState.value =
+                                    if (_continuation.value.isNullOrEmpty()) {
+                                        ListState.PAGINATION_EXHAUST
+                                    } else {
+                                        ListState.IDLE
+                                    }
+                            }
+                            is Resource.Error -> {
+                                _continuation.value = null
+                                _homeItemList.value = emptyList()
+                                _homeBackground.value = null
+                                _homeListState.value = ListState.PAGINATION_EXHAUST
+                                home.message?.let { showSnackBarErrorState.emit(it) }
+                            }
+                            else -> Unit
                         }
-                        is Resource.Error -> {
-                            _continuation.value = null
-                            _homeItemList.value = emptyList()
-                            _homeBackground.value = null
-                            _homeListState.value = ListState.PAGINATION_EXHAUST
-                            home.message?.let { showSnackBarErrorState.emit(it) }
+                        regionCodeChart.value = dataStoreManager.chartKey.first()
+                        if (cookie.isNotEmpty()) {
+                            _accountInfo.emit(
+                                Pair(
+                                    dataStoreManager.getString("AccountName").first(),
+                                    dataStoreManager.getString("AccountThumbUrl").first(),
+                                ),
+                            )
                         }
-                        else -> Unit
+                        loading.value = false
                     }
-                    regionCodeChart.value = dataStoreManager.chartKey.first()
-                    if (cookie.isNotEmpty()) {
-                        _accountInfo.emit(
-                            Pair(
-                                dataStoreManager.getString("AccountName").first(),
-                                dataStoreManager.getString("AccountThumbUrl").first(),
-                            ),
-                        )
-                    }
-                    loading.value = false
                 }
-            }
 
-        // Secondary shelves load independently and can populate while Home is already visible.
-        moodJob =
-            viewModelScope.launch {
-                homeRepository.getMoodAndMomentsData().collect { result ->
-                    when (result) {
-                        is Resource.Success -> _exploreMoodItem.value = result.data
-                        is Resource.Error -> _exploreMoodItem.value = null
-                        else -> Unit
+            // Secondary shelves load independently and can populate while Home is already visible.
+            moodJob =
+                viewModelScope.launch {
+                    homeRepository.getMoodAndMomentsData().collect { result ->
+                        when (result) {
+                            is Resource.Success -> _exploreMoodItem.value = result.data
+                            is Resource.Error -> _exploreMoodItem.value = null
+                            else -> Unit
+                        }
                     }
                 }
-            }
-        newReleaseJob =
-            viewModelScope.launch {
-                homeRepository.getNewRelease(
-                    getString(Res.string.new_release),
-                    getString(Res.string.music_video),
-                ).collect { result ->
-                    when (result) {
-                        is Resource.Success -> _newRelease.value = result.data ?: emptyList()
-                        is Resource.Error -> _newRelease.value = emptyList()
-                        else -> Unit
+            newReleaseJob =
+                viewModelScope.launch {
+                    homeRepository.getNewRelease(
+                        getString(Res.string.new_release),
+                        getString(Res.string.music_video),
+                    ).collect { result ->
+                        when (result) {
+                            is Resource.Success -> _newRelease.value = result.data ?: emptyList()
+                            is Resource.Error -> _newRelease.value = emptyList()
+                            else -> Unit
+                        }
                     }
                 }
-            }
+        }
     }
 
 """
@@ -129,9 +133,12 @@ source = replace_once(
     "    private val _youTubePlaylist: MutableStateFlow<LocalResource<List<PlaylistsResult>>> =\n        MutableStateFlow(LocalResource.Loading())\n",
     "    private val _youTubePlaylist: MutableStateFlow<LocalResource<List<PlaylistsResult>>> =\n        MutableStateFlow(LocalResource.Loading())\n"
     "    private var youTubePlaylistJob: Job? = null\n"
-    "    private var youTubePlaylistLoaded = false\n",
+    "    private var youTubePlaylistLoaded = false\n"
+    "    private var youTubePlaylistRefreshPending = false\n",
     "YouTube playlist request state",
 )
+source = replace_once(library_vm, source, "                    dataStoreManager.cookie.distinctUntilChanged().collect {\n                        _accountThumbnail.value = dataStoreManager.getString(\"AccountThumbUrl\").first().takeIf { !it.isNullOrEmpty() }\n                    }", "                    dataStoreManager.cookie.distinctUntilChanged().collect { cookie ->\n                        _accountThumbnail.value = dataStoreManager.getString(\"AccountThumbUrl\").first().takeIf { !it.isNullOrEmpty() }\n                        // The Home shelf may have requested playlists before the YouTube cookie\n                        // was restored. Retry as soon as an authenticated cookie is available.\n                        if (cookie.isNotEmpty()) getYouTubePlaylist(forceRefresh = true)\n                    }", "YouTube playlist retry after cookie restoration")
+
 old_method = """    fun getYouTubePlaylist() {
         _youTubePlaylist.value = LocalResource.Loading()
         viewModelScope.launch {
@@ -142,16 +149,29 @@ old_method = """    fun getYouTubePlaylist() {
     }
 """
 new_method = """    fun getYouTubePlaylist(forceRefresh: Boolean = false) {
-        if (youTubePlaylistJob?.isActive == true) return
+        if (youTubePlaylistJob?.isActive == true) {
+            if (forceRefresh) youTubePlaylistRefreshPending = true
+            return
+        }
         if (!forceRefresh && youTubePlaylistLoaded) return
         youTubePlaylistJob =
             viewModelScope.launch {
-                playlistRepository.getLibraryPlaylist().collect { data ->
-                    if (data != null) {
-                        _youTubePlaylist.value = LocalResource.Success(data)
-                        youTubePlaylistLoaded = true
-                    } else if (!youTubePlaylistLoaded) {
-                        _youTubePlaylist.value = LocalResource.Success(emptyList())
+                try {
+                    playlistRepository.getLibraryPlaylist().collect { data ->
+                        if (data != null) {
+                            _youTubePlaylist.value = LocalResource.Success(data)
+                            youTubePlaylistLoaded = true
+                        } else if (!youTubePlaylistLoaded) {
+                            _youTubePlaylist.value = LocalResource.Success(emptyList())
+                        }
+                    }
+                } finally {
+                    if (youTubePlaylistRefreshPending) {
+                        youTubePlaylistRefreshPending = false
+                        viewModelScope.launch {
+                            youTubePlaylistJob?.join()
+                            getYouTubePlaylist(forceRefresh = true)
+                        }
                     }
                 }
             }
