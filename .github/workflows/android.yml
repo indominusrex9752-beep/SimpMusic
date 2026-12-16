@@ -750,6 +750,38 @@ jobs:
           print("Whitespace and merge-marker checks passed.")
           PY
 
+      - name: Final V22 Home acceptance-source validation
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          home = Path("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/HomeScreen.kt").read_text()
+          home_vm = Path("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/HomeViewModel.kt").read_text()
+          library_vm = Path("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/LibraryViewModel.kt").read_text()
+          nav = Path("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/navigation/graph/AppNavigationGraph.kt").read_text()
+
+          amoled = "if (LocalIsAmoled.current) Color.Black else MaterialTheme.colorScheme.background"
+          if home.count(amoled) < 2:
+              raise SystemExit("Final Home source lost AMOLED styling on either playlist shelf state.")
+          if "visible = homeYouTubePlaylists.isNotEmpty()" not in home or "HomeShimmer()" not in home:
+              raise SystemExit("The user's playlist shelf must remain visible alongside first-load placeholders.")
+          if "onLongClick = { homePlaylistMenu = playlist }" not in home:
+              raise SystemExit("The loading-state shelf lost playlist management.")
+          if "hasMatchingCachedHome" not in home_vm or "successfulHomeRequestKey == requestKey" not in home_vm:
+              raise SystemExit("Home refresh is not preserving the matching cached feed.")
+          if "runBlocking" in home_vm:
+              raise SystemExit("HomeViewModel still blocks initial composition with runBlocking.")
+          if "getHomeItemList(params, force = true)" not in home or "getYouTubePlaylist(forceRefresh = true)" not in home:
+              raise SystemExit("Pull-to-refresh is not explicitly refreshing both Home and the playlist shelf.")
+          if "youTubePlaylistRefreshPending" not in library_vm:
+              raise SystemExit("YouTube playlist requests are not protected against overlapping refreshes.")
+          if "fadeIn() + slideInHorizontally { -it }" not in nav or "fadeOut() + slideOutHorizontally { it }" not in nav:
+              raise SystemExit("Official full-width horizontal navigation transitions are missing.")
+          if "getPlatform() == Platform.Android && !isLightTheme" in home:
+              raise SystemExit("Normal Android dark mode was incorrectly forced to AMOLED.")
+          print("Final-source Home, AMOLED, cached refresh, playlist and official transition checks passed.")
+          PY
+
       - name: Verify V17 source and core baseline
         run: |
           grep -q 'version-name = "2.8.0"' gradle/libs.versions.toml

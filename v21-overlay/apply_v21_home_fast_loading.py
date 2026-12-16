@@ -13,6 +13,25 @@ home_vm = Path("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel
 source = home_vm.read_text()
 source = replace_once(
     home_vm, source,
+    """        if (runBlocking { dataStoreManager.cookie.first() }.isEmpty() &&
+            runBlocking {
+                dataStoreManager.shouldShowLogInRequiredAlert.first() == TRUE
+            }
+        ) {
+            _showLogInAlert.update { true }
+        }""",
+    """        viewModelScope.launch {
+            val cookie = dataStoreManager.cookie.first()
+            val shouldShowLoginAlert = dataStoreManager.shouldShowLogInRequiredAlert.first() == TRUE
+            if (cookie.isEmpty() && shouldShowLoginAlert) {
+                _showLogInAlert.update { true }
+            }
+        }""",
+    "Non-blocking Home login alert initialization",
+)
+source = source.replace("import kotlinx.coroutines.runBlocking\n", "")
+source = replace_once(
+    home_vm, source,
     "    private var homeJob: Job? = null\n",
     "    private var homeJob: Job? = null\n"
     "    private var homeRequestSetupJob: Job? = null\n"
@@ -40,12 +59,17 @@ new_method = """    fun getHomeItemList(params: String? = null, force: Boolean =
             val requestKey = listOf(params.orEmpty(), selectedRegion, selectedLanguage, cookie).joinToString("|")
             if (!force && (activeHomeRequestKey == requestKey && homeJob?.isActive == true)) return@launch
             if (!force && successfulHomeRequestKey == requestKey && _homeListState.value != ListState.LOADING) return@launch
+            // Keep the last successful feed on screen during a refresh of the same Home request.
+            // First launch and changed filters still use the official placeholder state.
+            val hasMatchingCachedHome = successfulHomeRequestKey == requestKey && _homeItemList.value.isNotEmpty()
 
             language = selectedLanguage
             regionCode = selectedRegion
             activeHomeRequestKey = requestKey
-            loading.value = true
-            _homeListState.value = ListState.LOADING
+            if (!hasMatchingCachedHome) {
+                loading.value = true
+                _homeListState.value = ListState.LOADING
+            }
             homeJob?.cancel()
             moodJob?.cancel()
             newReleaseJob?.cancel()
@@ -73,10 +97,12 @@ new_method = """    fun getHomeItemList(params: String? = null, force: Boolean =
                                     }
                             }
                             is Resource.Error -> {
-                                _continuation.value = null
-                                _homeItemList.value = emptyList()
-                                _homeBackground.value = null
-                                _homeListState.value = ListState.PAGINATION_EXHAUST
+                                if (!hasMatchingCachedHome) {
+                                    _continuation.value = null
+                                    _homeItemList.value = emptyList()
+                                    _homeBackground.value = null
+                                    _homeListState.value = ListState.PAGINATION_EXHAUST
+                                }
                                 home.message?.let { showSnackBarErrorState.emit(it) }
                             }
                             else -> Unit
@@ -300,5 +326,12 @@ new_else = """                } else {
 """
 source = replace_once(home_screen, source, old_else, new_else, "Home loading playlist shelf")
 home_screen.write_text(source)
+amoled_marker = "if (LocalIsAmoled.current) Color.Black else MaterialTheme.colorScheme.background"
+if source.count(amoled_marker) < 2:
+    raise SystemExit("Final Home source must apply the existing AMOLED preference to both normal and loading playlist shelves.")
+if "visible = homeYouTubePlaylists.isNotEmpty()" not in source:
+    raise SystemExit("The YouTube playlist shelf is not available during Home loading.")
+if "onLongClick = { homePlaylistMenu = playlist }" not in source:
+    raise SystemExit("The loading-state playlist shelf lost its playlist management action.")
 
-print("V21 fast Home loading, YouTube playlist single-flight loading, horizontal insets and Home transition timing applied.")
+print("V21 fast Home loading, cached-feed refresh, non-blocking startup, YouTube playlist loading and AMOLED shelves applied.")
