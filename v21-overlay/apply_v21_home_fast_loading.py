@@ -15,6 +15,7 @@ source = replace_once(
     home_vm, source,
     "    private var homeJob: Job? = null\n",
     "    private var homeJob: Job? = null\n"
+    "    private var homeRequestSetupJob: Job? = null\n"
     "    private var moodJob: Job? = null\n"
     "    private var newReleaseJob: Job? = null\n"
     "    private var activeHomeRequestKey: String? = null\n"
@@ -28,7 +29,9 @@ if start < 0 or end < 0:
 new_method = """    fun getHomeItemList(params: String? = null, force: Boolean = false) {
         // Read DataStore asynchronously. Blocking here stalls the first Home composition and
         // lets the location/language/cookie collectors race one another on the main thread.
-        viewModelScope.launch {
+        homeRequestSetupJob?.cancel()
+        homeRequestSetupJob =
+            viewModelScope.launch {
             val selectedLanguage =
                 dataStoreManager.getString(SELECTED_LANGUAGE).first()
                     ?: SUPPORTED_LANGUAGE.codes.first()
@@ -120,6 +123,19 @@ new_method = """    fun getHomeItemList(params: String? = null, force: Boolean =
 
 """
 source = source[:start] + new_method + source[end:]
+source = replace_once(
+    home_vm, source,
+    """    override fun onCleared() {
+        super.onCleared()
+        homeJob?.cancel()
+    }""",
+    """    override fun onCleared() {
+        super.onCleared()
+        homeJob?.cancel()
+        homeRequestSetupJob?.cancel()
+    }""",
+    "Home request setup cleanup",
+)
 home_vm.write_text(source)
 
 # 2) Library ViewModel: one in-flight request, retain successful results on Home re-entry.
@@ -168,10 +184,12 @@ new_method = """    fun getYouTubePlaylist(forceRefresh: Boolean = false) {
                 } finally {
                     if (youTubePlaylistRefreshPending) {
                         youTubePlaylistRefreshPending = false
-                        viewModelScope.launch {
-                            youTubePlaylistJob?.join()
-                            getYouTubePlaylist(forceRefresh = true)
-                        }
+                        // Release the completed request slot before starting the queued retry.
+                        // This avoids joining the current Job from its own completion path.
+                        youTubePlaylistJob = null
+                        getYouTubePlaylist(forceRefresh = true)
+                    } else {
+                        youTubePlaylistJob = null
                     }
                 }
             }
@@ -242,7 +260,11 @@ new_else = """                } else {
                             visible = homeYouTubePlaylists.isNotEmpty(),
                             enter = fadeIn(tween(220)) + expandVertically(tween(220)),
                         ) {
-                            Column(modifier = Modifier.fillMaxWidth()) {
+                            Column(
+                                modifier = Modifier.fillMaxWidth().background(
+                                    if (LocalIsAmoled.current) Color.Black else MaterialTheme.colorScheme.background,
+                                ),
+                            ) {
                                 Text(
                                     text = stringResource(Res.string.your_youtube_playlists),
                                     style = typo().headlineMedium,

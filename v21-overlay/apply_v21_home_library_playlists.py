@@ -20,6 +20,7 @@ for import_line in (
     "import com.maxrave.simpmusic.viewModel.LibraryViewModel\n",
     "import com.maxrave.simpmusic.expect.ui.LocalAppBackdrop\n",
     "import com.maxrave.simpmusic.ui.theme.LocalLiquidGlassEnabled\n",
+    "import com.maxrave.simpmusic.ui.theme.LocalIsAmoled\n",
     "import com.maxrave.simpmusic.ui.component.liquidGlass\n",
 ):
     if import_line.strip() not in source:
@@ -83,7 +84,11 @@ if 'item(key = "youtube_library_playlists")' not in source:
         """                    ) {
                         if (!youTubeLibraryPlaylists.data.isNullOrEmpty()) {
                             item(key = "youtube_library_playlists") {
-                                Column(modifier = Modifier.fillMaxWidth()) {
+                                Column(
+                                    modifier = Modifier.fillMaxWidth().background(
+                                        if (LocalIsAmoled.current) Color.Black else MaterialTheme.colorScheme.background,
+                                    ),
+                                ) {
                                     Text(
                                         text = stringResource(Res.string.your_youtube_playlists),
                                         style = typo().headlineMedium,
@@ -118,6 +123,22 @@ if 'item(key = "youtube_library_playlists")' not in source:
                         itemsIndexed(homeShelves, key = { _, item ->
 """,
         "HomeScreen first YouTube playlist shelf",
+    )
+
+# The V21 branch already contains this shelf, so apply the theme-aware surface
+# to the merged shelf too (the insertion template above is only for older bases).
+amoled_shelf_color = "if (LocalIsAmoled.current) Color.Black else MaterialTheme.colorScheme.background"
+if amoled_shelf_color not in source:
+    replace_once(
+        '                            item(key = "youtube_library_playlists") {\n'
+        '                                Column(modifier = Modifier.fillMaxWidth()) {',
+        '                            item(key = "youtube_library_playlists") {\n'
+        '                                Column(\n'
+        '                                    modifier = Modifier.fillMaxWidth().background(\n'
+        '                                        if (LocalIsAmoled.current) Color.Black else MaterialTheme.colorScheme.background,\n'
+        '                                    ),\n'
+        '                                ) {',
+        "existing YouTube playlist shelf AMOLED surface",
     )
 
 if "val homeBackdrop = LocalAppBackdrop.current" not in source:

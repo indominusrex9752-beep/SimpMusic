@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Polish Home's AMOLED backdrop and remove the duplicate header clearance gap."""
+"""Polish Home's theme-aware backdrop and remove the duplicate header clearance gap."""
 from pathlib import Path
 
 path = Path("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/HomeScreen.kt")
@@ -23,11 +23,12 @@ replace_once(
 
 
 # The playlist shelf is now directly followed by the first recommendation.
-# Android dark Home uses true AMOLED black instead of the theme's elevated dark grey.
+# Keep the page on the resolved theme surface; the playlist overlay applies the existing AMOLED
+# preference specifically to the newly-added playlist shelf.
 replace_once(
     "    val pageBackground =\n        if (getPlatform() == Platform.Desktop) {\n            if (isLightTheme) MaterialTheme.colorScheme.surfaceContainer else desktopPanelDark\n        } else {\n            backgroundColor\n        }",
-    "    val pageBackground =\n        if (getPlatform() == Platform.Desktop) {\n            if (isLightTheme) MaterialTheme.colorScheme.surfaceContainer else desktopPanelDark\n        } else if (getPlatform() == Platform.Android && !isLightTheme) {\n            Color.Black\n        } else {\n            backgroundColor\n        }",
-    "Android Home AMOLED background",
+    "    val pageBackground =\n        if (getPlatform() == Platform.Desktop) {\n            if (isLightTheme) MaterialTheme.colorScheme.surfaceContainer else desktopPanelDark\n        } else {\n            backgroundColor\n        }",
+    "Android Home theme background",
 )
 
 
@@ -35,7 +36,7 @@ replace_once(
 replace_once(
     "    Box {\n        PullToRefreshBox(",
     "    Box(modifier = Modifier.background(pageBackground)) {\n        PullToRefreshBox(",
-    "Home AMOLED base background",
+    "Home page theme background",
 )
 
 replace_once(
@@ -73,4 +74,4 @@ official_transitions = """        enterTransition = {
 if graph.count(official_transitions) != 1:
     raise SystemExit("Official full-width navigation transitions were not preserved exactly once.")
 
-print("Home AMOLED backdrop and official full-width navigation transitions verified.")
+print("Home theme backdrop and official full-width navigation transitions verified.")

@@ -21,7 +21,7 @@ for relative in FILES:
     target = Path(relative)
     current = target.read_text()
     base = git_show("origin/Cloud-Sync", relative)
-    updated = git_show("origin/Version-Upgrade-2.8", relative)
+    updated = git_show("origin/Mega-SimpMusic-2.8", relative)
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
         ours, ancestor, theirs = (root / name for name in ("reconstructed.kt", "cloud-sync.kt", "v21.kt"))
@@ -273,7 +273,7 @@ adapter.write_text(source)
 # isolated V21 state blocks rather than merging the entire view-model file.
 view_model = Path(FILES[4])
 source = view_model.read_text()
-updated_view_model = git_show("origin/Version-Upgrade-2.8", FILES[4])
+updated_view_model = git_show("origin/Mega-SimpMusic-2.8", FILES[4])
 
 def extract_block(text, start_marker, end_marker, description):
     start = text.find(start_marker)

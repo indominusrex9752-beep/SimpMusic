@@ -247,6 +247,31 @@ jobs:
           python3 v21-overlay/apply_v21_home_library_playlists.py
           python3 -m py_compile v21-overlay/apply_v21_home_fast_loading.py
           python3 v21-overlay/apply_v21_home_fast_loading.py
+
+      - name: Validate V22 Home, AMOLED, transitions and first-frame glass
+        run: |
+          HOME_FILE="composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/HomeScreen.kt"
+          HOME_VM="composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/HomeViewModel.kt"
+          LIBRARY_VM="composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/LibraryViewModel.kt"
+          NAV_FILE="composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/navigation/graph/AppNavigationGraph.kt"
+          grep -q 'LocalIsAmoled.current' "$HOME_FILE"
+          if [ "$(grep -c 'LocalIsAmoled.current' "$HOME_FILE")" -lt 2 ]; then
+            echo "::error::The Home playlist shelf and its loading state do not both honor the AMOLED preference."
+            exit 1
+          fi
+          if grep -q 'getPlatform() == Platform.Android && !isLightTheme' "$HOME_FILE"; then
+            echo "::error::Normal Android dark mode is being forced to AMOLED black."
+            exit 1
+          fi
+          grep -q 'homeRequestSetupJob' "$HOME_VM"
+          grep -q 'activeHomeRequestKey' "$HOME_VM"
+          grep -q 'youTubePlaylistRefreshPending' "$LIBRARY_VM"
+          grep -q 'youTubePlaylistJob = null' "$LIBRARY_VM"
+          grep -q 'initialLiquidGlassEnabled' androidApp/src/main/java/com/maxrave/simpmusic/MainActivity.kt
+          grep -q 'initialLiquidGlassTint' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/App.kt
+          grep -q 'fadeIn() + slideInHorizontally { -it }' "$NAV_FILE"
+          grep -q 'fadeOut() + slideOutHorizontally { it }' "$NAV_FILE"
+          echo "Verified targeted AMOLED shelf, independent Home loading, safe playlist retry, official transitions and pre-composition Liquid Glass state."
           python3 -m py_compile v21-overlay/apply_v21_glass_dialogs.py
           python3 v21-overlay/apply_v21_glass_dialogs.py
           python3 -m py_compile v21-overlay/apply_v21_glass_settings.py
