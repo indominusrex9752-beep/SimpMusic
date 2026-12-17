@@ -273,7 +273,7 @@ jobs:
           grep -q 'initialLiquidGlassEnabled' androidApp/src/main/java/com/maxrave/simpmusic/MainActivity.kt
           grep -q 'initialLiquidGlassTint' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/App.kt
           grep -q 'fadeIn(tween(320)) + slideInHorizontally(animationSpec = tween(320)) { -it }' "$NAV_FILE"
-          grep -q 'fadeOut() + slideOutHorizontally { it }' "$NAV_FILE"
+          grep -q 'fadeOut(tween(320)) + slideOutHorizontally(animationSpec = tween(320)) { it }' "$NAV_FILE"
           echo "Verified targeted AMOLED shelf, independent Home loading, safe playlist retry, official transitions and pre-composition Liquid Glass state."
           python3 -m py_compile v21-overlay/apply_v21_glass_dialogs.py
           python3 v21-overlay/apply_v21_glass_dialogs.py
@@ -782,6 +782,10 @@ jobs:
               raise SystemExit("HomeViewModel still blocks initial composition with runBlocking.")
           if "getHomeItemList(params, force = true)" not in home or "getYouTubePlaylist(forceRefresh = true)" not in home:
               raise SystemExit("Home refresh is not explicitly refreshing both Home and the playlist shelf.")
+          if 'Crossfade(targetState = loading && homeData.isEmpty()' not in home:
+              raise SystemExit("Cached Home content would disappear during a refresh.")
+          if "finally" not in home_vm or "loading.value = false" not in home_vm:
+              raise SystemExit("Home loading state is not guaranteed to clear after a request.")
           if "LaunchedEffect(homeLifecycle, params)" not in home:
               raise SystemExit("Home foreground entry does not automatically refresh the feed and playlist shelf.")
           if "youTubePlaylistRefreshPending" not in library_vm:
