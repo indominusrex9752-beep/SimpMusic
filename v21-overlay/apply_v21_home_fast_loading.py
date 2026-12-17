@@ -225,7 +225,9 @@ source = replace_once(
 source = replace_once(
     home_screen, source,
     "    val params by viewModel.params.collectAsStateWithLifecycle()",
-    """    val params by viewModel.params.collectAsStateWithLifecycle()
+    """    // Declare lifecycle before the effect that observes it.
+    val homeLifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+    val params by viewModel.params.collectAsStateWithLifecycle()
     // Official Home entry behaviour: refresh immediately while cached content remains visible.
     LaunchedEffect(homeLifecycle, params) {
         val activeState =
@@ -236,6 +238,12 @@ source = replace_once(
         }
     }""",
     "Home entry automatic refresh",
+)
+source = replace_once(
+    home_screen, source,
+    "    val homeLifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()",
+    "",
+    "Move Home lifecycle declaration before entry effect",
 )
 source = replace_once(
     home_screen, source,
