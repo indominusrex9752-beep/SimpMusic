@@ -239,7 +239,7 @@ source = replace_once(
 )
 source = replace_once(
     home_screen, source,
-    "        viewModel.getHomeItemList(params, force = true)\n        libraryViewModel.getYouTubePlaylist(forceRefresh = true)\n        Logger.w(\"HomeScreen\", \"onRefresh\")",
+    "        viewModel.getHomeItemList(params)\n        Logger.w(\"HomeScreen\", \"onRefresh\")",
     "        viewModel.getHomeItemList(params, force = true)\n"
     "        libraryViewModel.getYouTubePlaylist(forceRefresh = true)\n"
     "        Logger.w(\"HomeScreen\", \"onRefresh\")",
