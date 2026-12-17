@@ -239,7 +239,7 @@ source = replace_once(
     }""",
     "Home entry automatic refresh",
 )
-lifecycle_declaration = "    val homeLifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()\\n"
+lifecycle_declaration = "    val homeLifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()\n"
 first_lifecycle = source.find(lifecycle_declaration)
 last_lifecycle = source.rfind(lifecycle_declaration)
 if first_lifecycle < 0:
