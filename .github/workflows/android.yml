@@ -255,25 +255,24 @@ jobs:
           LIBRARY_VM="composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/LibraryViewModel.kt"
           NAV_FILE="composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/navigation/graph/AppNavigationGraph.kt"
           GRADIENT_MARKER=".angledGradientBackground(listOf(animatedColor, pageBackground), 25f)"
-          if [ "$(grep -Fc "$GRADIENT_MARKER" "$HOME_FILE")" -lt 2 ]; then
-            echo "::error::Both Home playlist shelf states must share the artwork-derived Home gradient."
+          if grep -q "$GRADIENT_MARKER" "$HOME_FILE"; then
+            echo "::error::Separate Home shelf gradients remain; the entire screen must share one backdrop."
             exit 1
           fi
-          if grep -q "LocalIsAmoled.current.*Color.Black" "$HOME_FILE"; then
-            echo "::error::A flat-black override must not replace the dynamic Home tint."
-            exit 1
-          fi
+          grep -q 'Brush.verticalGradient' "$HOME_FILE"
+          grep -q '0.28f to Color(0xFF100D13)' "$HOME_FILE"
+          grep -q 'LocalIsAmoled.current) Color.Black' "$HOME_FILE"
           if grep -q 'getPlatform() == Platform.Android && !isLightTheme' "$HOME_FILE"; then
             echo "::error::Normal Android dark mode is being forced to AMOLED black."
             exit 1
           fi
-          grep -q 'homeRequestSetupJob' "$HOME_VM"
+          grep -q 'homeRequestMutex' "$HOME_VM"
           grep -q 'activeHomeRequestKey' "$HOME_VM"
           grep -q 'youTubePlaylistRefreshPending' "$LIBRARY_VM"
           grep -q 'youTubePlaylistJob = null' "$LIBRARY_VM"
           grep -q 'initialLiquidGlassEnabled' androidApp/src/main/java/com/maxrave/simpmusic/MainActivity.kt
           grep -q 'initialLiquidGlassTint' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/App.kt
-          grep -q 'fadeIn() + slideInHorizontally { -it }' "$NAV_FILE"
+          grep -q 'fadeIn(tween(320)) + slideInHorizontally(animationSpec = tween(320)) { -it }' "$NAV_FILE"
           grep -q 'fadeOut() + slideOutHorizontally { it }' "$NAV_FILE"
           echo "Verified targeted AMOLED shelf, independent Home loading, safe playlist retry, official transitions and pre-composition Liquid Glass state."
           python3 -m py_compile v21-overlay/apply_v21_glass_dialogs.py
@@ -381,7 +380,7 @@ jobs:
           grep -q 'Color.Black' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/HomeScreen.kt
           grep -q 'initialLiquidGlassEnabled: String' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/App.kt
           grep -q 'initialLiquidGlassEnabled = initialLiquidGlassEnabled' androidApp/src/main/java/com/maxrave/simpmusic/MainActivity.kt
-          grep -q 'fadeIn() + slideInHorizontally { -it }' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/navigation/graph/AppNavigationGraph.kt
+          grep -q 'fadeIn(tween(320)) + slideInHorizontally(animationSpec = tween(320)) { -it }' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/navigation/graph/AppNavigationGraph.kt
           if ! grep -q 'youtube_library_playlists' composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/HomeScreen.kt; then
             echo "::error::V21 validation failed: expected 'youtube_library_playlists' in composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/HomeScreen.kt"
             exit 1
@@ -767,8 +766,12 @@ jobs:
           gradient = ".angledGradientBackground(listOf(animatedColor, pageBackground), 25f)"
           if home.count(gradient) < 2:
               raise SystemExit("Final Home source lost the shared artwork-derived gradient on a playlist shelf.")
-          if "LocalIsAmoled.current" in home and "Color.Black" in home:
-              raise SystemExit("A flat-black override replaced the dynamic Home tint.")
+          if ".angledGradientBackground(listOf(animatedColor, pageBackground), 25f)" in home:
+              raise SystemExit("Separate Home shelf gradients remain.")
+          if "Brush.verticalGradient(" not in home or "0.28f to Color(0xFF100D13)" not in home:
+              raise SystemExit("The unified Home plum-to-black background is missing.")
+          if "LocalIsAmoled.current) Color.Black" not in home:
+              raise SystemExit("The Home background no longer respects true AMOLED black.")
           if "visible = homeYouTubePlaylists.isNotEmpty()" not in home or "HomeShimmer()" not in home:
               raise SystemExit("The user's playlist shelf must remain visible alongside first-load placeholders.")
           if "onLongClick = { homePlaylistMenu = playlist }" not in home:
@@ -779,12 +782,12 @@ jobs:
               raise SystemExit("HomeViewModel still blocks initial composition with runBlocking.")
           if "getHomeItemList(params, force = true)" not in home or "getYouTubePlaylist(forceRefresh = true)" not in home:
               raise SystemExit("Home refresh is not explicitly refreshing both Home and the playlist shelf.")
-          if "LaunchedEffect(viewModel, libraryViewModel)" not in home:
-              raise SystemExit("Home entry does not automatically refresh the feed and playlist shelf.")
+          if "LaunchedEffect(homeLifecycle, params)" not in home:
+              raise SystemExit("Home foreground entry does not automatically refresh the feed and playlist shelf.")
           if "youTubePlaylistRefreshPending" not in library_vm:
               raise SystemExit("YouTube playlist requests are not protected against overlapping refreshes.")
-          if "fadeIn() + slideInHorizontally { -it }" not in nav or "fadeOut() + slideOutHorizontally { it }" not in nav:
-              raise SystemExit("Official full-width horizontal navigation transitions are missing.")
+          if "fadeIn(tween(320)) + slideInHorizontally(animationSpec = tween(320)) { -it }" not in nav or "fadeOut(tween(320)) + slideOutHorizontally(animationSpec = tween(320)) { it }" not in nav:
+              raise SystemExit("Extended full-width horizontal navigation transitions are missing.")
           if "getPlatform() == Platform.Android && !isLightTheme" in home:
               raise SystemExit("Normal Android dark mode was incorrectly forced to AMOLED.")
           print("Final-source Home, AMOLED, cached refresh, playlist and official transition checks passed.")
