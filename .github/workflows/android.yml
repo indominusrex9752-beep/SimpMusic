@@ -613,7 +613,9 @@ jobs:
               raise SystemExit("Home YouTube library parser is not filtering to music playlists.")
           for marker in (
               "index == 0 && homeYouTubePlaylists.isEmpty()",
-              ".background(pageBackground)",
+              "Brush.verticalGradient(",
+              "0.28f to Color(0xFF100D13)",
+              "LocalIsAmoled.current) Color.Black",
               "getPlatform() == Platform.Desktop",
               "verticalArrangement = Arrangement.spacedBy(4.dp)",
           ):
@@ -763,10 +765,8 @@ jobs:
           library_vm = Path("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/LibraryViewModel.kt").read_text()
           nav = Path("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/navigation/graph/AppNavigationGraph.kt").read_text()
 
-          gradient = ".angledGradientBackground(listOf(animatedColor, pageBackground), 25f)"
-          if home.count(gradient) < 2:
-              raise SystemExit("Final Home source lost the shared artwork-derived gradient on a playlist shelf.")
-          if ".angledGradientBackground(listOf(animatedColor, pageBackground), 25f)" in home:
+          shelf_gradient = ".angledGradientBackground(listOf(animatedColor, pageBackground), 25f)"
+          if shelf_gradient in home:
               raise SystemExit("Separate Home shelf gradients remain.")
           if "Brush.verticalGradient(" not in home or "0.28f to Color(0xFF100D13)" not in home:
               raise SystemExit("The unified Home plum-to-black background is missing.")
