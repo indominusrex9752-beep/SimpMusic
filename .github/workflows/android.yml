@@ -254,9 +254,13 @@ jobs:
           HOME_VM="composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/HomeViewModel.kt"
           LIBRARY_VM="composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/LibraryViewModel.kt"
           NAV_FILE="composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/navigation/graph/AppNavigationGraph.kt"
-          grep -q 'LocalIsAmoled.current' "$HOME_FILE"
-          if [ "$(grep -c 'LocalIsAmoled.current' "$HOME_FILE")" -lt 2 ]; then
-            echo "::error::The Home playlist shelf and its loading state do not both honor the AMOLED preference."
+          GRADIENT_MARKER=".angledGradientBackground(listOf(animatedColor, pageBackground), 25f)"
+          if [ "$(grep -Fc "$GRADIENT_MARKER" "$HOME_FILE")" -lt 2 ]; then
+            echo "::error::Both Home playlist shelf states must share the artwork-derived Home gradient."
+            exit 1
+          fi
+          if grep -q "LocalIsAmoled.current.*Color.Black" "$HOME_FILE"; then
+            echo "::error::A flat-black override must not replace the dynamic Home tint."
             exit 1
           fi
           if grep -q 'getPlatform() == Platform.Android && !isLightTheme' "$HOME_FILE"; then
@@ -760,9 +764,11 @@ jobs:
           library_vm = Path("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/LibraryViewModel.kt").read_text()
           nav = Path("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/navigation/graph/AppNavigationGraph.kt").read_text()
 
-          amoled = "if (LocalIsAmoled.current) Color.Black else MaterialTheme.colorScheme.background"
-          if home.count(amoled) < 2:
-              raise SystemExit("Final Home source lost AMOLED styling on either playlist shelf state.")
+          gradient = ".angledGradientBackground(listOf(animatedColor, pageBackground), 25f)"
+          if home.count(gradient) < 2:
+              raise SystemExit("Final Home source lost the shared artwork-derived gradient on a playlist shelf.")
+          if "LocalIsAmoled.current" in home and "Color.Black" in home:
+              raise SystemExit("A flat-black override replaced the dynamic Home tint.")
           if "visible = homeYouTubePlaylists.isNotEmpty()" not in home or "HomeShimmer()" not in home:
               raise SystemExit("The user's playlist shelf must remain visible alongside first-load placeholders.")
           if "onLongClick = { homePlaylistMenu = playlist }" not in home:
@@ -772,7 +778,9 @@ jobs:
           if "runBlocking" in home_vm:
               raise SystemExit("HomeViewModel still blocks initial composition with runBlocking.")
           if "getHomeItemList(params, force = true)" not in home or "getYouTubePlaylist(forceRefresh = true)" not in home:
-              raise SystemExit("Pull-to-refresh is not explicitly refreshing both Home and the playlist shelf.")
+              raise SystemExit("Home refresh is not explicitly refreshing both Home and the playlist shelf.")
+          if "LaunchedEffect(viewModel, libraryViewModel)" not in home:
+              raise SystemExit("Home entry does not automatically refresh the feed and playlist shelf.")
           if "youTubePlaylistRefreshPending" not in library_vm:
               raise SystemExit("YouTube playlist requests are not protected against overlapping refreshes.")
           if "fadeIn() + slideInHorizontally { -it }" not in nav or "fadeOut() + slideOutHorizontally { it }" not in nav:

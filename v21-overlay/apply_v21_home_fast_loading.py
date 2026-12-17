@@ -230,6 +230,23 @@ home_screen = Path("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/sc
 source = home_screen.read_text()
 source = replace_once(
     home_screen, source,
+    "    LaunchedEffect(libraryViewModel) { libraryViewModel.getYouTubePlaylist() }",
+    "",
+    "Remove playlist-only entry effect",
+)
+source = replace_once(
+    home_screen, source,
+    "    val params by viewModel.params.collectAsStateWithLifecycle()",
+    """    val params by viewModel.params.collectAsStateWithLifecycle()
+    // Official Home entry behaviour: refresh immediately while cached content remains visible.
+    LaunchedEffect(viewModel, libraryViewModel) {
+        viewModel.getHomeItemList(params, force = true)
+        libraryViewModel.getYouTubePlaylist(forceRefresh = true)
+    }""",
+    "Home entry automatic refresh",
+)
+source = replace_once(
+    home_screen, source,
     "        viewModel.getHomeItemList(params)\n        Logger.w(\"HomeScreen\", \"onRefresh\")",
     "        viewModel.getHomeItemList(params, force = true)\n"
     "        libraryViewModel.getYouTubePlaylist(forceRefresh = true)\n"
@@ -259,6 +276,15 @@ source = replace_once(
     "                                        horizontalArrangement = Arrangement.spacedBy(12.dp),",
     "Home playlist shelf horizontal inset",
 )
+source = replace_once(
+    home_screen, source,
+    "                                Column(modifier = Modifier.fillMaxWidth()) {",
+    """                                Column(
+                                    modifier = Modifier.fillMaxWidth()
+                                        .angledGradientBackground(listOf(animatedColor, pageBackground), 25f),
+                                ) {""",
+    "Home normal playlist shelf gradient",
+)
 # When the main feed is still loading, render the user's playlist shelf before the shimmer.
 old_else = """                } else {
                     Column {
@@ -287,9 +313,8 @@ new_else = """                } else {
                             enter = fadeIn(tween(220)) + expandVertically(tween(220)),
                         ) {
                             Column(
-                                modifier = Modifier.fillMaxWidth().background(
-                                    if (LocalIsAmoled.current) Color.Black else MaterialTheme.colorScheme.background,
-                                ),
+                                modifier = Modifier.fillMaxWidth()
+                                    .angledGradientBackground(listOf(animatedColor, pageBackground), 25f),
                             ) {
                                 Text(
                                     text = stringResource(Res.string.your_youtube_playlists),
@@ -326,12 +351,14 @@ new_else = """                } else {
 """
 source = replace_once(home_screen, source, old_else, new_else, "Home loading playlist shelf")
 home_screen.write_text(source)
-amoled_marker = "if (LocalIsAmoled.current) Color.Black else MaterialTheme.colorScheme.background"
-if source.count(amoled_marker) < 2:
-    raise SystemExit("Final Home source must apply the existing AMOLED preference to both normal and loading playlist shelves.")
+gradient_marker = ".angledGradientBackground(listOf(animatedColor, pageBackground), 25f)"
+if source.count(gradient_marker) < 2:
+    raise SystemExit("Both Home playlist shelf states must share the official artwork-derived Home gradient.")
+if "LaunchedEffect(viewModel, libraryViewModel)" not in source:
+    raise SystemExit("Home entry must trigger the automatic Home and playlist refresh.")
 if "visible = homeYouTubePlaylists.isNotEmpty()" not in source:
     raise SystemExit("The YouTube playlist shelf is not available during Home loading.")
 if "onLongClick = { homePlaylistMenu = playlist }" not in source:
     raise SystemExit("The loading-state playlist shelf lost its playlist management action.")
 
-print("V21 fast Home loading, cached-feed refresh, non-blocking startup, YouTube playlist loading and AMOLED shelves applied.")
+print("V22 Home entry refresh, cached-feed retention, and shared artwork-derived gradient shelves applied.")
