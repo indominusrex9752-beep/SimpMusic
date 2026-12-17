@@ -32,9 +32,15 @@ source = replace_once(
 source = source.replace("import kotlinx.coroutines.runBlocking\n", "")
 source = replace_once(
     home_vm, source,
+    "import kotlinx.coroutines.launch\n",
+    "import kotlinx.coroutines.launch\nimport kotlinx.coroutines.sync.Mutex\nimport kotlinx.coroutines.sync.withLock\n",
+    "Home request mutex imports",
+)
+source = replace_once(
+    home_vm, source,
     "    private var homeJob: Job? = null\n",
     "    private var homeJob: Job? = null\n"
-    "    private var homeRequestSetupJob: Job? = null\n"
+    "    private val homeRequestMutex = Mutex()\n"
     "    private var moodJob: Job? = null\n"
     "    private var newReleaseJob: Job? = null\n"
     "    private var activeHomeRequestKey: String? = null\n"
@@ -46,83 +52,67 @@ end = source.find("    /** A shelf's \"Play all\":", start)
 if start < 0 or end < 0:
     raise SystemExit("Could not locate the Home request method boundaries.")
 new_method = """    fun getHomeItemList(params: String? = null, force: Boolean = false) {
-        // Read DataStore asynchronously. Blocking here stalls the first Home composition and
-        // lets the location/language/cookie collectors race one another on the main thread.
-        homeRequestSetupJob?.cancel()
-        homeRequestSetupJob =
-            viewModelScope.launch {
-            val selectedLanguage =
-                dataStoreManager.getString(SELECTED_LANGUAGE).first()
+        viewModelScope.launch {
+            homeRequestMutex.withLock {
+                val selectedLanguage = dataStoreManager.getString(SELECTED_LANGUAGE).first()
                     ?: SUPPORTED_LANGUAGE.codes.first()
-            val selectedRegion = dataStoreManager.location.first()
-            val cookie = dataStoreManager.cookie.first()
-            val requestKey = listOf(params.orEmpty(), selectedRegion, selectedLanguage, cookie).joinToString("|")
-            if (!force && (activeHomeRequestKey == requestKey && homeJob?.isActive == true)) return@launch
-            if (!force && successfulHomeRequestKey == requestKey && _homeListState.value != ListState.LOADING) return@launch
-            // Keep the last successful feed on screen during a refresh of the same Home request.
-            // First launch and changed filters still use the official placeholder state.
-            val hasMatchingCachedHome = successfulHomeRequestKey == requestKey && _homeItemList.value.isNotEmpty()
-
-            language = selectedLanguage
-            regionCode = selectedRegion
-            activeHomeRequestKey = requestKey
-            if (!hasMatchingCachedHome) {
+                val selectedRegion = dataStoreManager.location.first()
+                val cookie = dataStoreManager.cookie.first()
+                val requestKey = listOf(params.orEmpty(), selectedRegion, selectedLanguage, cookie).joinToString("|")
+                if (activeHomeRequestKey == requestKey && homeJob?.isActive == true) return@withLock
+                if (!force && successfulHomeRequestKey == requestKey) return@withLock
+                val hasMatchingCachedHome =
+                    successfulHomeRequestKey == requestKey && _homeItemList.value.isNotEmpty()
+                language = selectedLanguage
+                regionCode = selectedRegion
+                activeHomeRequestKey = requestKey
                 loading.value = true
-                _homeListState.value = ListState.LOADING
-            }
-            homeJob?.cancel()
-            moodJob?.cancel()
-            newReleaseJob?.cancel()
-
-            // The primary Home feed owns the initial loading state. Its first result is no longer
-            // held hostage by independent recommendations, charts or new-release requests.
-            homeJob =
-                viewModelScope.launch {
-                    homeRepository.getHomeData(
-                        params,
-                        getString(Res.string.view_count),
-                        getString(Res.string.song),
-                    ).collect { home ->
-                        when (home) {
-                            is Resource.Success -> {
-                                _continuation.value = home.data?.first
-                                _homeItemList.value = home.data?.second ?: emptyList()
-                                _homeBackground.value = home.data?.third
-                                successfulHomeRequestKey = requestKey
-                                _homeListState.value =
-                                    if (_continuation.value.isNullOrEmpty()) {
-                                        ListState.PAGINATION_EXHAUST
-                                    } else {
-                                        ListState.IDLE
-                                    }
-                            }
-                            is Resource.Error -> {
-                                if (!hasMatchingCachedHome) {
-                                    _continuation.value = null
-                                    _homeItemList.value = emptyList()
-                                    _homeBackground.value = null
-                                    _homeListState.value = ListState.PAGINATION_EXHAUST
+                if (!hasMatchingCachedHome) _homeListState.value = ListState.LOADING
+                homeJob?.cancel()
+                moodJob?.cancel()
+                newReleaseJob?.cancel()
+                homeJob = viewModelScope.launch {
+                    try {
+                        homeRepository.getHomeData(
+                            params,
+                            getString(Res.string.view_count),
+                            getString(Res.string.song),
+                        ).collect { home ->
+                            when (home) {
+                                is Resource.Success -> {
+                                    _continuation.value = home.data?.first
+                                    _homeItemList.value = home.data?.second ?: emptyList()
+                                    _homeBackground.value = home.data?.third
+                                    successfulHomeRequestKey = requestKey
+                                    _homeListState.value =
+                                        if (_continuation.value.isNullOrEmpty()) ListState.PAGINATION_EXHAUST else ListState.IDLE
                                 }
-                                home.message?.let { showSnackBarErrorState.emit(it) }
+                                is Resource.Error -> {
+                                    if (!hasMatchingCachedHome) {
+                                        _continuation.value = null
+                                        _homeItemList.value = emptyList()
+                                        _homeBackground.value = null
+                                        _homeListState.value = ListState.PAGINATION_EXHAUST
+                                    }
+                                    home.message?.let { showSnackBarErrorState.emit(it) }
+                                }
+                                else -> Unit
                             }
-                            else -> Unit
+                            regionCodeChart.value = dataStoreManager.chartKey.first()
+                            if (cookie.isNotEmpty()) {
+                                _accountInfo.emit(
+                                    Pair(
+                                        dataStoreManager.getString("AccountName").first(),
+                                        dataStoreManager.getString("AccountThumbUrl").first(),
+                                    ),
+                                )
+                            }
                         }
-                        regionCodeChart.value = dataStoreManager.chartKey.first()
-                        if (cookie.isNotEmpty()) {
-                            _accountInfo.emit(
-                                Pair(
-                                    dataStoreManager.getString("AccountName").first(),
-                                    dataStoreManager.getString("AccountThumbUrl").first(),
-                                ),
-                            )
-                        }
-                        loading.value = false
+                    } finally {
+                        if (activeHomeRequestKey == requestKey) loading.value = false
                     }
                 }
-
-            // Secondary shelves load independently and can populate while Home is already visible.
-            moodJob =
-                viewModelScope.launch {
+                moodJob = viewModelScope.launch {
                     homeRepository.getMoodAndMomentsData().collect { result ->
                         when (result) {
                             is Resource.Success -> _exploreMoodItem.value = result.data
@@ -131,8 +121,7 @@ new_method = """    fun getHomeItemList(params: String? = null, force: Boolean =
                         }
                     }
                 }
-            newReleaseJob =
-                viewModelScope.launch {
+                newReleaseJob = viewModelScope.launch {
                     homeRepository.getNewRelease(
                         getString(Res.string.new_release),
                         getString(Res.string.music_video),
@@ -144,9 +133,9 @@ new_method = """    fun getHomeItemList(params: String? = null, force: Boolean =
                         }
                     }
                 }
+            }
         }
     }
-
 """
 source = source[:start] + new_method + source[end:]
 source = replace_once(
@@ -158,7 +147,6 @@ source = replace_once(
     """    override fun onCleared() {
         super.onCleared()
         homeJob?.cancel()
-        homeRequestSetupJob?.cancel()
     }""",
     "Home request setup cleanup",
 )
@@ -239,15 +227,19 @@ source = replace_once(
     "    val params by viewModel.params.collectAsStateWithLifecycle()",
     """    val params by viewModel.params.collectAsStateWithLifecycle()
     // Official Home entry behaviour: refresh immediately while cached content remains visible.
-    LaunchedEffect(viewModel, libraryViewModel) {
-        viewModel.getHomeItemList(params, force = true)
-        libraryViewModel.getYouTubePlaylist(forceRefresh = true)
+    LaunchedEffect(homeLifecycle, params) {
+        val activeState =
+            if (getPlatform() == Platform.Desktop) Lifecycle.State.STARTED else Lifecycle.State.RESUMED
+        if (homeLifecycle.isAtLeast(activeState)) {
+            viewModel.getHomeItemList(params, force = true)
+            libraryViewModel.getYouTubePlaylist(forceRefresh = true)
+        }
     }""",
     "Home entry automatic refresh",
 )
 source = replace_once(
     home_screen, source,
-    "        viewModel.getHomeItemList(params)\n        Logger.w(\"HomeScreen\", \"onRefresh\")",
+    "        viewModel.getHomeItemList(params, force = true)\n        libraryViewModel.getYouTubePlaylist(forceRefresh = true)\n        Logger.w(\"HomeScreen\", \"onRefresh\")",
     "        viewModel.getHomeItemList(params, force = true)\n"
     "        libraryViewModel.getYouTubePlaylist(forceRefresh = true)\n"
     "        Logger.w(\"HomeScreen\", \"onRefresh\")",
@@ -255,7 +247,7 @@ source = replace_once(
 )
 source = replace_once(
     home_screen, source,
-    'Crossfade(targetState = loading, label = "Home Shimmer")',
+    'Crossfade(targetState = loading && homeData.isEmpty(), animationSpec = tween(320), label = "Home Shimmer")',
     'Crossfade(targetState = loading, animationSpec = tween(260), label = "Home Shimmer")',
     "Home loading crossfade timing",
 )
@@ -284,8 +276,7 @@ source = replace_once(
     "                                    ),\n"
     "                                ) {",
     """                                Column(
-                                    modifier = Modifier.fillMaxWidth()
-                                        .angledGradientBackground(listOf(animatedColor, pageBackground), 25f),
+                                    modifier = Modifier.fillMaxWidth(),
                                 ) {""",
     "Home normal playlist shelf gradient",
 )
@@ -314,11 +305,10 @@ new_else = """                } else {
                         )
                         AnimatedVisibility(
                             visible = homeYouTubePlaylists.isNotEmpty(),
-                            enter = fadeIn(tween(220)) + expandVertically(tween(220)),
+                            enter = fadeIn(tween(320)) + expandVertically(tween(320)),
                         ) {
                             Column(
-                                modifier = Modifier.fillMaxWidth()
-                                    .angledGradientBackground(listOf(animatedColor, pageBackground), 25f),
+                                modifier = Modifier.fillMaxWidth(),
                             ) {
                                 Text(
                                     text = stringResource(Res.string.your_youtube_playlists),
@@ -355,6 +345,23 @@ new_else = """                } else {
 """
 source = replace_once(home_screen, source, old_else, new_else, "Home loading playlist shelf")
 home_screen.write_text(source)
+source = replace_once(
+    home_screen, source,
+    "    Box(modifier = Modifier.background(pageBackground)) {",
+    """    Box(
+        modifier = Modifier.background(
+            Brush.verticalGradient(
+                colorStops = arrayOf(
+                    0f to Color(0xFF211523),
+                    0.28f to Color(0xFF100D13),
+                    0.62f to if (LocalIsAmoled.current) Color.Black else pageBackground,
+                    1f to if (LocalIsAmoled.current) Color.Black else pageBackground,
+                ),
+            ),
+        ),
+    ) {""",
+    "Unified Home plum-to-black backdrop",
+)
 # Remove the previous first-recommendation-only artwork background.
 feed_anchor = source.find("                        itemsIndexed(homeShelves")
 background_start = source.find("                                if (index == 0) {", feed_anchor)
@@ -363,13 +370,16 @@ if feed_anchor < 0 or background_start < 0 or content_start < 0:
     raise SystemExit("Could not locate the old per-shelf Home artwork background.")
 source = source[:background_start] + source[content_start:]
 gradient_marker = ".angledGradientBackground(listOf(animatedColor, pageBackground), 25f)"
-if source.count(gradient_marker) < 2:
-    raise SystemExit("Both Home playlist shelf states must share the official artwork-derived Home gradient.")
-if "LaunchedEffect(viewModel, libraryViewModel)" not in source:
-    raise SystemExit("Home entry must trigger the automatic Home and playlist refresh.")
+if gradient_marker in source:
+    raise SystemExit("A separate Home shelf gradient remains.")
+if "Brush.verticalGradient(" not in source or "0.28f to Color(0xFF100D13)" not in source:
+    raise SystemExit("The shared Home background is missing.")
+if "LaunchedEffect(homeLifecycle, params)" not in source:
+    raise SystemExit("Home foreground refresh is missing.")
 if "visible = homeYouTubePlaylists.isNotEmpty()" not in source:
     raise SystemExit("The YouTube playlist shelf is not available during Home loading.")
 if "onLongClick = { homePlaylistMenu = playlist }" not in source:
     raise SystemExit("The loading-state playlist shelf lost its playlist management action.")
 
-print("V22 Home entry refresh, cached-feed retention, and shared artwork-derived gradient shelves applied.")
+home_screen.write_text(source)
+print("V22 unified Home backdrop, lifecycle refresh, cached-feed retention and loading cleanup applied.")
