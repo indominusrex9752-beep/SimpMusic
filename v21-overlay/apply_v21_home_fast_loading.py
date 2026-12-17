@@ -278,7 +278,11 @@ source = replace_once(
 )
 source = replace_once(
     home_screen, source,
-    "                                Column(modifier = Modifier.fillMaxWidth()) {",
+    "                                Column(\n"
+    "                                    modifier = Modifier.fillMaxWidth().background(\n"
+    "                                        if (LocalIsAmoled.current) Color.Black else MaterialTheme.colorScheme.background,\n"
+    "                                    ),\n"
+    "                                ) {",
     """                                Column(
                                     modifier = Modifier.fillMaxWidth()
                                         .angledGradientBackground(listOf(animatedColor, pageBackground), 25f),
