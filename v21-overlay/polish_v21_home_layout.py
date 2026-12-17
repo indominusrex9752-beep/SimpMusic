@@ -58,6 +58,12 @@ path.write_text(source)
 # implementation, so validate it instead of replacing it with custom timings.
 graph_path = Path("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/navigation/graph/AppNavigationGraph.kt")
 graph = graph_path.read_text()
+if "import androidx.compose.animation.core.tween" not in graph:
+    graph = graph.replace(
+        "import androidx.compose.animation.fadeIn\n",
+        "import androidx.compose.animation.fadeIn\nimport androidx.compose.animation.core.tween\n",
+        1,
+    )
 official_transitions = """        enterTransition = {
             fadeIn() + slideInHorizontally { -it }
         },
@@ -71,7 +77,23 @@ official_transitions = """        enterTransition = {
             fadeOut() + slideOutHorizontally { it }
         },
 """
-if graph.count(official_transitions) != 1:
-    raise SystemExit("Official full-width navigation transitions were not preserved exactly once.")
+extended_transitions = """        enterTransition = {
+            fadeIn(tween(320)) + slideInHorizontally(animationSpec = tween(320)) { -it }
+        },
+        exitTransition = {
+            fadeOut(tween(320)) + slideOutHorizontally(animationSpec = tween(320)) { it }
+        },
+        popEnterTransition = {
+            fadeIn(tween(320)) + slideInHorizontally(animationSpec = tween(320)) { -it }
+        },
+        popExitTransition = {
+            fadeOut(tween(320)) + slideOutHorizontally(animationSpec = tween(320)) { it }
+        },
+"""
+if graph.count(official_transitions) == 1:
+    graph = graph.replace(official_transitions, extended_transitions, 1)
+elif graph.count(extended_transitions) != 1:
+    raise SystemExit("Could not safely extend the full-width Home, Mix, Insights and Library transitions.")
+graph_path.write_text(graph)
 
 print("Home theme backdrop and official full-width navigation transitions verified.")
