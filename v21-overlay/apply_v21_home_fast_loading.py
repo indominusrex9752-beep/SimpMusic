@@ -355,6 +355,13 @@ new_else = """                } else {
 """
 source = replace_once(home_screen, source, old_else, new_else, "Home loading playlist shelf")
 home_screen.write_text(source)
+# Remove the previous first-recommendation-only artwork background.
+feed_anchor = source.find("                        itemsIndexed(homeShelves")
+background_start = source.find("                                if (index == 0) {", feed_anchor)
+content_start = source.find("                                Column(\n                                    modifier =", background_start)
+if feed_anchor < 0 or background_start < 0 or content_start < 0:
+    raise SystemExit("Could not locate the old per-shelf Home artwork background.")
+source = source[:background_start] + source[content_start:]
 gradient_marker = ".angledGradientBackground(listOf(animatedColor, pageBackground), 25f)"
 if source.count(gradient_marker) < 2:
     raise SystemExit("Both Home playlist shelf states must share the official artwork-derived Home gradient.")
