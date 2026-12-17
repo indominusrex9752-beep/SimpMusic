@@ -239,12 +239,13 @@ source = replace_once(
     }""",
     "Home entry automatic refresh",
 )
-source = replace_once(
-    home_screen, source,
-    "    val homeLifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()",
-    "",
-    "Move Home lifecycle declaration before entry effect",
-)
+lifecycle_declaration = "    val homeLifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()\\n"
+first_lifecycle = source.find(lifecycle_declaration)
+last_lifecycle = source.rfind(lifecycle_declaration)
+if first_lifecycle < 0:
+    raise SystemExit("Home lifecycle declaration was not found.")
+if last_lifecycle != first_lifecycle:
+    source = source[:last_lifecycle] + source[last_lifecycle + len(lifecycle_declaration):]
 source = replace_once(
     home_screen, source,
     "        viewModel.getHomeItemList(params)\n        Logger.w(\"HomeScreen\", \"onRefresh\")",
