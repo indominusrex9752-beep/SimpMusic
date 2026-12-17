@@ -247,8 +247,8 @@ source = replace_once(
 )
 source = replace_once(
     home_screen, source,
+    'Crossfade(targetState = loading, label = "Home Shimmer")',
     'Crossfade(targetState = loading && homeData.isEmpty(), animationSpec = tween(320), label = "Home Shimmer")',
-    'Crossfade(targetState = loading, animationSpec = tween(260), label = "Home Shimmer")',
     "Home loading crossfade timing",
 )
 source = replace_once(
